@@ -1,0 +1,89 @@
+# 저장소에 파일을 올리면(main 브랜치에 push) Windows·macOS 설치 파일을 자동으로 만들고
+# GitHub "Releases"에 올립니다. Actions 탭에서 "Run workflow"로 직접 실행할 수도 있어요.
+name: 데스크톱 앱 빌드
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+            args: ""
+          - os: macos-latest
+            label: macos
+            args: "--target universal-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.label == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: 의존성 설치
+        run: npm install
+
+      - name: 앱 빌드
+        run: npx tauri build ${{ matrix.args }}
+
+      - name: 설치 파일 모으기 (Windows)
+        if: matrix.label == 'windows'
+        shell: bash
+        run: |
+          mkdir -p ../out
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe ../out/Micrograph-Editor_Windows_x64-setup.exe
+
+      - name: 설치 파일 모으기 (macOS)
+        if: matrix.label == 'macos'
+        run: |
+          mkdir -p ../out
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg ../out/Micrograph-Editor_macOS_universal.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.label }}
+          path: out/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Releases에 올리기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 현미경 사진 편집기 v1.0.${{ github.run_number }}
+          body: |
+            - Windows: Micrograph-Editor_Windows_x64-setup.exe
+            - macOS (Intel·Apple 실리콘 공용): Micrograph-Editor_macOS_universal.dmg
+          files: out/*
+          make_latest: true
