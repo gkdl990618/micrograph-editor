@@ -1,0 +1,7 @@
+# 빌드 중간물 (저장소에 올릴 필요 없음)
+artifact.html
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+.DS_Store
+Thumbs.db

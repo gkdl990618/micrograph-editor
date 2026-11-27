@@ -197,7 +197,7 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
       <div class="pane" data-pane="bar" role="tabpanel">
         <p class="note">모든 이미지에 공통으로 적용됩니다.</p>
         <div class="out" id="barOut">-</div>
-        <div class="seg sub" id="subSeg"><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="len">길이</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button></div>
+        <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button></div>
         <div class="subpane" data-subpane="pos">
           <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl">좌하</button><button data-v="br">우하</button><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="custom">직접</button></div></div>
           <div class="row"><label for="barMx">가장자리 여백 X, Y</label><div class="pair"><input type="number" id="barMx" data-k="bar.mx" step="1" min="0"><input type="number" data-k="bar.my" step="1" min="0" aria-label="여백 Y"><span class="u">px</span></div></div>
@@ -379,19 +379,24 @@ function buildOut(it = cur()) {
 }
 
 /* ---------- images ---------- */
-function parseMeta(text) {
+function parseMeta(text, src) {
   const g = re => { const m = text.match(re); return m ? m[1].trim() : null; };
   const px = g(/^\s*PixelSize\s*[=:]\s*([0-9.eE+-]+)/mi), mag = g(/^\s*Magnification\s*[=:]\s*([^\r\n]+)/mi);
-  const v = px ? parseFloat(px) : NaN; return isFinite(v) && v > 0 ? {pixelNm: v, mag} : null;
+  const v = px ? parseFloat(px) : NaN; return isFinite(v) && v > 0 ? {pixelNm: v, mag, src: src || 'txt'} : null;
 }
 function niceNum(v) { let best = v, bd = 1e9; for (let k = -3; k <= 6; k++) for (const m of [1, 2, 2.5, 5]) { const c = m * 10 ** k, d = Math.abs(Math.log(v / c)); if (d < bd) { bd = d; best = c; } } return best; }
 function applyMeta(it, meta) {
-  if (!meta) return; it.meta = meta; const p = meta.pixelNm;
+  if (!meta) return; it.meta = meta; const p = meta.pixelNm, lab = meta.src === 'tiff' ? 'TIFF 내장 메타데이터' : '메타데이터(.txt)';
   if (it.cal.px > 0 && it.M) {
+    let extra = '';
+    if (it.ruler) {   // 눈금자형: 바깥쪽 끝~끝 / 눈금 중심~중심 중 메타데이터와 더 잘 맞는 쪽 선택
+      const dv = px => { const v = px * p, n = niceNum(v); return Math.abs(v - n) / n; };
+      if (dv(it.ruler.center) + 0.002 < dv(it.ruler.outer)) { it.ruler.mode = 'center'; it.cal.px = it.ruler.center; it.M = Object.assign({}, it.ruler.Mc); extra = ' 눈금 중심~중심 ' + fmt(it.ruler.center, 1) + ' px 쪽이 메타데이터와 더 맞아서 그 값을 사용합니다.'; }
+    }
     const val = it.cal.px * p, nice = niceNum(val), dev = Math.abs(val - nice) / nice;
-    if (dev < 0.03) { if (nice >= 1000) { it.cal.nm = +(nice / 1000).toFixed(3); it.cal.unit = 'um'; } else { it.cal.nm = +nice.toFixed(3); it.cal.unit = 'nm'; } it.ok = true; it.msg += ' 메타데이터(.txt) PixelSize ' + fmt(p, 4) + ' nm와 일치해서 스케일 값 ' + fmt(nice, 3) + ' nm를 자동 입력했어요.'; }
-    else { it.msgWarn = true; it.msg += ' 메타데이터(.txt) PixelSize(' + fmt(p, 4) + ' nm)로 계산한 스케일바 값 ' + fmt(val, 1) + ' nm가 표준값과 ' + fmt(dev * 100, 1) + '% 달라요. 사진 크기가 바뀌었을 수 있어서 스케일바 측정값을 유지합니다.'; }
-  } else { it.cal.px = 1; it.cal.nm = p; it.cal.unit = 'nm'; it.ok = true; it.msgWarn = false; it.msg = '스케일바는 찾지 못했지만 메타데이터(.txt)의 PixelSize ' + fmt(p, 4) + ' nm를 적용했어요. 원본 해상도 그대로인 사진에서만 맞는 값이에요.'; }
+    if (dev < 0.03) { if (nice >= 1000) { it.cal.nm = +(nice / 1000).toFixed(3); it.cal.unit = 'um'; } else { it.cal.nm = +nice.toFixed(3); it.cal.unit = 'nm'; } it.ok = true; it.msg += extra + ' ' + lab + ' PixelSize ' + fmt(p, 4) + ' nm와 일치해서 스케일 값 ' + fmt(nice, 3) + ' nm를 자동 입력했어요.'; }
+    else { it.msgWarn = true; it.msg += extra + ' ' + lab + ' PixelSize(' + fmt(p, 4) + ' nm)로 계산한 스케일바 값 ' + fmt(val, 1) + ' nm가 표준값과 ' + fmt(dev * 100, 1) + '% 달라요. 사진 크기가 바뀌었을 수 있어서 스케일바 측정값을 유지합니다.'; }
+  } else { it.cal.px = 1; it.cal.nm = p; it.cal.unit = 'nm'; it.ok = true; it.msgWarn = false; it.msg = '스케일바는 찾지 못했지만 ' + lab + '의 PixelSize ' + fmt(p, 4) + ' nm를 적용했어요. 원본 해상도 그대로인 사진에서만 맞는 값이에요.'; }
 }
 function addImage(canvas, name, note, sample, meta) {
   const w = canvas.width, h = canvas.height, d = canvas.getContext('2d').getImageData(0, 0, w, h).data;
@@ -420,10 +425,12 @@ async function decodeFile(f) {
       for (let i = 0; i < w * h; i++) { let v = Math.round((src[i] - lo) * k); if (ph === 0) v = 255 - v; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
       note = '16-bit → 8-bit 선형 변환(min ' + lo + ', max ' + hi + ')';
     } else id.data.set(UTIF.toRGBA8(ifd));
-    x.putImageData(id, 0, 0); return [c, note];
+    x.putImageData(id, 0, 0);
+    let tm = null; try { for (const f of ifds) { const d = f.t270; const txt = Array.isArray(d) ? d.join('\n') : (typeof d === 'string' ? d : ''); if (txt && (tm = parseMeta(txt, 'tiff'))) break; } } catch (e) {}
+    return [c, note, tm];
   }
   const bmp = await createImageBitmap(f);
-  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); return [c, ''];
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); return [c, '', null];
 }
 const baseOf = n => n.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').toLowerCase();
 async function loadFiles(list, metaFor) {
@@ -436,11 +443,12 @@ async function loadFiles(list, metaFor) {
     try {
       let meta = null; const t = txts.get(baseOf(f.name));
       if (t) meta = parseMeta(await t.text()); else if (metaFor) meta = await metaFor(f);
+      const [c, note, em] = await decodeFile(f); if (!meta) meta = em;
       if (meta) metas++;
-      const [c, note] = await decodeFile(f); addImage(c, f.name, note, false, meta);
+      addImage(c, f.name, note, false, meta);
     } catch (e) { fails++; }
   }
-  if (metas) toast('메타데이터(.txt)를 ' + metas + '장에서 읽었어요');
+  if (metas) toast('메타데이터(PixelSize)를 ' + metas + '장에서 읽었어요');
   if (fails) toast(fails + '개 파일을 열지 못했어요');
   renderList(); if (items.length > first) select(first);
 }
@@ -461,18 +469,22 @@ function select(i) {
   const el = document.querySelector('.item[data-i="' + ci + '"]'); if (el) el.scrollIntoView({block: 'nearest'});
 }
 function sample() {
-  const w = 1024, h = 1104, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  const id = x.createImageData(w, 1024); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < w * 1024; i++) { const v = 150 + (rnd() - 0.5) * 34; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+  /* 시작 화면 예시: Hitachi TEM처럼 아래 검은 띠(왼쪽 촬영 정보, 오른쪽 눈금 스케일바)가 붙은 이미지 */
+  const w = 1280, ih = 1024, sh = 54, h = ih + sh, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const id = x.createImageData(w, ih); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < w * ih; i++) { const v = 150 + (rnd() - 0.5) * 34; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
   x.putImageData(id, 0, 0);
-  for (const [cx, cy, r] of [[300, 330, 62], [520, 260, 44], [610, 520, 80], [380, 640, 52], [760, 330, 38], [240, 820, 70], [700, 800, 48], [470, 470, 30]]) {
+  for (const [cx, cy, r] of [[428, 330, 62], [648, 260, 44], [738, 520, 80], [508, 640, 52], [888, 330, 38], [368, 820, 70], [828, 800, 48], [598, 470, 30]]) {
     const g = x.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
     g.addColorStop(0, 'rgba(185,185,185,.9)'); g.addColorStop(0.72, 'rgba(120,120,120,.85)'); g.addColorStop(0.9, 'rgba(70,70,70,.9)'); g.addColorStop(1, 'rgba(150,150,150,0)');
     x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, r, r * 0.9, 0.4, 0, 7); x.fill();
   }
-  x.fillStyle = '#000'; x.fillRect(0, 1024, w, 80); x.fillStyle = '#fff'; x.fillRect(40, 1072, 250, 8);
-  x.font = '700 26px Arial'; x.textAlign = 'center'; x.fillText('200 nm', 165, 1062);
-  x.textAlign = 'right'; x.font = '400 20px Arial'; x.fillText('HV = 120.0 kV   Mag = 50000x', 990, 1072);
+  x.fillStyle = '#000'; x.fillRect(0, ih, w, sh); x.fillStyle = '#fff';
+  const tw = 2, gap = 24, barW = tw + gap * 10, bx0 = w - 12 - barW;                       // 눈금 11개, 양 끝 눈금 바깥쪽 끝 사이 = 200 nm
+  for (let i = 0; i <= 10; i++) x.fillRect(bx0 + i * gap, ih + 1, tw, 9);
+  x.font = '400 20px Arial, Helvetica, sans-serif'; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.fillText('x60.0k Zoom-1 HC-1 80.0kV 2026/11/26 14:04', 6, ih + 22); x.fillText('Hitachi TEM system.', 6, ih + 47);
+  x.textAlign = 'right'; x.fillText('200nm', w - 12, ih + 47);
   addImage(c, '예시 이미지', '', true); renderList(); select(0);
 }
 
@@ -505,9 +517,27 @@ function updateList() {
 function detect(it, zoom) {
   if (!it) return;
   const {w, h, gray} = it; let best = null;
-  const tryRegion = y0 => {
+  const THR = [[200, 55], [150, 100], [110, 140]];   // [밝은 막대 기준값, 어두운 막대 기준값]: 순백/순흑 막대부터 찾고, 없으면 회색 막대까지 넓힘
+  const med = (y, x0, x1) => { if (y < 0 || y >= h) return null; const a = gray.slice(y * w + x0, y * w + x1 + 1).sort(); return a[a.length >> 1]; };
+  /* 막대 후보 검증: 위·아래 바로 바깥쪽과 밝기 차이가 뚜렷해야 함 (큰 박스·배경 덩어리 제외) */
+  const contrastOK = (g, bright) => {
+    const inner = []; for (let y = g.y0; y <= g.y1; y++) inner.push(med(y, g.x0, g.x1)); inner.sort((a, b) => a - b); const m = inner[inner.length >> 1];
+    const side = (ys) => { const v = ys.map(y => med(y, g.x0, g.x1)).filter(v => v !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const fa = side([g.y0 - 3, g.y0 - 2]), fb = side([g.y1 + 2, g.y1 + 3]); if (fa === null && fb === null) return false;
+    const ok = f => f === null || (bright ? m - f : f - m) >= 50; return ok(fa) && ok(fb);
+  };
+  /* 구한 막대 양 끝을 막대~배경 밝기의 중간값 기준으로 다듬음 (JPEG처럼 가장자리가 흐린 경우 대비) */
+  const refine = (row, bright) => {
+    const [x0, x1, y] = row, o = y * w, inner = []; for (let x = x0 + 1; x < x1; x++) inner.push(gray[o + x]); inner.sort((a, b) => a - b);
+    const m = inner.length ? inner[inner.length >> 1] : gray[o + x0], outs = [];
+    for (let k = 3; k <= 8; k++) { if (x0 - k >= 0) outs.push(gray[o + x0 - k]); if (x1 + k < w) outs.push(gray[o + x1 + k]); }
+    if (!outs.length) return [x0, x1]; outs.sort((a, b) => a - b); const mid = (m + outs[outs.length >> 1]) / 2, ok = v => bright ? v >= mid : v <= mid;
+    let a = x0, b = x1; while (a > 0 && ok(gray[o + a - 1])) a--; while (a < b && !ok(gray[o + a])) a++; while (b < w - 1 && ok(gray[o + b + 1])) b++; while (b > a && !ok(gray[o + b])) b--;
+    return [a, b];
+  };
+  const scanLevel = (y0, tb, td) => {
     for (const bright of [true, false]) {
-      const hit = v => bright ? v >= 200 : v <= 55;
+      const hit = v => bright ? v >= tb : v <= td;
       let groups = [], prev = [];
       for (let y = y0; y < h; y++) {
         const curR = [], o = y * w; let x = 0;
@@ -528,12 +558,15 @@ function detect(it, zoom) {
         const n = g.rows.length; if (n < 2 || n > Math.max(4, h * 0.05)) continue;
         const edge = y => { if (y < 0 || y >= h) return 0; let c = 0; for (let x = g.x0; x <= g.x1; x++) if (hit(gray[y * w + x])) c++; return c / (g.x1 - g.x0 + 1); };
         if (edge(g.y0 - 1) > 0.5 || edge(g.y1 + 1) > 0.5) continue;
-        const lens = g.rows.map(r => r[1] - r[0] + 1).sort((a, b) => a - b), len = lens[n >> 1];
-        const row = g.rows.find(r => r[1] - r[0] + 1 === len);
-        if (!best || len > best.len) best = {len, x0: row[0], x1: row[1], y: row[2], thick: n, bright};
+        if (!contrastOK(g, bright)) continue;
+        const lens = g.rows.map(r => r[1] - r[0] + 1).sort((a, b) => a - b), len0 = lens[n >> 1];
+        const row = g.rows.find(r => r[1] - r[0] + 1 === len0), [a, b] = refine(row, bright), len = b - a + 1;
+        const score = len * Math.min(1, len / n / 20);   // 가늘고 긴 것 우선 (박스·띠 모양 덩어리보다 막대를 고르기 위함)
+        if (!best || score > best.score) best = {len, score, x0: a, x1: b, y: row[2], thick: n, bright};
       }
     }
   };
+  const tryRegion = y0 => { for (const [tb, td] of THR) { scanLevel(y0, tb, td); if (best) break; } };
   const findRuler = y0 => {
     let res = null;
     for (const bright of [true, false]) {
@@ -552,8 +585,9 @@ function detect(it, zoom) {
           if (i < marks.length && d >= 4 && Math.abs(d - d0) <= Math.max(1.5, d0 * 0.05)) continue;
           const n = i - s;
           if (n >= 5) {
-            const c0 = c(s), c1 = c(i - 1);
-            if (c1 - c0 >= w * 0.03) {
+            const c0 = c(s), c1 = c(i - 1), ws = marks.slice(s, i).map(m => m[1] - m[0] + 1).sort((a, b) => a - b), mw = ws[ws.length >> 1];
+            /* 눈금자: 눈금이 얇고(간격 ≥ 4×눈금 두께), 두께가 모두 비슷하고, 전체 길이가 가로의 8% 이상 → 글씨 획이 눈금으로 오인되는 것 방지 */
+            if (c1 - c0 >= w * 0.08 && d0 >= 4 * mw && ws[ws.length - 1] - ws[0] <= Math.max(1, mw * 0.3)) {
               const key = c0 + ',' + c1 + ',' + n; const g = seen.get(key) || {n, c0, c1, x0: marks[s][0], x1: marks[i - 1][1], rows: 0, y0: y, bright};
               g.rows++; g.y1 = y; seen.set(key, g);
             }
@@ -567,14 +601,16 @@ function detect(it, zoom) {
   };
   let ruler = findRuler(Math.floor(h * 0.6));
   if (!ruler) { tryRegion(Math.floor(h * 0.6)); if (!best) ruler = findRuler(0); if (!best && !ruler) tryRegion(0); }
-  it.msgWarn = false;
+  it.msgWarn = false; it.ruler = null;
   if (ruler) {
-    const len = ruler.c1 - ruler.c0, outer = ruler.x1 + 1 - ruler.x0, y = Math.round((ruler.y0 + ruler.y1) / 2) + 0.5;
-    it.cal.px = len; it.M = {x1: ruler.c0, y1: y, x2: ruler.c1, y2: y};
-    it.msg = '눈금자형 감지: 눈금 ' + ruler.n + '개, 간격 ' + fmt(len / (ruler.n - 1), 2) + ' px → 첫~끝 눈금 중심 ' + fmt(len, 2) + ' px (바깥쪽 끝~끝 ' + outer + ' px). 중심~중심 값을 사용합니다.';
+    /* 눈금자형은 양 끝 눈금의 바깥쪽 끝~끝이 표시된 길이와 일치함 (Hitachi HT7800: PixelSize로 확인) */
+    const outer = ruler.x1 + 1 - ruler.x0, len = ruler.c1 - ruler.c0, y = Math.round((ruler.y0 + ruler.y1) / 2) + 0.5;
+    it.ruler = {n: ruler.n, outer, center: len, Mo: {x1: ruler.x0, y1: y, x2: ruler.x1 + 1, y2: y}, Mc: {x1: ruler.c0, y1: y, x2: ruler.c1, y2: y}, mode: 'outer'};
+    it.cal.px = outer; it.M = Object.assign({}, it.ruler.Mo);
+    it.msg = '눈금자형 감지: 눈금 ' + ruler.n + '개 · 양 끝 눈금의 바깥쪽 끝~끝 ' + outer + ' px를 사용합니다 (눈금 중심~중심 ' + fmt(len, 1) + ' px). 확대해서 끝점을 확인하세요.';
   } else if (best) {
     it.cal.px = best.len; it.M = {x1: best.x0, y1: best.y + 0.5, x2: best.x1 + 1, y2: best.y + 0.5};
-    it.msg = '막대 감지: ' + best.len + ' px (x ' + best.x0 + '–' + best.x1 + ', 두께 ' + best.thick + ' px, ' + (best.bright ? '흰색' : '검은색') + '). 확대해서 끝점을 확인하세요.';
+    it.msg = '막대 감지: ' + best.len + ' px (x ' + best.x0 + '–' + best.x1 + ', 두께 ' + best.thick + ' px, ' + (best.bright ? '밝은색' : '어두운색') + '). 확대해서 끝점을 확인하세요.';
   } else {
     it.msg = '자동 감지에 실패했어요. “드래그로 직접 측정”으로 스케일 양끝을 지정하세요.'; it.msgWarn = true;
     if (zoom) toast('스케일바를 찾지 못했어요');
@@ -744,7 +780,7 @@ document.addEventListener('click', e => {
   if (b.dataset.s) { show = b.dataset.s; sync(); fit(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('item')) select(+e.target.dataset.i); });
-let tab = 'cal', sub = 'pos';
+let tab = 'cal', sub = 'len';
 function setTab(t, sb) {
   tab = t; if (sb) sub = sb;
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
@@ -770,7 +806,7 @@ $('#openBtn').onclick = () => $('#file').click();
 $('#file').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
 $('#prevBtn').onclick = () => select(ci - 1);
 $('#nextBtn').onclick = () => select(ci + 1);
-$('#detectBtn').onclick = () => { if (show === 'result') { show = 'edit'; sync(); } detect(cur(), true); sync(); update(); };
+$('#detectBtn').onclick = () => { if (show === 'result') { show = 'edit'; sync(); } const it = cur(); detect(it, true); if (it && it.meta) applyMeta(it, it.meta); sync(); update(); };
 $('#measureBtn').onclick = () => { if (mode === 'measure') return applyMode('pan'); setMode('measure'); zoomScale(); toast('스케일 한쪽 끝에서 다른 끝까지 드래그하세요'); };
 $('#cropCenter').onclick = () => { const it = cur(); if (it) { it.pos.x = it.w / 2; it.pos.y = it.h / 2; sync(); update(); } };
 for (const [id, d] of [['#rotM90', -90], ['#rotP90', 90], ['#rot0', null]]) $(id).onclick = () => { const it = cur(); if (!it) return; it.r.deg = d === null ? 0 : normDeg(it.r.deg + d); sync(); update(); };
@@ -1041,7 +1077,7 @@ if (DESK) {
   $('#openBtn').onclick = async () => { const r = await T.dialog.open({multiple: true, title: '이미지 선택', filters: [{name: '이미지', extensions: ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp']}]}); if (r) loadPaths(Array.isArray(r) ? r : [r]); };
   $('#folderBtn').onclick = async () => { const d = await T.dialog.open({directory: true, multiple: false, title: '이미지 폴더 선택'}); if (!d) return; const dir = Array.isArray(d) ? d[0] : d; const ents = await T.fs.readDir(dir); const ps = ents.filter(e => !e.isDirectory && IMG_RE.test(e.name)).map(e => joinP(dir, e.name)).sort(); if (!ps.length) return toast('폴더에 이미지가 없어요'); toast(ps.length + '장 불러오는 중…'); loadPaths(ps); };
 }
-renderTicks(); setTab('cal', 'pos'); fillPresets(); sample(); histUI();
+renderTicks(); setTab('cal', 'len'); fillPresets(); sample(); histUI();
 }
 </script>
 </body>
