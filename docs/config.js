@@ -3,7 +3,6 @@
 // 예: https://github.com/yoodh/micrograph-editor/releases/latest/download/Micrograph-Editor_Windows_x64-setup.exe
 // 설치 파일을 홈페이지 서버에 직접 올렸다면 "downloads/Micrograph-Editor_Windows_x64-setup.exe"처럼 적어도 됩니다.
 window.DOWNLOAD_LINKS = {
-  windows: "https://github.com/OWNER/REPO/releases/latest/download/Micrograph-Editor_Windows_x64-setup.exe",
-  mac: "https://github.com/OWNER/REPO/releases/latest/download/Micrograph-Editor_macOS_universal.dmg"
-  // note: "버튼 아래에 보일 안내 문구 (생략 가능)"
+  windows: "https://github.com/gkdl990618/micrograph-editor/releases/latest/download/Micrograph-Editor_Windows_x64-setup.exe",
+  mac: "https://github.com/gkdl990618/micrograph-editor/releases/latest/download/Micrograph-Editor_macOS_universal.dmg"
 };
