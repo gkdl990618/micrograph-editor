@@ -7,6 +7,7 @@
 
 사용법: python3 build.py
 """
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -17,17 +18,24 @@ CDN_LIBS = ('<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_infl
             '<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>')
 
 
-def make(build: str, libs: str) -> str:
+def make(build: str, libs: str, ocr: str = "vendor/ocr/") -> str:
     # Google Fonts는 인터넷이 없으면 시스템 글꼴로 자동 대체됩니다.
-    return SRC.replace("<!--LIBS-->", libs).replace("'__BUILD__'", f"'{build}'")
+    # ocr: 숫자 인식(Tesseract.js) 파일 위치. 빈 문자열이면 CDN에서 불러옵니다.
+    return SRC.replace("<!--LIBS-->", libs).replace("'__BUILD__'", f"'{build}'").replace("'__OCR_BASE__'", f"'{ocr}'")
 
 
 targets = {
     ROOT / "docs" / "index.html": make("web", '<script src="config.js"></script>\n' + LOCAL_LIBS),
     ROOT / "desktop" / "dist" / "index.html": make("desktop", LOCAL_LIBS),
-    ROOT / "artifact.html": make("artifact", CDN_LIBS),
+    ROOT / "artifact.html": make("artifact", CDN_LIBS, ""),
 }
 for path, html in targets.items():
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")
     print("wrote", path.relative_to(ROOT))
+
+# 숫자 인식 파일은 docs/vendor/ocr 하나만 관리하고 데스크톱 앱 쪽으로 복사합니다.
+src_ocr, dst_ocr = ROOT / "docs" / "vendor" / "ocr", ROOT / "desktop" / "dist" / "vendor" / "ocr"
+if src_ocr.exists():
+    shutil.copytree(src_ocr, dst_ocr, dirs_exist_ok=True)
+    print("copied", dst_ocr.relative_to(ROOT))

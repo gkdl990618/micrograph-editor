@@ -122,7 +122,7 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
   <span class="sub" id="fname"></span>
   <span class="sp"></span>
   <button id="folderBtn" class="hide">폴더 열기</button>
-  <button class="pri" id="openBtn">이미지 추가</button>
+  <button class="pri" id="openBtn">사진 추가</button>
   <input type="file" id="file" accept="image/*,.tif,.tiff" multiple class="hide">
 </header>
 <main>
@@ -272,7 +272,7 @@ try { const j = JSON.parse(localStorage.getItem('temsb.settings2') || 'null'); i
 S.opt.interp = 'smooth';
 S.cal = {px:0, nm:200, unit:'nm'}; S.pos = {x:0, y:0}; S.rot = {deg:0};
 const normDeg = d => ((d % 360) + 540) % 360 - 180;
-let items = [], ci = -1, mode = 'pan', show = 'edit', drag = null, raf = 0, dl = null, saveT = 0, armAll = 0;
+let items = [], ci = -1, mode = 'pan', show = 'edit', drag = null, spaceDown = false, raf = 0, dl = null, saveT = 0, armAll = 0;
 const outCache = {key: '', c: null};
 let outDir = '';
 let lastNm = 200, lastUnit = 'nm', uid = 0, commitT = 0;
@@ -447,6 +447,7 @@ async function loadFiles(list, metaFor) {
       addImage(c, f.name, note, false, meta);
     } catch (e) { fails++; }
   }
+  for (const it of items.slice(first)) runOcr(it);
   if (metas) toast('메타데이터(PixelSize)를 ' + metas + '장에서 읽었어요');
   if (fails) toast(fails + '개 파일을 열지 못했어요');
   renderList(); if (items.length > first) select(first);
@@ -493,7 +494,7 @@ function metaOf(it) { const q = nmpp(it); return q ? fmt(it.cal.px, 1) + ' px = 
 function renderList() {
   const L = $('#list'); L.textContent = '';
   $('#listCount').textContent = items.length ? items.length + '장' : '';
-  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '“이미지 추가”를 누르거나 TEM 사진 여러 장을 화면에 끌어다 놓으세요.'; L.appendChild(e); return; }
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '“사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으세요.'; L.appendChild(e); return; }
   items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'item'; row.dataset.i = i; row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-current', String(i === ci));
     const im = document.createElement('img'); im.src = it.thumb; im.alt = '';
@@ -561,7 +562,7 @@ function detect(it, zoom) {
         const lens = g.rows.map(r => r[1] - r[0] + 1).sort((a, b) => a - b), len0 = lens[n >> 1];
         const row = g.rows.find(r => r[1] - r[0] + 1 === len0), [a, b] = refine(row, bright), len = b - a + 1;
         const score = len * Math.min(1, len / n / 20);   // 가늘고 긴 것 우선 (박스·띠 모양 덩어리보다 막대를 고르기 위함)
-        if (!best || score > best.score) best = {len, score, x0: a, x1: b, y: row[2], thick: n, bright};
+        if (!best || score > best.score) best = {len, score, x0: a, x1: b, y: row[2], thick: n, bright, y0: g.y0, y1: g.y1};
       }
     }
   };
@@ -600,15 +601,15 @@ function detect(it, zoom) {
   };
   let ruler = findRuler(Math.floor(h * 0.6));
   if (!ruler) { tryRegion(Math.floor(h * 0.6)); if (!best) ruler = findRuler(0); if (!best && !ruler) tryRegion(0); }
-  it.msgWarn = false; it.ruler = null;
+  it.msgWarn = false; it.ruler = null; it.barBox = null;
   if (ruler) {
     /* 눈금자형은 양 끝 눈금의 바깥쪽 끝~끝이 표시된 길이와 일치함 (Hitachi HT7800: PixelSize로 확인) */
     const outer = ruler.x1 + 1 - ruler.x0, len = ruler.c1 - ruler.c0, y = Math.round((ruler.y0 + ruler.y1) / 2) + 0.5;
     it.ruler = {n: ruler.n, outer, center: len, Mo: {x1: ruler.x0, y1: y, x2: ruler.x1 + 1, y2: y}, Mc: {x1: ruler.c0, y1: y, x2: ruler.c1, y2: y}, mode: 'outer'};
-    it.cal.px = outer; it.M = Object.assign({}, it.ruler.Mo);
+    it.cal.px = outer; it.M = Object.assign({}, it.ruler.Mo); it.barBox = {x0: ruler.x0, x1: ruler.x1, y0: ruler.y0, y1: ruler.y1};
     it.msg = '눈금자형 감지: 눈금 ' + ruler.n + '개 · 양 끝 눈금의 바깥쪽 끝~끝 ' + outer + ' px를 사용합니다 (눈금 중심~중심 ' + fmt(len, 1) + ' px). 확대해서 끝점을 확인하세요.';
   } else if (best) {
-    it.cal.px = best.len; it.M = {x1: best.x0, y1: best.y + 0.5, x2: best.x1 + 1, y2: best.y + 0.5};
+    it.cal.px = best.len; it.M = {x1: best.x0, y1: best.y + 0.5, x2: best.x1 + 1, y2: best.y + 0.5}; it.barBox = {x0: best.x0, x1: best.x1, y0: best.y0, y1: best.y1};
     it.msg = '막대 감지: ' + best.len + ' px (x ' + best.x0 + '–' + best.x1 + ', 두께 ' + best.thick + ' px, ' + (best.bright ? '밝은색' : '어두운색') + '). 확대해서 끝점을 확인하세요.';
   } else {
     it.msg = '자동 감지에 실패했어요. “드래그로 직접 측정”으로 스케일 양끝을 지정하세요.'; it.msgWarn = true;
@@ -618,12 +619,94 @@ function detect(it, zoom) {
   if (zoom && it === cur()) { zoomScale(); toast('스케일 감지: ' + fmt(it.cal.px, 2) + ' px'); }
 }
 
+/* ---------- 스케일바 숫자 인식 (OCR, Tesseract.js) ---------- */
+const OCR_BASE = 'vendor/ocr/';   // 빌드 때 채워짐: 'vendor/ocr/' (홈페이지·앱) 또는 '' (CDN)
+let ocrW = null, ocrDead = false, ocrQ = Promise.resolve();
+const loadScript = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error(src)); document.head.appendChild(el); });
+function ocrWorker() {
+  if (!ocrW) ocrW = (async () => {
+    const abs = f => new URL(OCR_BASE + f, location.href).href;
+    if (!window.Tesseract) await loadScript(OCR_BASE ? OCR_BASE + 'tesseract.min.js' : 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js');
+    const o = {cacheMethod: 'none'}; if (OCR_BASE) Object.assign(o, {workerPath: abs('worker.min.js'), corePath: abs('tesseract-core-lstm.wasm.js'), langPath: abs('').replace(/\/$/, '')});
+    const w = await Tesseract.createWorker('eng', 1, o);
+    await w.setParameters({tessedit_pageseg_mode: '11', tessedit_char_whitelist: '0123456789.nmuHµ'});
+    return w;
+  })();
+  ocrW = Promise.race([ocrW, new Promise((_, no) => setTimeout(() => no(new Error('OCR 준비 시간 초과')), 30000))]);   // 못 불러오면 숫자 인식만 건너뜀
+  return ocrW;
+}
+/* 스케일바 주변을 잘라 글씨가 검은색·배경이 흰색이 되도록 만들고, 스케일바 자체는 지워서 OCR에 넘김 */
+function ocrCrop(it, inv) {
+  const B = it.barBox, L = B.x1 - B.x0 + 1, reach = L * 0.15 + 30;
+  const rx0 = Math.max(0, Math.floor(B.x0 - L * 0.6)), rx1 = Math.min(it.w - 1, Math.ceil(B.x1 + L * 0.6));
+  const ry0 = Math.max(0, Math.floor(B.y0 - reach)), ry1 = Math.min(it.h - 1, Math.ceil(B.y1 + reach));
+  const cw = rx1 - rx0 + 1, ch = ry1 - ry0 + 1, src = document.createElement('canvas'); src.width = cw; src.height = ch;
+  const sx = src.getContext('2d'), id = sx.createImageData(cw, ch), m = 3;
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    const X = rx0 + x, Y = ry0 + y; let v = it.gray[Y * it.w + X];
+    if (X >= B.x0 - m && X <= B.x1 + m && Y >= B.y0 - m && Y <= B.y1 + m) v = it.gray[Math.min(it.h - 1, B.y1 + m + 2) * it.w + X] ;   // 스케일바 자리는 바로 아래 배경색으로 칠함
+    if (inv) v = 255 - v; const k = (y * cw + x) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = v; id.data[k + 3] = 255;
+  }
+  sx.putImageData(id, 0, 0);
+  const sc = clamp(1200 / cw, 0.3, 3), pad = 24, c = document.createElement('canvas'); c.width = Math.round(cw * sc) + pad * 2; c.height = Math.round(ch * sc) + pad * 2;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, pad, pad, c.width - pad * 2, c.height - pad * 2);
+  return {c, sc, pad, rx0, ry0};
+}
+/* OCR 결과에서 "숫자 + 단위"를 찾고, 여러 개면 스케일바에 가장 가까운 것을 고름 */
+function ocrParse(data, g, it) {
+  const words = []; for (const b of data.blocks || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) for (const w of ln.words || []) words.push(w);
+  /* µ는 영어 OCR 모델에 없어서 u·H 등으로 읽힘 → µm로 처리 */
+  const unitOf = t => { t = t.toLowerCase().replace(/[^a-zµμ]/g, ''); if (/^(nm|rn|nn|rnm|nrn|mn|m)$/.test(t) && t !== 'm') return 'nm'; if (/^[uµμhpj]m$/.test(t)) return 'um'; return null; };
+  const B = it.barBox, bx = ((B.x0 + B.x1) / 2 - g.rx0) * g.sc + g.pad, by = ((B.y0 + B.y1) / 2 - g.ry0) * g.sc + g.pad;
+  let best = null;
+  words.forEach((w, i) => {
+    const t = w.text.replace(/,/g, '.'), m = t.match(/^(\d+(?:\.\d+)?)([a-zµμ]*)$/i); if (!m) return;
+    let unit = unitOf(m[2]), bb = w.bbox, text = t;
+    if (!unit && !m[2] && words[i + 1]) { const n = words[i + 1], u = unitOf(n.text); if (u && n.bbox.x0 - bb.x1 < (bb.y1 - bb.y0) * 1.5 && Math.abs(n.bbox.y1 - bb.y1) < (bb.y1 - bb.y0) * 0.6) { unit = u; text = t + ' ' + n.text; bb = {x0: bb.x0, y0: bb.y0, x1: n.bbox.x1, y1: n.bbox.y1}; } }
+    const v = parseFloat(m[1]); if (!unit || !(v > 0 && v < 100000)) return;
+    const d = Math.hypot((bb.x0 + bb.x1) / 2 - bx, (bb.y0 + bb.y1) / 2 - by);
+    if (!best || d < best.d) best = {v, unit, text, d, conf: w.confidence};
+  });
+  return best;
+}
+async function ocrRead(it) {
+  const w = await ocrWorker();
+  for (const inv of [true, false]) {   // 테스트에서 반전 이미지 쪽 인식률이 높아 먼저 시도, 실패하면 원본으로
+    const g = ocrCrop(it, inv), r = await w.recognize(g.c, {}, {blocks: true, text: true}), hit = ocrParse(r.data, g, it);
+    if (hit) return hit;
+  }
+  return null;
+}
+function runOcr(it) {
+  if (!it || it.ok || it.sample || !it.barBox || ocrDead) return;
+  const job = ++ocrSeq; it.ocrJob = job; it.ocrBusy = true; if (it === cur()) update();
+  ocrQ = ocrQ.then(async () => {
+    let hit = null;
+    try { hit = await ocrRead(it); } catch (e) { ocrDead = true; ocrW = null; }
+    it.ocrBusy = false;
+    if (it.ocrJob !== job || it.ok || !items.includes(it)) { if (it === cur()) update(); return; }
+    if (hit) {
+      it.cal.nm = +hit.v.toFixed(4); it.cal.unit = hit.unit;
+      it.msg += ' 스케일바 글씨 “' + hit.text + '”를 읽어 기존 스케일 값 칸에 넣었어요. 맞는지 확인하세요.';
+    } else if (!ocrDead) { it.msg += ' 스케일바 글씨의 숫자는 읽지 못했어요. 기존 스케일 값을 직접 확인하세요.'; }
+    updateList(); if (it === cur()) { sync(); update(); }
+  });
+}
+let ocrSeq = 0;
+
 /* ---------- view ---------- */
 function fitScale() { const sz = srcSize(); return sz ? Math.min(wrap.clientWidth / sz.w, wrap.clientHeight / sz.h) : 1; }
 function fitRect(x, y, w, h, m = 0.95) { const cw = wrap.clientWidth, ch = wrap.clientHeight, fs = fitScale(); V.scale = clamp(Math.min(cw / w, ch / h) * m, fs * 0.1, fs * 4); V.tx = cw / 2 - (x + w / 2) * V.scale; V.ty = ch / 2 - (y + h / 2) * V.scale; render(); }
 function srcSize() { const it = cur(); if (!it) return null; if (show === 'result') { const o = outGeom(); return {w: o.W, h: o.H}; } return {w: it.w, h: it.h}; }
-function setZoom(rel) { const sz = srcSize(); if (!sz) return; const cw = wrap.clientWidth, ch = wrap.clientHeight; V.scale = clamp(rel, 0.1, 4) * fitScale(); V.tx = (cw - sz.w * V.scale) / 2; V.ty = (ch - sz.h * V.scale) / 2; render(); }
-function fit() { setZoom(1); }
+/* 확대·이동: 화면보다 작은 방향은 가운데 정렬, 큰 방향은 이미지가 화면 밖으로 빠지지 않게 제한 */
+function clampPan() { const sz = srcSize(); if (!sz) return; const cw = wrap.clientWidth, ch = wrap.clientHeight, w = sz.w * V.scale, h = sz.h * V.scale; V.tx = w <= cw ? (cw - w) / 2 : clamp(V.tx, cw - w, 0); V.ty = h <= ch ? (ch - h) / 2 : clamp(V.ty, ch - h, 0); }
+function setZoom(rel, ax, ay) {
+  const sz = srcSize(); if (!sz) return; const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  if (ax === undefined) { ax = cw / 2; ay = ch / 2; }
+  const ix = (ax - V.tx) / V.scale, iy = (ay - V.ty) / V.scale;   // 기준점(마우스 위치 또는 화면 가운데)의 이미지 좌표를 유지
+  V.scale = clamp(rel, 0.1, 4) * fitScale(); V.tx = ax - ix * V.scale; V.ty = ay - iy * V.scale; clampPan(); render();
+}
+function fit() { const sz = srcSize(); if (!sz) return; V.scale = fitScale(); V.tx = (wrap.clientWidth - sz.w * V.scale) / 2; V.ty = (wrap.clientHeight - sz.h * V.scale) / 2; render(); }
 function zoomScale() { const it = cur(), M = it && it.M; if (!M) return fit(); const len = Math.max(20, Math.abs(M.x2 - M.x1)); fitRect(Math.min(M.x1, M.x2) - len * 0.35, M.y1 - len * 0.45, len * 1.7, len * 0.9); }
 function render() { if (!raf) raf = requestAnimationFrame(draw); }
 function draw() {
@@ -790,7 +873,7 @@ function setTab(t, sb) {
 }
 function applyMode(m) {
   mode = m; if (show === 'result' && (m === 'crop' || m === 'bar' || m === 'measure')) show = 'edit';
-  sync(); render(); const tips = {pan: '휠 또는 오른쪽 위 바: 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절', measure: '기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정', crop: '모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)', bar: '스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동'}; $('#hint').textContent = tips[m] + ' · [ ]: 이전/다음 이미지';
+  sync(); render(); const tips = {pan: '드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절', measure: '기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정', crop: '모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)', bar: '스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동'}; $('#hint').textContent = tips[m] + (m === 'pan' ? '' : ' · Space+드래그 또는 휠 버튼 드래그: 이미지 이동') + ' · [ ]: 이전/다음 이미지';
 }
 function setMode(m) { if (m === 'crop' || m === 'bar') return setTab(m); if (m === 'measure') { if (tab !== 'cal') setTab('cal'); return applyMode('measure'); } applyMode('pan'); }
 function confirmCur(next) {
@@ -805,7 +888,7 @@ $('#openBtn').onclick = () => $('#file').click();
 $('#file').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
 $('#prevBtn').onclick = () => select(ci - 1);
 $('#nextBtn').onclick = () => select(ci + 1);
-$('#detectBtn').onclick = () => { if (show === 'result') { show = 'edit'; sync(); } const it = cur(); detect(it, true); if (it && it.meta) applyMeta(it, it.meta); sync(); update(); };
+$('#detectBtn').onclick = () => { if (show === 'result') { show = 'edit'; sync(); } const it = cur(); detect(it, true); if (it && it.meta) applyMeta(it, it.meta); if (it && !it.ok) runOcr(it); sync(); update(); };
 $('#measureBtn').onclick = () => { if (mode === 'measure') return applyMode('pan'); setMode('measure'); zoomScale(); toast('스케일 한쪽 끝에서 다른 끝까지 드래그하세요'); };
 $('#cropCenter').onclick = () => { const it = cur(); if (it) { it.pos.x = it.w / 2; it.pos.y = it.h / 2; sync(); update(); } };
 for (const [id, d] of [['#rotM90', -90], ['#rotP90', 90], ['#rot0', null]]) $(id).onclick = () => { const it = cur(); if (!it) return; it.r.deg = d === null ? 0 : normDeg(it.r.deg + d); sync(); update(); };
@@ -815,7 +898,7 @@ $('#undoBtn').onclick = undo;
 $('#redoBtn').onclick = redo;
 
 const relZoom = () => V.scale / fitScale();
-view.addEventListener('wheel', e => { e.preventDefault(); setZoom(relZoom() * Math.pow(1.0015, -e.deltaY)); }, {passive: false});
+view.addEventListener('wheel', e => { e.preventDefault(); const b = view.getBoundingClientRect(); setZoom(relZoom() * Math.pow(1.0015, -e.deltaY), e.clientX - b.left, e.clientY - b.top); }, {passive: false});
 $('#zoomSl').addEventListener('input', e => setZoom(+e.target.value / 100));
 $('#zIn').onclick = () => setZoom((Math.floor(relZoom() * 10 + 1e-6) + 1) / 10);
 $('#zOut').onclick = () => setZoom((Math.ceil(relZoom() * 10 - 1e-6) - 1) / 10);
@@ -828,19 +911,22 @@ function hitCrop(p, r) {
   return {t: 'inside'};
 }
 function cursorFor(h, r) {
-  if (!h) return mode === 'pan' ? 'default' : mode === 'crop' ? 'crosshair' : mode === 'measure' ? 'crosshair' : 'default';
+  if (!h) return mode === 'pan' ? 'grab' : mode === 'crop' ? 'crosshair' : mode === 'measure' ? 'crosshair' : 'default';
   if (h.t === 'rot') return 'grab';
   if (h.t === 'inside') return mode === 'crop' ? 'move' : 'default';
   const d = ((Math.atan2(h.sy, h.sx) + r.a) * 180 / Math.PI % 180 + 180) % 180;
   return d < 22.5 || d >= 157.5 ? 'ew-resize' : d < 67.5 ? 'nwse-resize' : d < 112.5 ? 'ns-resize' : 'nesw-resize';
 }
+const startPan = e => { drag = {t: 'pan', x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty}; view.style.cursor = 'grabbing'; };
 view.addEventListener('pointerdown', e => {
   view.setPointerCapture(e.pointerId); const p = toImg(e), it = cur();
+  if (it && (e.button === 1 || (e.button === 0 && spaceDown))) { e.preventDefault(); return startPan(e); }   // 가운데 버튼 또는 Space+드래그: 어느 탭에서든 이미지 이동
   if (it && show === 'edit' && e.button === 0 && (mode === 'pan' || mode === 'crop')) {
     const r = cropRect(), h = !r.full && hitCrop(p, r);
     if (h && h.t === 'resize') { drag = {t: 'resize', sx: h.sx, sy: h.sy, w0: r.w, h0: r.h, c0: {x: r.cx, y: r.cy}, a: r.a, q: nmpp()}; render(); return; }
   }
-  if (mode === 'pan' || e.button !== 0 || show === 'result' || !it) return;
+  if (it && e.button === 0 && (mode === 'pan' || show === 'result')) return startPan(e);   // 보정·내보내기 탭, 결과 미리보기: 그냥 드래그로 이동
+  if (e.button !== 0 || show === 'result' || !it) return;
   if (mode === 'measure') { const x = Math.round(p.x), y = Math.floor(p.y) + 0.5; it.M = {x1: x, y1: y, x2: x, y2: y}; drag = {t: 'measure'}; }
   else if (mode === 'crop') {
     let r = cropRect(); if (r.full) { toast(nmpp() ? '자르기 사용을 켜세요' : '먼저 보정하세요'); return; }
@@ -857,10 +943,11 @@ view.addEventListener('pointerdown', e => {
   sync(); update();
 });
 view.addEventListener('pointermove', e => {
+  if (drag && drag.t === 'pan') { V.tx = drag.tx + e.clientX - drag.x; V.ty = drag.ty + e.clientY - drag.y; clampPan(); render(); return; }
   const p = toImg(e), it = cur();
   if (it && show === 'edit' && p.x >= 0 && p.y >= 0 && p.x < it.w && p.y < it.h) { const x = Math.floor(p.x), y = Math.floor(p.y); $('#curTxt').textContent = x + ', ' + y + ' px'; $('#grayTxt').textContent = it.gray[y * it.w + x]; }
   else { $('#curTxt').textContent = '-'; $('#grayTxt').textContent = '-'; }
-  if (!drag) { if (it && show === 'edit' && (mode === 'pan' || mode === 'crop')) { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
+  if (!drag) { if (spaceDown) { view.style.cursor = 'grab'; return; } if (it && show === 'result') { view.style.cursor = 'grab'; return; } if (it && show === 'edit' && (mode === 'pan' || mode === 'crop')) { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
   if (drag.t === 'measure') { const M = it.M; M.x2 = Math.round(p.x); M.y2 = S.opt.hlock ? M.y1 : Math.floor(p.y) + 0.5; it.cal.px = Math.hypot(M.x2 - M.x1, M.y2 - M.y1); }
   else if (drag.t === 'crop') { it.pos.x = p.x - drag.dx; it.pos.y = p.y - drag.dy; }
   else if (drag.t === 'resize') {
@@ -877,9 +964,12 @@ view.addEventListener('pointermove', e => {
   else if (drag.t === 'bar') { const o = outGeom(), L = toLocal(p, o.r); S.bar.cx = drag.fx ? clamp((L.x * o.fx - drag.dx) / drag.fx, 0, 1) : 0; S.bar.cy = drag.fy ? clamp((L.y * o.fy - drag.dy) / drag.fy, 0, 1) : 0; }
   sync(); update();
 });
-const endDrag = () => { const it = cur(); const was = !!drag; if (drag && drag.t === 'measure' && it && it.cal.px < 2) { it.M = null; it.cal.px = 0; } drag = null; sync(); update(); if (was) commit(); };
+const endDrag = () => { if (drag && drag.t === 'pan') { drag = null; view.style.cursor = spaceDown ? 'grab' : ''; return; } const it = cur(); const was = !!drag; if (drag && drag.t === 'measure' && it && it.cal.px < 2) { it.M = null; it.cal.px = 0; } drag = null; sync(); update(); if (was) commit(); };
 view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
+document.addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; if (!drag) view.style.cursor = ''; } });
+window.addEventListener('blur', () => { spaceDown = false; });
 document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); if (!spaceDown) { spaceDown = true; if (!drag) view.style.cursor = 'grab'; } return; }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key)) {
     const ae = document.activeElement; if (ae && ae.type === 'text') return;
     e.preventDefault(); if (ae && ae.blur && ae !== document.body) ae.blur();
@@ -901,7 +991,7 @@ document.addEventListener('keydown', e => {
 for (const t of ['dragenter', 'dragover']) wrap.addEventListener(t, e => { e.preventDefault(); wrap.classList.add('drop'); });
 for (const t of ['dragleave', 'drop']) wrap.addEventListener(t, e => { e.preventDefault(); wrap.classList.remove('drop'); });
 wrap.addEventListener('drop', e => loadFiles(e.dataTransfer.files));
-const ro = new ResizeObserver(() => render()); ro.observe(wrap);
+const ro = new ResizeObserver(() => { clampPan(); render(); }); ro.observe(wrap);
 
 /* ---------- presets ---------- */
 function presets() { try { return JSON.parse(localStorage.getItem('temsb.presets') || '[]'); } catch (e) { return []; } }
