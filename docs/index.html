@@ -45,6 +45,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100dvh -
 .status b{color:#e7eaed;font-weight:500}
 .panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .imgs{padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.grp{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.grp select{flex:1;min-width:90px}.grp input{flex:1}.grp .lab{flex:none;width:58px}.grp button{flex:none;padding:0 9px}
+.lpane .confirm .pair{flex-wrap:wrap}.lpane .confirm .pair button{flex:1 1 100%}
+.gtag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:13px;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
 .tabs button:hover{color:var(--ink)}
@@ -123,6 +126,16 @@ main.lay .panel{display:none}
 .laywrap{flex:0 0 48%;min-height:180px;background:var(--stage);position:relative;display:grid;place-items:center;overflow:hidden}
 #layCv{display:block;cursor:grab;touch-action:none}
 .laybody{flex:1;overflow-y:auto;padding:4px 16px 28px}
+.lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:#202427e6;border-color:#3a4046;color:#e7eaed}
+.lzbtn:hover{border-color:#58c3d3;color:#58c3d3}
+.lzoom{position:fixed;inset:0;z-index:30;background:var(--stage);display:flex;flex-direction:column}
+.lztools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#16191b;border-bottom:1px solid #2b2f33;color:#e7eaed}
+.lztools strong{font-weight:600;font-size:15px}.lztools .inf{color:#aeb6bd;font-size:13px;font-variant-numeric:tabular-nums}
+.lztools button{background:#202427;color:#cdd3d8;border-color:#33383d}
+.lztools .zoom input{width:180px}
+.lzwrap{position:relative;flex:1;touch-action:none;cursor:grab;overflow:hidden}
+.lzwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lzhint{padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}main.lay{grid-template-columns:minmax(0,1fr)}.lpane,.laypane{overflow:visible}.stage{height:68vh}.panel{border-left:0;overflow:visible}.tabbody{overflow:visible}.tabs{position:sticky;top:0;z-index:2}header .sub{display:none}}
 </style>
 </head>
@@ -164,6 +177,8 @@ main.lay .panel{display:none}
     <div class="imgs">
       <h2>이미지 <small id="listCount"></small></h2>
       <div class="list" id="list"></div>
+      <div class="grp"><label class="lab" for="grpSel">그룹</label><select id="grpSel" aria-label="이 사진의 그룹"></select><button id="grpNew">새 그룹</button><button id="grpDel">삭제</button></div>
+      <div class="grp"><label class="lab" for="grpName">그룹 이름</label><input type="text" id="grpName" placeholder="예: screen 60k"></div>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="cal">1. 보정<span class="dot hide" id="calDot"></span></button>
@@ -194,7 +209,7 @@ main.lay .panel{display:none}
       </div>
 
       <div class="pane" data-pane="crop" role="tabpanel">
-        <p class="note">자르기 크기는 모든 이미지에 공통이고, 위치와 회전은 이미지마다 따로 저장됨.</p>
+        <p class="note" id="cropScope">자르기 크기는 같은 그룹의 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.</p>
         <label class="chk"><input type="checkbox" data-k="crop.on">자르기 사용</label>
         <div class="row"><label for="cropW">가로</label><div class="pair"><input type="number" id="cropW" data-k="crop.wNm" step="any" min="1"><span class="u">nm</span></div></div>
         <div class="row"><label for="cropH">세로</label><div class="pair"><input type="number" id="cropH" data-k="crop.hNm" step="any" min="1"><span class="u">nm</span></div></div>
@@ -217,7 +232,7 @@ main.lay .panel{display:none}
       </div>
 
       <div class="pane" data-pane="bar" role="tabpanel">
-        <p class="note">모든 이미지에 공통으로 적용됨.</p>
+        <p class="note" id="barScope">같은 그룹의 사진에 공통으로 적용됨.</p>
         <div class="out" id="barOut">-</div>
         <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button></div>
         <div class="subpane" data-subpane="pos">
@@ -275,7 +290,7 @@ main.lay .panel{display:none}
 
   <div class="laypane hide" id="laypane">
     <div class="layhead"><h2>레이아웃 <small id="layCount"></small></h2></div>
-    <div class="laywrap" id="laywrap"><canvas id="layCv" aria-label="레이아웃 미리보기 (사진을 누르면 그 사진을 편집)"></canvas></div>
+    <div class="laywrap" id="laywrap"><canvas id="layCv" aria-label="레이아웃 미리보기 (사진을 누르면 그 사진을 편집)"></canvas><button class="lzbtn hide" id="lzBtn" title="레이아웃 확대 보기" aria-label="레이아웃 확대 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button></div>
     <div class="laybody">
       <div class="out" id="layOut">-</div>
       <div class="row"><label for="layCols">열 수</label><div class="pair"><input type="number" id="layCols" data-k="lay.cols" min="1" max="12" step="1"><span class="u">열</span></div></div>
@@ -286,8 +301,9 @@ main.lay .panel{display:none}
       <div class="row"><span class="lab">형식</span><div class="seg" data-k="lay.lstyle"><button data-v="a">a</button><button data-v="A">A</button><button data-v="(a)">(a)</button><button data-v="a)">a)</button></div></div>
       <div class="row"><span class="lab">위치</span><div class="seg" data-k="lay.lpos"><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="bl">좌하</button></div></div>
       <div class="row"><label for="layLs">크기 / 색</label><div class="pair"><input type="number" id="layLs" data-k="lay.lsize" min="1" max="40" step="0.5"><span class="u">%</span><input type="color" data-k="lay.lcolor" aria-label="라벨 색"></div></div>
+      <div class="row"><label for="layFont">글꼴</label><select id="layFont" data-k="lay.lfont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
       <label class="chk"><input type="checkbox" data-k="lay.lbold">굵게</label>
-      <p class="note">라벨 크기는 칸 가로 대비 %임. 글꼴은 4. 스케일바의 글꼴을 따름.</p>
+      <p class="note">라벨 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">선택한 사진 <small id="laySel"></small></h2>
       <div class="btns"><button id="layToggle">레이아웃에서 빼기</button></div>
       <p class="note">레이아웃의 사진을 드래그하면 위치가 바뀌고, 누르면 그 사진이 가운데 편집창에 열림. 칸 크기는 각 사진의 출력 크기 그대로임. 저장은 5. 내보내기의 “레이아웃 저장”에서 함.</p>
@@ -295,6 +311,13 @@ main.lay .panel{display:none}
   </div>
 </main>
 <div class="modal hide" id="modal"><div class="box"><h2>이미지 저장</h2><p class="note" id="modalNote">이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.</p><div class="grid" id="modalGrid"></div><button id="modalClose">닫기</button></div></div>
+<div class="lzoom hide" id="lzoom" role="dialog" aria-modal="true" aria-label="레이아웃 확대 보기">
+  <div class="lztools"><strong>레이아웃 확대 보기</strong><span class="inf" id="lzInfo"></span>
+    <div class="zoom"><button id="lzFit" style="width:auto;padding:0 12px;font-size:14px">화면 맞춤</button><button id="lzReal" style="width:auto;padding:0 12px;font-size:14px">실제 크기</button><button id="lzOut" aria-label="축소">−</button><input type="range" id="lzSl" min="50" max="400" step="1" aria-label="확대 비율"><button id="lzIn" aria-label="확대">+</button><span id="lzPct">100%</span></div>
+    <button id="lzClose">닫기 ✕</button></div>
+  <div class="lzwrap" id="lzwrap"><canvas id="lzCv"></canvas></div>
+  <div class="lzhint">휠: 마우스 위치 기준 확대/축소 · 드래그: 이동 · +/−: 확대/축소 · 0: 화면 맞춤 · Esc: 닫기</div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -310,7 +333,7 @@ const D = {
   label:{show:true, text:'', unit:'nm', size:40, font:'Arial', bold:true, pos:'above', gap:10, color:'#ffffff'},
   bg:{on:false, color:'#000000', alpha:0.6, pad:15},
   exp:{target:0, interp:'smooth', snap:false, dpi:300, fmt:'png', jpgQ:0.95},
-  lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true}
+  lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial'}
 };
 const STOPS = [0, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 6000], REC = 2000;
 const S = JSON.parse(JSON.stringify(D));
@@ -318,6 +341,11 @@ try { const j = JSON.parse(localStorage.getItem('temsb.settings2') || 'null'); i
 S.opt.interp = 'smooth';
 S.cal = {px:0, nm:200, unit:'nm'}; S.pos = {x:0, y:0}; S.rot = {deg:0}; S.adj = {b:0, c:0};
 const normDeg = d => ((d % 360) + 540) % 360 - 180;
+/* 그룹: 자르기 크기와 스케일바 설정(crop·bar·label·bg)을 그룹 단위로 공유 (예: screen / main) */
+const PER = ['crop', 'bar', 'label', 'bg'];
+let groups = [{id: 1, name: '기본', crop: S.crop, bar: S.bar, label: S.label, bg: S.bg}], gid = 1;
+const grp = it => (it && groups.find(g => g.id === it.gid)) || groups[0];
+function useGroup(it) { const g = grp(it); for (const k of PER) S[k] = g[k]; }
 let items = [], ci = -1, mode = 'pan', show = 'edit', drag = null, spaceDown = false, raf = 0, dl = null, saveT = 0, armAll = 0;
 const outCache = {key: '', c: null};
 let outDir = '';
@@ -337,22 +365,24 @@ function nmpp(it = cur()) { if (!it) return null; const c = it.cal, nm = c.nm * 
 function cropRect(it = cur()) {
   if (!it) return null;
   const q = nmpp(it);
-  if (!S.crop.on || !q) return {x:0, y:0, w:it.w, h:it.h, cx:it.w / 2, cy:it.h / 2, a:0, deg:0, right:true, full:true};
-  if (S.crop.square) S.crop.hNm = S.crop.wNm;
-  const w = clamp(Math.round(S.crop.wNm / q), 1, it.w), h = clamp(Math.round(S.crop.hNm / q), 1, it.h);
+  const C = grp(it).crop;
+  if (!C.on || !q) return {x:0, y:0, w:it.w, h:it.h, cx:it.w / 2, cy:it.h / 2, a:0, deg:0, right:true, full:true};
+  if (C.square) C.hNm = C.wNm;
+  const w = clamp(Math.round(C.wNm / q), 1, it.w), h = clamp(Math.round(C.hNm / q), 1, it.h);
   const deg = normDeg(it.r.deg), a = deg * Math.PI / 180, right = deg % 90 === 0;
   let co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a)); if (right) { co = Math.round(co); si = Math.round(si); }
   const ex = (w * co + h * si) / 2, ey = (w * si + h * co) / 2, out = ex * 2 > it.w + 0.01 || ey * 2 > it.h + 0.01;
   let cx = ex * 2 > it.w ? it.w / 2 : clamp(it.pos.x, ex, it.w - ex), cy = ey * 2 > it.h ? it.h / 2 : clamp(it.pos.y, ey, it.h - ey);
   if (right) { cx = Math.round(cx - ex) + ex; cy = Math.round(cy - ey) + ey; }
   it.pos.x = cx; it.pos.y = cy;
-  return {cx, cy, w, h, a, deg, right, out, x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), clipped: w < Math.round(S.crop.wNm / q) || h < Math.round(S.crop.hNm / q)};
+  return {cx, cy, w, h, a, deg, right, out, x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), clipped: w < Math.round(C.wNm / q) || h < Math.round(C.hNm / q)};
 }
 function corners(r) { const c = Math.cos(r.a), s = Math.sin(r.a); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const x = u * r.w / 2, y = v * r.h / 2; return [r.cx + x * c - y * s, r.cy + x * s + y * c]; }); }
 function toLocal(p, r) { const dx = p.x - r.cx, dy = p.y - r.cy, c = Math.cos(r.a), s = Math.sin(r.a); return {x: dx * c + dy * s + r.w / 2, y: -dx * s + dy * c + r.h / 2}; }
 const kFor = (W, H) => S.opt.prop ? Math.min(W, H) / 1000 : 1;
-function outGeom(it = cur()) {
+function outGeom(it = cur(), forceW) {   // forceW: 레이아웃 칸 가로에 맞춰 출력 (스케일바·글씨를 그 크기에서 새로 그림)
   const r = cropRect(it); if (!r) return null; const q = nmpp(it), t = S.exp.target; let f = t ? t / Math.max(r.w, r.h) : 1; if (t && S.exp.snap) f = Math.max(1, Math.round(f));
+  if (forceW && forceW !== Math.max(1, Math.round(r.w * f))) f = forceW / r.w;
   const W = Math.max(1, Math.round(r.w * f)), H = Math.max(1, Math.round(r.h * f));
   return {r, W, H, f, fx: W / r.w, fy: H / r.h, q: q ? q * r.w / W : null};
 }
@@ -413,8 +443,11 @@ function drawBar(ctx, ox, oy, W, H, q) {
 /* 밝기·대비: 사진 전체에 같은 선형 변환 v' = (v − 127.5)·2^(대비/50) + 127.5 + 밝기·1.28 */
 function lutFor(a) { if (!a || (!a.b && !a.c)) return null; const f = Math.pow(2, a.c / 50), o = a.b * 1.28, L = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) L[v] = Math.round((v - 127.5) * f + 127.5 + o); return L; }
 function applyLut(ctx, x, y, w, h, L) { if (w <= 0 || h <= 0) return; const id = ctx.getImageData(x, y, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { d[i] = L[d[i]]; d[i + 1] = L[d[i + 1]]; d[i + 2] = L[d[i + 2]]; } ctx.putImageData(id, x, y); }
-function buildOut(it = cur()) {
-  const o = outGeom(it), r = o.r, c = document.createElement('canvas'); c.width = o.W; c.height = o.H;
+/* 스케일바 설정(bar·label·bg)은 사진마다 따로 저장: 계산할 때 잠시 그 사진의 설정으로 바꿔서 씀 */
+function withSB(it, fn) { if (!it) return fn(); const g = grp(it), o = PER.map(k => S[k]); for (const k of PER) S[k] = g[k]; try { return fn(); } finally { PER.forEach((k, i) => { S[k] = o[i]; }); } }
+function buildOut(it = cur(), forceW) { return withSB(it, () => buildOut0(it, forceW)); }
+function buildOut0(it, forceW) {
+  const o = outGeom(it, forceW), r = o.r, c = document.createElement('canvas'); c.width = o.W; c.height = o.H;
   const x = c.getContext('2d');
   if (o.f === 1 && r.deg === 0) { x.imageSmoothingEnabled = false; x.drawImage(it.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); }
   else {
@@ -453,7 +486,7 @@ function addImage(canvas, name, note, sample, meta) {
   for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
   const tc = document.createElement('canvas'), ts = 120 / Math.max(w, h); tc.width = Math.max(1, Math.round(w * ts)); tc.height = Math.max(1, Math.round(h * ts));
   tc.getContext('2d').drawImage(canvas, 0, 0, tc.width, tc.height);
-  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, lay: true, M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
+  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, gid: grp(cur()).id, lay: true, M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
   detect(it, false); applyMeta(it, meta);
   const r = cropRect(it); if (r && !r.full) { const top = it.M ? Math.max(r.h, Math.floor(Math.min(it.M.y1, it.M.y2)) - 60) : h; it.pos.x = w / 2; it.pos.y = Math.max(0, (top - r.h) / 2) + r.h / 2; cropRect(it); }
   it.id = ++uid; REG.set(it.id, it); items.push(it); return it;
@@ -509,7 +542,7 @@ function removeImage(i) {
 }
 function select(i) {
   if (i < 0 || i >= items.length) return;
-  ci = i; const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; armAll = 0;
+  ci = i; const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; useGroup(it); armAll = 0;
   if (!it.ok) setTab('cal');
   if (!nmpp(it)) { setMode('measure'); toast('스케일바를 자동으로 찾지 못함. 스케일 양끝을 드래그해 측정 필요.'); }
   else if (mode === 'measure') applyMode('pan');
@@ -540,7 +573,7 @@ function sample() {
 
 /* ---------- list ---------- */
 function statusOf(it) { if (!nmpp(it)) return ['need', '보정 필요']; if (!it.ok) return ['need', '값 확인']; return ['ok', '확인됨']; }
-function metaOf(it) { const q = nmpp(it); return q ? fmt(it.cal.px, 1) + ' px = ' + fmt(it.cal.nm, 3) + (it.cal.unit === 'um' ? ' µm' : ' nm') + (normDeg(it.r.deg) ? ' · 회전 ' + fmt(normDeg(it.r.deg), 1) + '°' : '') : '스케일 미지정'; }
+function metaOf(it) { const q = nmpp(it); return (groups.length > 1 ? '[' + grp(it).name + '] ' : '') + (q ? fmt(it.cal.px, 1) + ' px = ' + fmt(it.cal.nm, 3) + (it.cal.unit === 'um' ? ' µm' : ' nm') + (normDeg(it.r.deg) ? ' · 회전 ' + fmt(normDeg(it.r.deg), 1) + '°' : '') : '스케일 미지정'); }
 function renderList() {
   const L = $('#list'); L.textContent = '';
   $('#listCount').textContent = items.length ? items.length + '장' : '';
@@ -857,13 +890,13 @@ function update() {
   const nOk = items.filter(x => nmpp(x) && x.ok).length, nCal = items.filter(x => nmpp(x)).length;
   $('#expOut').innerHTML = (q ? '이 이미지: <b>' + o.W + ' × ' + o.H + ' px</b> (' + S.exp.fmt.toUpperCase() + ') · ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm · 스케일바 ' + L + ' px<br>' : '') + '전체 ' + items.length + '장 · 보정됨 ' + nCal + ' · 확인됨 ' + nOk + (nCal < items.length ? '<br><span class="warn">보정 안 된 ' + (items.length - nCal) + '장은 저장에서 빠짐.</span>' : '') + (nOk < nCal ? '<br><span class="warn">스케일 값 확인 안 된 이미지 ' + (nCal - nOk) + '장</span>' : '');
   { const a = it.adj, an = $('#adjNote'), on = a.b || a.c; an.className = 'note' + (on ? ' warn' : ''); an.textContent = on ? '저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.' : '조정 없음: 원본 밝기 그대로 저장됨.'; }
-  updateList(); render(); scheduleCommit();
+  renderGroups(); updateList(); render(); scheduleCommit();
   if (layOn) scheduleLayout();
   clearTimeout(saveT); saveT = setTimeout(() => { try { const o = {}; for (const k in D) o[k] = S[k]; localStorage.setItem('temsb.settings2', JSON.stringify(o)); } catch (e) {} }, 400);
 }
 
 /* ---------- undo / redo ---------- */
-function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) o[k] = S[k]; return JSON.stringify({s: o, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay])}); }
+function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid])}); }
 function histUI() { $('#undoBtn').disabled = !hist.u.length; $('#redoBtn').disabled = !hist.r.length; }
 function scheduleCommit() { clearTimeout(commitT); commitT = setTimeout(commit, 450); }
 function commit() {
@@ -874,11 +907,12 @@ function commit() {
 }
 function restore(str, idx) {
   const o = JSON.parse(str), prev = cur();
-  for (const k in D) Object.assign(S[k], o.s[k]);
+  for (const k in D) if (!PER.includes(k) && o.s[k]) Object.assign(S[k], o.s[k]);
+  if (o.g) { groups = o.g.map(g => { const e = groups.find(x => x.id === g.id); if (!e) return g; for (const k of PER) Object.assign(e[k], g[k]); e.name = g.name; return e; }); }
   items = o.l.map(id => REG.get(id));
-  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; });
+  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; });
   ci = items.length ? clamp(idx, 0, items.length - 1) : -1;
-  if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; }
+  if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; useGroup(it); }
   renderList(); sync(); update(); hist.last = snap(); clearTimeout(commitT);
   if (cur() !== prev) fit();
 }
@@ -1115,7 +1149,7 @@ async function encode(c) {
 }
 
 /* ---------- export ---------- */
-function outName(it) { const b = (it.name || 'tem').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_'); const r = cropRect(it), q = nmpp(it); return b + (r.full ? '' : '_crop' + fmt(r.w * q, 0) + 'x' + fmt(r.h * q, 0) + 'nm') + (r.deg ? '_rot' + fmt(r.deg, 1) : '') + '_sb' + fmt(S.bar.nm, 2) + 'nm' + (S.exp.target ? '_' + outGeom(it).W + 'px' : '') + '.' + extOf(); }
+function outName(it) { const b = (it.name || 'tem').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_'); const r = cropRect(it), q = nmpp(it); return b + (r.full ? '' : '_crop' + fmt(r.w * q, 0) + 'x' + fmt(r.h * q, 0) + 'nm') + (r.deg ? '_rot' + fmt(r.deg, 1) : '') + '_sb' + fmt(grp(it).bar.nm, 2) + 'nm' + (S.exp.target ? '_' + outGeom(it).W + 'px' : '') + '.' + extOf(); }
 const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
 let CRC = null;
 function crc32(u) { if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -1184,14 +1218,14 @@ $('#saveAll').onclick = async () => {
     const ext = '.' + extOf(); let name = outName(it); const base = name.slice(0, -ext.length); let n = 2; while (used.has(name)) name = base + '_' + n++ + ext; used.add(name);
     const c = buildOut(it), data = await encode(c); files.push({name, data}); if (BUILD === 'artifact' && !dl) list.push({name, blob: S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data])});
   }
-  const lines = ['file\tscale_px\tscale_value\tnm_per_px\tcrop_center_x\tcrop_center_y\trotation_deg\tinterpolation\tcrop_w_px\tcrop_h_px\tcrop_w_nm\tcrop_h_nm\tout_w_px\tout_h_px\tout_nm_per_px\tscale_factor\tupscale_method\tdpi\tformat\tbar_nm\tbar_px\tbrightness\tcontrast\tchecked'];
-  for (const it of ready) { const o = outGeom(it), r = o.r, q = nmpp(it); lines.push([it.name, fmt(it.cal.px, 2), it.cal.nm + (it.cal.unit === 'um' ? ' um' : ' nm'), fmt(q, 5), fmt(r.cx, 1), fmt(r.cy, 1), fmt(r.deg, 1), r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'none', r.w, r.h, fmt(r.w * q, 1), fmt(r.h * q, 1), o.W, o.H, fmt(o.q, 5), fmt(o.f, 4), o.f === 1 ? 'none' : S.exp.interp === 'smooth' ? 'bicubic' : 'nearest', S.exp.dpi, S.exp.fmt, S.bar.nm, barPx(o.q), it.adj.b, it.adj.c, it.ok ? 'yes' : 'no'].join('\t')); }
+  const lines = ['file\tscale_px\tscale_value\tnm_per_px\tcrop_center_x\tcrop_center_y\trotation_deg\tinterpolation\tcrop_w_px\tcrop_h_px\tcrop_w_nm\tcrop_h_nm\tout_w_px\tout_h_px\tout_nm_per_px\tscale_factor\tupscale_method\tdpi\tformat\tbar_nm\tbar_px\tgroup\tbrightness\tcontrast\tchecked'];
+  for (const it of ready) { const o = outGeom(it), r = o.r, q = nmpp(it); lines.push([it.name, fmt(it.cal.px, 2), it.cal.nm + (it.cal.unit === 'um' ? ' um' : ' nm'), fmt(q, 5), fmt(r.cx, 1), fmt(r.cy, 1), fmt(r.deg, 1), r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'none', r.w, r.h, fmt(r.w * q, 1), fmt(r.h * q, 1), o.W, o.H, fmt(o.q, 5), fmt(o.f, 4), o.f === 1 ? 'none' : S.exp.interp === 'smooth' ? 'bicubic' : 'nearest', S.exp.dpi, S.exp.fmt, grp(it).bar.nm, withSB(it, () => barPx(o.q)), grp(it).name, it.adj.b, it.adj.c, it.ok ? 'yes' : 'no'].join('\t')); }
   files.push({name: 'scale_info.tsv', data: new TextEncoder().encode(lines.join('\n'))});
   await deliver(files, 'micrograph_' + ready.length + 'images.zip', list);
 };
 $('#modalClose').onclick = () => $('#modal').classList.add('hide');
 $('#copyInfo').onclick = async () => {
-  const rows = items.filter(x => nmpp(x)).map(it => { const o = outGeom(it), r = o.r, q = nmpp(it); return it.name + ': ' + fmt(it.cal.px, 2) + ' px = ' + it.cal.nm + (it.cal.unit === 'um' ? ' µm' : ' nm') + ' (1 px = ' + fmt(q, 4) + ' nm), crop ' + r.w + '×' + r.h + ' px (' + fmt(r.w * q, 1) + '×' + fmt(r.h * q, 1) + ' nm) centered at (' + fmt(r.cx, 1) + ', ' + fmt(r.cy, 1) + ')' + (r.deg ? ', rotated ' + fmt(r.deg, 1) + '° (' + (r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'lossless') + ')' : '') + (o.f !== 1 ? ', resampled to ' + o.W + '×' + o.H + ' px (×' + fmt(o.f, 2) + ', ' + (S.exp.interp === 'smooth' ? 'bicubic' : 'nearest') + ', 1 px = ' + fmt(o.q, 4) + ' nm)' : '') + ', scale bar ' + barPx(o.q) + ' px = ' + S.bar.nm + ' nm' + (lutFor(it.adj) ? ', brightness ' + it.adj.b + ' / contrast ' + it.adj.c + ' (linear, whole image)' : '') + ', ' + S.exp.fmt.toUpperCase(); });
+  const rows = items.filter(x => nmpp(x)).map(it => { const o = outGeom(it), r = o.r, q = nmpp(it); return it.name + ': ' + fmt(it.cal.px, 2) + ' px = ' + it.cal.nm + (it.cal.unit === 'um' ? ' µm' : ' nm') + ' (1 px = ' + fmt(q, 4) + ' nm), crop ' + r.w + '×' + r.h + ' px (' + fmt(r.w * q, 1) + '×' + fmt(r.h * q, 1) + ' nm) centered at (' + fmt(r.cx, 1) + ', ' + fmt(r.cy, 1) + ')' + (r.deg ? ', rotated ' + fmt(r.deg, 1) + '° (' + (r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'lossless') + ')' : '') + (o.f !== 1 ? ', resampled to ' + o.W + '×' + o.H + ' px (×' + fmt(o.f, 2) + ', ' + (S.exp.interp === 'smooth' ? 'bicubic' : 'nearest') + ', 1 px = ' + fmt(o.q, 4) + ' nm)' : '') + ', scale bar ' + withSB(it, () => barPx(o.q)) + ' px = ' + grp(it).bar.nm + ' nm' + (lutFor(it.adj) ? ', brightness ' + it.adj.b + ' / contrast ' + it.adj.c + ' (linear, whole image)' : '') + ', ' + S.exp.fmt.toUpperCase(); });
   if (!rows.length) return toast('보정된 이미지 없음');
   try { await navigator.clipboard.writeText(rows.join('\n')); toast(rows.length + '장 설정값 복사함'); } catch (e) { toast('복사할 수 없는 환경임'); }
 };
@@ -1200,11 +1234,11 @@ $('#copyInfo').onclick = async () => {
 let layOn = false, layT = 0, layView = null, layDrag = null;
 const layCache = new Map();
 const layItems = () => items.filter(it => nmpp(it) && it.lay !== false);
-function layCell(it) {   // 미리보기용: 결과 이미지를 최대 800 px로 줄여 보관 (설정이 바뀌면 다시 만듦)
-  const o = {}; for (const k in D) if (k !== 'lay') o[k] = S[k];
-  cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj]), c = layCache.get(it.id);
+function layCell(cell) {   // 미리보기용: 칸 크기로 만든 결과를 최대 800 px로 줄여 보관 (설정이 바뀌면 다시 만듦)
+  const it = cell.it, o = {}; for (const k in D) if (k !== 'lay' && !PER.includes(k)) o[k] = S[k]; o.g = grp(it);
+  cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj, cell.w]), c = layCache.get(it.id);
   if (c && c.key === key) return c.c;
-  const full = buildOut(it), sc = Math.min(1, 800 / full.width), t = document.createElement('canvas');
+  const full = buildOut(it, cell.w), sc = Math.min(1, 800 / full.width), t = document.createElement('canvas');
   t.width = Math.max(1, Math.round(full.width * sc)); t.height = Math.max(1, Math.round(full.height * sc));
   const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, 0, t.width, t.height);
   layCache.set(it.id, {key, c: t}); return t;
@@ -1213,7 +1247,7 @@ function layGeom(list) {
   const L = S.lay, n = list.length; if (!n) return null;
   const cols = clamp(Math.round(L.cols) || 1, 1, n), rows = Math.ceil(n / cols), os = list.map(it => outGeom(it));
   const nat = Math.max(...os.map(o => o.W)), gx = Math.max(0, Math.round(L.gapX) || 0), gy = Math.max(0, Math.round(L.gapY) || 0), cw = nat;   // 칸 = 출력 크기 그대로
-  const hs = os.map(o => Math.round(o.H * cw / o.W)), ch = Math.max(...hs);
+  const hs = list.map(it => outGeom(it, cw).H), ch = Math.max(...hs);   // 출력 크기가 다른 사진은 칸 가로에 맞춰 다시 그림
   const cells = list.map((it, i) => { const c = i % cols, r = Math.floor(i / cols), x = c * (cw + gx), y = r * (ch + gy); return {x, y: y + Math.floor((ch - hs[i]) / 2), w: cw, h: hs[i], it}; });
   return {cols, rows, cw, ch, gx, gy, nat, W: cols * cw + (cols - 1) * gx, H: rows * ch + (rows - 1) * gy, cells, same: os.every(o => o.W === nat), fs: os.map(o => cw / o.W)};
 }
@@ -1222,11 +1256,11 @@ function drawLayout(ctx, G, src, s) {   // G 좌표(출력 px)로 그리고 s배
   const L = S.lay; ctx.save(); ctx.scale(s, s);
   ctx.fillStyle = L.bg; ctx.fillRect(0, 0, G.W, G.H);
   G.cells.forEach((c, i) => {
-    const im = src(c.it); ctx.imageSmoothingEnabled = !(s === 1 && im.width === c.w && im.height === c.h); ctx.imageSmoothingQuality = 'high';   // 원본 출력 크기 그대로면 픽셀 복사(무손실)
+    const im = src(c); ctx.imageSmoothingEnabled = !(s === 1 && im.width === c.w && im.height === c.h); ctx.imageSmoothingQuality = 'high';   // 원본 출력 크기 그대로면 픽셀 복사(무손실)
     ctx.drawImage(im, c.x, c.y, c.w, c.h);
     if (L.label) {
       const fs = Math.max(4, c.w * (L.lsize || 10) / 100), pad = fs * 0.35, t = layLabel(i);
-      ctx.font = (L.lbold ? '700 ' : '400 ') + fs + 'px "' + S.label.font + '", Arial, sans-serif'; ctx.fillStyle = L.lcolor;
+      ctx.font = (L.lbold ? '700 ' : '400 ') + fs + 'px "' + (L.lfont || 'Arial') + '", Arial, sans-serif'; ctx.fillStyle = L.lcolor;
       ctx.textBaseline = L.lpos === 'bl' ? 'alphabetic' : 'top'; ctx.textAlign = L.lpos === 'tr' ? 'right' : 'left';
       ctx.fillText(t, L.lpos === 'tr' ? c.x + c.w - pad : c.x + pad, L.lpos === 'bl' ? c.y + c.h - pad : c.y + pad);
     }
@@ -1237,13 +1271,14 @@ function scheduleLayout(d = 150) { clearTimeout(layT); layT = setTimeout(drawLay
 function drawLayoutPreview() {
   if (!layOn) return;
   const cv = $('#layCv'), box = $('#laywrap'), p = dpr(), it = cur(), D0 = layDrag && layDrag.moved ? layDrag : null;
-  let list = layItems(); if (D0) { list = list.slice(); const [mv] = list.splice(D0.i, 1); list.splice(D0.to, 0, mv); }   // 드래그 중에는 놓을 자리로 미리 옮겨 보여줌
+  let list = layItems(); if (D0) { list = list.slice(); [list[D0.i], list[D0.to]] = [list[D0.to], list[D0.i]]; }   // 드래그 중에는 놓을 자리의 사진과 바꿔서 미리 보여줌
   const G = layGeom(list);
   const ex = items.filter(x => x.lay === false), nc = items.filter(x => !nmpp(x)).length;
   $('#layCount').textContent = list.length + '장';
   $('#laySel').textContent = it ? it.name : '';
   $('#layToggle').textContent = it && it.lay === false ? '레이아웃에 넣기' : '레이아웃에서 빼기';
   $('#layToggle').disabled = !it || !nmpp(it); $('#laySave').disabled = !list.length;
+  $('#lzBtn').classList.toggle('hide', !G);
   if (!G) { cv.width = cv.height = 0; layView = null; $('#layOut').classList.remove('hide'); $('#layOut').innerHTML = '<span class="warn">보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.</span>'; return; }
   const aw = box.clientWidth - 16, ah = box.clientHeight - 16, s = Math.min(aw / G.W, ah / G.H);
   cv.style.width = Math.round(G.W * s) + 'px'; cv.style.height = Math.round(G.H * s) + 'px'; cv.width = Math.round(G.W * s * p); cv.height = Math.round(G.H * s * p);
@@ -1251,14 +1286,14 @@ function drawLayoutPreview() {
   x.save(); x.scale(s * p, s * p);
   if (D0) {   // 끌고 있는 사진: 놓일 자리는 점선, 사진은 마우스를 따라다님
     const c = G.cells[D0.to]; x.fillStyle = S.lay.bg; x.fillRect(c.x, c.y, c.w, c.h); x.setLineDash([10 / s, 6 / s]); x.strokeStyle = '#58c3d3'; x.lineWidth = 2 / s; x.strokeRect(c.x, c.y, c.w, c.h); x.setLineDash([]);
-    x.globalAlpha = 0.8; x.drawImage(layCell(c.it), D0.p.x - D0.ox, D0.p.y - D0.oy, c.w, c.h); x.globalAlpha = 1; x.lineWidth = 3 / s; x.strokeRect(D0.p.x - D0.ox, D0.p.y - D0.oy, c.w, c.h);
+    x.globalAlpha = 0.8; x.drawImage(layCell(c), D0.p.x - D0.ox, D0.p.y - D0.oy, c.w, c.h); x.globalAlpha = 1; x.lineWidth = 3 / s; x.strokeRect(D0.p.x - D0.ox, D0.p.y - D0.oy, c.w, c.h);
   } else { const c = G.cells.find(c => c.it === it); if (c) { x.strokeStyle = '#58c3d3'; x.lineWidth = 3 / s; x.strokeRect(c.x, c.y, c.w, c.h); } }
   x.restore();
   layView = {G, s};
   const f0 = Math.min(...G.fs), f1 = Math.max(...G.fs), big = G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6;
   /* 맨 위 상자는 주의할 점이 있을 때만 표시 */
   const warns = [];
-  if (!G.same) warns.push('<span class="warn">사진마다 출력 크기가 달라 칸에 맞춰 ×' + fmt(f0, 2) + '–×' + fmt(f1, 2) + '로 조정함. 5. 내보내기에서 해상도를 정하면(예: 2000 px) 모두 같은 크기가 됨.</span>');
+  if (!G.same) warns.push('<span class="warn">사진마다 출력 크기가 달라 칸 크기에 맞춰 ×' + fmt(f0, 2) + '–×' + fmt(f1, 2) + '로 다시 그림 (스케일바·글씨는 칸 크기에서 새로 그려 선명함, 사진은 보간됨). 5. 내보내기에서 해상도를 정하면(예: 2000 px) 모두 같은 크기가 됨.</span>');
   if (big) warns.push('<span class="warn">너무 커서 저장할 수 없음 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.</span>');
   if (ex.length) warns.push('빠진 사진 ' + ex.length + '장: ' + ex.map(x => x.name).join(', '));
   if (nc) warns.push('<span class="warn">보정 안 된 ' + nc + '장은 레이아웃에 들어가지 않음.</span>');
@@ -1291,7 +1326,7 @@ const layEnd = e => {
   const d = layDrag; layDrag = null; if (!d) return; e.currentTarget.style.cursor = 'grab';
   if (!d.moved) { select(items.indexOf(d.it)); return; }
   if (d.to !== d.i) {
-    const L = layItems(), [mv] = L.splice(d.i, 1); L.splice(d.to, 0, mv);
+    const L = layItems(); [L[d.i], L[d.to]] = [L[d.to], L[d.i]];   // 두 사진 자리 맞바꿈
     const slots = items.map((x, k) => nmpp(x) && x.lay !== false ? k : -1).filter(k => k >= 0), c0 = cur();
     slots.forEach((k, n) => { items[k] = L[n]; }); ci = items.indexOf(c0); renderList(); sync();
   }
@@ -1299,18 +1334,88 @@ const layEnd = e => {
 };
 $('#layCv').addEventListener('pointerup', layEnd); $('#layCv').addEventListener('pointercancel', layEnd);
 $('#layToggle').onclick = () => { const it = cur(); if (!it) return; it.lay = it.lay === false; update(); };
+function renderGroups() {
+  const sel = $('#grpSel'), it = cur(), g = grp(it); sel.textContent = '';
+  for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + '장)'; sel.appendChild(o); }
+  sel.value = g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name;
+  sel.disabled = !it; $('#grpNew').disabled = !it; $('#grpDel').disabled = !it || groups.length < 2; $('#grpName').disabled = !it;
+  $('#cropScope').textContent = '자르기 크기는 “' + g.name + '” 그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.';
+  $('#barScope').textContent = '“' + g.name + '” 그룹 사진(' + items.filter(i => grp(i) === g).length + '장)에 공통으로 적용됨.';
+}
+$('#grpSel').onchange = e => { const it = cur(); if (!it) return; it.gid = +e.target.value; useGroup(it); sync(); update(); toast('“' + grp(it).name + '” 그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜'); };
+$('#grpNew').onclick = () => {
+  const it = cur(); if (!it) return; const g0 = grp(it), g = {id: ++gid, name: '그룹 ' + (groups.length + 1)};
+  for (const k of PER) g[k] = {...g0[k]}; groups.push(g); it.gid = g.id; useGroup(it); sync(); update();
+  const n = $('#grpName'); n.focus(); n.select(); toast('새 그룹을 만들고 이 사진을 옮김 (설정은 이전 그룹에서 복사). 그룹 이름 입력 가능');
+};
+$('#grpDel').onclick = () => {
+  const it = cur(); if (!it || groups.length < 2) return; const g = grp(it), to = groups.find(x => x !== g);
+  for (const x of items) if (grp(x) === g) x.gid = to.id; groups = groups.filter(x => x !== g); useGroup(it); sync(); update(); toast('“' + g.name + '” 그룹 삭제: 사진은 “' + to.name + '” 그룹으로 옮김');
+};
+$('#grpName').addEventListener('input', e => { const g = grp(cur()); g.name = e.target.value.trim() || '이름 없음'; renderGroups(); updateList(); scheduleCommit(); if (layOn) scheduleLayout(); });
 $('#adjReset').onclick = () => { const it = cur(); if (!it) return; it.adj.b = 0; it.adj.c = 0; sync(); update(); };
 $('#adjAll').onclick = () => { const it = cur(); if (!it) return; for (const x of items) { x.adj.b = it.adj.b; x.adj.c = it.adj.c; } sync(); update(); toast(items.length + '장에 밝기 ' + it.adj.b + ', 대비 ' + it.adj.c + '를 적용함'); };
 $('#laySave').onclick = async () => {
   const list = layItems(), G = layGeom(list); if (!G) return toast('보정된 사진 없음');
   if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.');
   toast('레이아웃 만드는 중…'); await new Promise(r => setTimeout(r, 30));
-  const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; drawLayout(c.getContext('2d'), G, it => buildOut(it), 1);
+  const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; drawLayout(c.getContext('2d'), G, c => buildOut(c.it, c.w), 1);
   const name = 'layout_' + list.length + 'images_' + G.W + 'x' + G.H + 'px.' + extOf(), data = await encode(c);
   const preview = BUILD !== 'artifact' || dl ? null : S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data]);
   await deliver([{name, data}], name, [{name, blob: preview}]);
 };
 new ResizeObserver(() => { if (layOn) scheduleLayout(60); }).observe($('#laywrap'));
+
+/* ---------- 레이아웃 확대 보기 ---------- */
+const LZ = {c: null, k: 1, s: 1, tx: 0, ty: 0, fit: 1, drag: null, open: false, raf: 0};
+const lzWrap = $('#lzwrap'), lzCv = $('#lzCv');
+function lzMax() { return Math.max(400, Math.round(4 / LZ.k / LZ.fit * 100)); }   // 출력 1 px이 화면 4 px이 될 때까지
+function lzClamp() { const cw = lzWrap.clientWidth, ch = lzWrap.clientHeight, w = LZ.c.width * LZ.s, h = LZ.c.height * LZ.s; LZ.tx = w <= cw ? (cw - w) / 2 : clamp(LZ.tx, cw - w, 0); LZ.ty = h <= ch ? (ch - h) / 2 : clamp(LZ.ty, ch - h, 0); }
+function lzDraw() {
+  LZ.raf = 0; if (!LZ.open) return; const p = dpr(), W = lzWrap.clientWidth, H = lzWrap.clientHeight;
+  if (lzCv.width !== Math.round(W * p) || lzCv.height !== Math.round(H * p)) { lzCv.width = Math.round(W * p); lzCv.height = Math.round(H * p); }
+  const x = lzCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#1d2023'; x.fillRect(0, 0, lzCv.width, lzCv.height);
+  if (!LZ.c) return;
+  x.setTransform(p * LZ.s, 0, 0, p * LZ.s, p * LZ.tx, p * LZ.ty); x.imageSmoothingEnabled = LZ.s * LZ.k < 2; x.imageSmoothingQuality = 'high'; x.drawImage(LZ.c, 0, 0);
+  const rel = Math.round(LZ.s / LZ.fit * 100), sl = $('#lzSl'); $('#lzPct').textContent = rel + '%'; sl.max = lzMax(); if (document.activeElement !== sl) sl.value = rel;
+  $('#lzReal').setAttribute('aria-pressed', String(Math.abs(LZ.s * LZ.k - 1) < 0.005));
+}
+const lzRender = () => { if (!LZ.raf) LZ.raf = requestAnimationFrame(lzDraw); };
+function lzZoom(rel, ax, ay) {
+  if (!LZ.c) return; const cw = lzWrap.clientWidth, ch = lzWrap.clientHeight; if (ax === undefined) { ax = cw / 2; ay = ch / 2; }
+  const ix = (ax - LZ.tx) / LZ.s, iy = (ay - LZ.ty) / LZ.s; LZ.s = clamp(rel, 0.5, lzMax() / 100) * LZ.fit; LZ.tx = ax - ix * LZ.s; LZ.ty = ay - iy * LZ.s; lzClamp(); lzRender();
+}
+function lzFitView() { if (!LZ.c) return; LZ.fit = Math.min(lzWrap.clientWidth / LZ.c.width, lzWrap.clientHeight / LZ.c.height) * 0.96; LZ.s = LZ.fit; lzClamp(); lzRender(); }
+async function openLZ() {
+  const list = layItems(), G = layGeom(list); if (!G) return toast('보정된 사진 없음');
+  LZ.open = true; LZ.c = null; $('#lzoom').classList.remove('hide'); $('#lzInfo').textContent = '확대 화면 만드는 중…'; lzRender();
+  await new Promise(r => setTimeout(r, 40)); if (!LZ.open) return;
+  const k = Math.min(1, Math.sqrt(120e6 / (G.W * G.H)), 16000 / G.W, 16000 / G.H), c = document.createElement('canvas');   // 너무 크면 메모리 때문에 줄여서 보여줌
+  c.width = Math.max(1, Math.round(G.W * k)); c.height = Math.max(1, Math.round(G.H * k)); drawLayout(c.getContext('2d'), G, c => buildOut(c.it, c.w), k);
+  if (!LZ.open) return; LZ.c = c; LZ.k = k;
+  $('#lzInfo').textContent = list.length + '장 · ' + G.W + ' × ' + G.H + ' px' + (k < 1 ? ' · 확대 화면은 ×' + fmt(k, 2) + '로 줄여 표시 (저장 파일은 원래 크기)' : '');
+  lzFitView(); $('#lzClose').focus();
+}
+function closeLZ() { LZ.open = false; LZ.c = null; LZ.drag = null; $('#lzoom').classList.add('hide'); $('#lzBtn').focus(); }
+$('#lzBtn').onclick = openLZ;
+$('#lzClose').onclick = closeLZ;
+$('#lzFit').onclick = lzFitView;
+$('#lzReal').onclick = () => lzZoom(1 / LZ.k / LZ.fit);
+$('#lzIn').onclick = () => lzZoom(LZ.s / LZ.fit * 1.25);
+$('#lzOut').onclick = () => lzZoom(LZ.s / LZ.fit / 1.25);
+$('#lzSl').addEventListener('input', e => lzZoom(+e.target.value / 100));
+lzWrap.addEventListener('wheel', e => { e.preventDefault(); const b = lzWrap.getBoundingClientRect(); lzZoom(LZ.s / LZ.fit * Math.pow(1.0015, -e.deltaY), e.clientX - b.left, e.clientY - b.top); }, {passive: false});
+lzWrap.addEventListener('pointerdown', e => { if (!LZ.c || (e.button !== 0 && e.button !== 1)) return; e.preventDefault(); lzWrap.setPointerCapture(e.pointerId); LZ.drag = {x: e.clientX, y: e.clientY, tx: LZ.tx, ty: LZ.ty}; lzWrap.style.cursor = 'grabbing'; });
+lzWrap.addEventListener('pointermove', e => { const d = LZ.drag; if (!d) return; LZ.tx = d.tx + e.clientX - d.x; LZ.ty = d.ty + e.clientY - d.y; lzClamp(); lzRender(); });
+const lzEnd = () => { LZ.drag = null; lzWrap.style.cursor = ''; };
+lzWrap.addEventListener('pointerup', lzEnd); lzWrap.addEventListener('pointercancel', lzEnd);
+lzWrap.addEventListener('dblclick', e => { const b = lzWrap.getBoundingClientRect(); lzZoom(LZ.s / LZ.fit * 2, e.clientX - b.left, e.clientY - b.top); });
+document.addEventListener('keydown', e => {   // 확대 보기가 열려 있으면 편집 단축키(방향키 등)는 막음
+  if (!LZ.open) return;
+  if (e.key === 'Escape') closeLZ(); else if (e.key === '+' || e.key === '=') lzZoom(LZ.s / LZ.fit * 1.25); else if (e.key === '-') lzZoom(LZ.s / LZ.fit / 1.25); else if (e.key === '0') lzFitView(); else if (e.key === 'Tab') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+new ResizeObserver(() => { if (LZ.open && LZ.c) { const r = LZ.s / LZ.fit; LZ.fit = Math.min(lzWrap.clientWidth / LZ.c.width, lzWrap.clientHeight / LZ.c.height) * 0.96; LZ.s = r * LZ.fit; lzClamp(); } lzRender(); }).observe(lzWrap);
 
 if (BUILD === 'artifact' && window.claude && window.claude.use) window.claude.use('downloads').then(x => { dl = x; }).catch(() => {});
 if (BUILD !== 'artifact') $('#saveAll').textContent = DESK ? '전체 저장 (폴더에)' : '전체 저장 (ZIP)';
