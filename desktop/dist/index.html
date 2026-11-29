@@ -44,6 +44,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100dvh -
 .status b{color:#e7eaed;font-weight:500}
 .panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .imgs{padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.imgs h2{margin-bottom:6px}.imgs h2 .nav{height:30px;padding:0 10px;font-size:13px;font-weight:400}
 .grp{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.grp select{flex:1;min-width:90px}.grp input{flex:1}.grp .lab{flex:none;width:58px}.grp button{flex:none;padding:0 9px}
 .lpane .confirm .pair{flex-wrap:wrap}.lpane .confirm .pair button{flex:1 1 100%}
 .gtag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
@@ -146,9 +147,12 @@ main.lay .panel{display:none}
   <span class="sub" id="fname"></span>
   <span class="sp"></span>
   <button id="folderBtn" class="hide">폴더 열기</button>
+  <button id="projOpen" title="저장해 둔 작업 파일(.mgproj)을 열어 이어서 편집">작업 열기</button>
+  <button id="projSave" title="지금 편집 상태와 원본 사진을 작업 파일(.mgproj) 하나로 저장">작업 저장</button>
   <button id="layBtn" aria-pressed="false">레이아웃 편집</button>
   <button id="openBtn">사진 추가</button>
   <input type="file" id="file" accept="image/*,.tif,.tiff" multiple class="hide">
+  <input type="file" id="projFile" accept=".mgproj,.json,application/json,image/*,.tif,.tiff,.txt" multiple class="hide">
 </header>
 <main>
   <div class="lpane hide" id="lpane"></div>
@@ -160,8 +164,6 @@ main.lay .panel{display:none}
       </div>
       <button id="undoBtn" title="뒤로 (Ctrl+Z)">↶ 뒤로</button>
       <button id="redoBtn" title="앞으로 (Ctrl+Shift+Z 또는 Ctrl+Y)">↷ 앞으로</button>
-      <button id="prevBtn" aria-label="이전 이미지">◀ 이전</button>
-      <button id="nextBtn" aria-label="다음 이미지">다음 ▶</button>
       <div class="zoom"><button id="fitBtn" style="width:auto;padding:0 12px;font-size:14px">화면 맞춤</button><button id="zOut" aria-label="축소">−</button><input type="range" id="zoomSl" min="10" max="400" step="1" aria-label="확대 비율"><button id="zIn" aria-label="확대">+</button><span id="zoomPct">100%</span></div>
     </div>
     <div class="wrap" id="wrap"><canvas id="view"></canvas></div>
@@ -174,7 +176,7 @@ main.lay .panel{display:none}
 
   <div class="panel">
     <div class="imgs">
-      <h2>이미지 <small id="listCount"></small></h2>
+      <h2>이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
       <div class="list" id="list"></div>
       <div class="grp"><label class="lab" for="grpSel">그룹</label><select id="grpSel" aria-label="이 사진의 그룹"></select><button id="grpNew">새 그룹</button><button id="grpDel">삭제</button></div>
       <div class="grp"><label class="lab" for="grpName">그룹 이름</label><input type="text" id="grpName" placeholder="예: screen 60k"></div>
@@ -249,7 +251,6 @@ main.lay .panel{display:none}
         </div>
         <div class="subpane" data-subpane="len">
           <div class="row"><label for="barNm">길이</label><div class="pair"><input type="number" id="barNm" data-k="bar.nm" step="any" min="0"><span class="u">nm</span></div></div>
-          <p class="note">위의 상자에 이 이미지에서의 px 길이와 반올림 오차가 표시됨.</p>
         </div>
         <div class="subpane" data-subpane="size">
           <div class="row"><span class="lab">형태</span><div class="seg" data-k="bar.style"><button data-v="bar">막대</button><button data-v="ticks">양끝 눈금</button><button data-v="bracket">위쪽 눈금</button></div></div>
@@ -282,7 +283,6 @@ main.lay .panel{display:none}
         <div class="row hide" id="outRow"><span class="lab">저장 폴더</span><div class="pair"><input type="text" id="outDir" readonly placeholder="처음 저장할 때 선택"><button id="outPick" style="flex:none">선택</button></div></div>
         <div class="out" id="expOut">-</div>
         <div class="btns"><button class="pri" id="saveAll">전체 저장 (ZIP)</button><button id="saveBtn">이 이미지만 저장</button><button id="laySave">레이아웃 저장</button><button id="copyInfo">설정값 복사</button></div>
-        <p class="note">레이아웃 저장: “레이아웃 편집”에서 정한 배치(열 수·간격·라벨)대로 보정된 사진을 한 장으로 저장함. 위의 해상도·파일 형식·DPI가 그대로 적용됨.</p>
       </div>
     </div>
   </div>
@@ -305,7 +305,6 @@ main.lay .panel{display:none}
       <p class="note">라벨 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">선택한 사진 <small id="laySel"></small></h2>
       <div class="btns"><button id="layToggle">레이아웃에서 빼기</button></div>
-      <p class="note">레이아웃의 사진을 드래그하면 위치가 바뀌고, 누르면 그 사진이 가운데 편집창에 열림. 칸 크기는 각 사진의 출력 크기 그대로임. 저장은 5. 내보내기의 “레이아웃 저장”에서 함.</p>
     </div>
   </div>
 </main>
@@ -515,23 +514,31 @@ async function decodeFile(f) {
 }
 const baseOf = n => n.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').toLowerCase();
 async function loadFiles(list, metaFor) {
-  const all = [...list], files = all.filter(f => /^image\//.test(f.type) || /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i.test(f.name));
+  const all = [...list]; let files = all.filter(f => /^image\//.test(f.type) || /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i.test(f.name));
   const txts = new Map(all.filter(f => /\.txt$/i.test(f.name)).map(f => [baseOf(f.name), f]));
+  for (const j of all.filter(f => /\.json$/i.test(f.name))) openProject(await j.text());   // 예전 작업 파일(설정만)
+  for (const z of all.filter(f => /\.mgproj$/i.test(f.name))) {   // 작업 파일(설정 + 원본 사진)
+    try {
+      toast('작업 파일 여는 중…'); const m = await readZip(z), j = m.get('project.json'); if (!j || !openProject(new TextDecoder().decode(j))) continue;
+      const imgs = []; for (const [k, v] of m) if (k.startsWith('images/')) imgs.push(new File([v], k.split('/').pop())); files = imgs.concat(files);
+    } catch (e) { toast('작업 파일을 열 수 없음: ' + z.name); }
+  }
   if (!files.length) return;
   if (items.length === 1 && items[0].sample) { items = []; ci = -1; }
-  const first = items.length; let fails = 0, metas = 0;
+  const first = items.length; let fails = 0, metas = 0, restored = 0;
   for (const f of files) {
     try {
       let meta = null; const t = txts.get(baseOf(f.name));
       if (t) meta = parseMeta(await t.text()); else if (metaFor) meta = await metaFor(f);
       const [c, note, em] = await decodeFile(f); if (!meta) meta = em;
       if (meta) metas++;
-      addImage(c, f.name, note, false, meta);
+      const it = addImage(c, f.name, note, false, meta); it.path = f.path || ''; it.src = f; if (applyProj(it)) restored++;
     } catch (e) { fails++; }
   }
-  for (const it of items.slice(first)) runOcr(it);
+  for (const it of items.slice(first)) if (it.restored === undefined) runOcr(it);
   if (metas) toast('메타데이터(PixelSize)를 ' + metas + '장에서 읽음');
   if (fails) toast(fails + '개 파일을 열지 못함');
+  if (restored) { finishProj(restored); return; }
   renderList(); if (items.length > first) select(first);
 }
 function removeImage(i) {
@@ -576,7 +583,7 @@ function metaOf(it) { const q = nmpp(it); return (groups.length > 1 ? '[' + grp(
 function renderList() {
   const L = $('#list'); L.textContent = '';
   $('#listCount').textContent = items.length ? items.length + '장' : '';
-  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '“사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.'; L.appendChild(e); return; }
+  if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; const need = pendingProj ? pendingProj.items.filter(x => !x.done) : []; e.textContent = need.length ? '작업 파일을 읽음. 원본 사진 ' + need.length + '장을 “사진 추가”로 선택하거나 끌어다 놓으면 설정이 복원됨: ' + need.map(x => x.name).join(', ') : '“사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.'; L.appendChild(e); return; }
   items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'item'; row.dataset.i = i; row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-current', String(i === ci));
     const im = document.createElement('img'); im.src = it.thumb; im.alt = '';
@@ -864,7 +871,7 @@ function update() {
   const it = cur(), q = nmpp();
   const dis = !it; for (const id of ['#detectBtn', '#measureBtn', '#saveBtn', '#copyInfo', '#cropCenter', '#rotM90', '#rotP90', '#rot0']) $(id).disabled = dis;
   $('#saveAll').disabled = !items.length; $('#laySave').disabled = !layItems().length;
-  if (!it) { $('#fname').textContent = '사진을 추가해 시작'; for (const id of ['#calOut', '#cropOut', '#barOut', '#expOut']) $(id).textContent = '-'; $('#detMsg').textContent = ''; $('#confirmBox').classList.add('hide'); render(); return; }
+  if (!it) { $('#fname').textContent = pendingProj ? '작업 파일 읽음: 원본 사진 추가 필요' : '사진을 추가해 시작'; for (const id of ['#calOut', '#cropOut', '#barOut', '#expOut']) $(id).textContent = '-'; $('#detMsg').textContent = ''; $('#confirmBox').classList.add('hide'); render(); return; }
   { const fn = $('#fname'), b = document.createElement('span'); b.className = 'fnm'; b.textContent = it.name; fn.textContent = ''; fn.append((ci + 1) + '/' + items.length + ' · ', b, ' · ' + it.w + ' × ' + it.h + ' px' + (it.note ? ' · ' + it.note : '')); }
   const dm = $('#detMsg'); dm.textContent = it.msg; dm.className = 'note' + (it.msgWarn ? ' warn' : '');
   const prevIt = items.slice(0, ci).reverse().find(x => nmpp(x));
@@ -877,7 +884,7 @@ function update() {
   if (!q) $('#cropOut').innerHTML = '<span class="warn">보정 후 사용 가능.</span>';
   else if (!S.crop.on) $('#cropOut').textContent = '자르기 안 함: 전체 ' + it.w + ' × ' + it.h + ' px (' + fmt(it.w * q, 1) + ' × ' + fmt(it.h * q, 1) + ' nm)';
   else $('#cropOut').innerHTML = '이 이미지: <b>' + r.w + ' × ' + r.h + ' px</b> = 실제 ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm' + (r.deg ? ' · 회전 ' + fmt(r.deg, 1) + '°' : '') + (r.clipped ? '<br><span class="warn">원본보다 커서 원본 크기로 제한됨 (최대 ' + fmt(it.w * q, 0) + ' × ' + fmt(it.h * q, 0) + ' nm).</span>' : '') + (r.out ? '<br><span class="warn">회전된 자르기 영역이 원본 밖으로 나감. 빈 곳은 검은색으로 채워지므로 자르기 크기를 줄이거나 각도 조정 필요.</span>' : '');
-  { const dg = normDeg(it.r.deg), rn = $('#rotNote'); rn.className = 'note' + (dg && dg % 90 ? ' warn' : ''); rn.textContent = !dg ? '회전 없음: 원본 픽셀 그대로 잘라냄.' : dg % 90 === 0 ? '90° 단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).' : '임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.'; }
+  { const dg = normDeg(it.r.deg), rn = $('#rotNote'); rn.className = 'note' + (dg && dg % 90 ? ' warn' : ''); rn.classList.toggle('hide', !dg); rn.textContent = !dg ? '' : dg % 90 === 0 ? '90° 단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).' : '임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.'; }
   const o = outGeom(), oq = o.q, L = barPx(oq);
   if (!L) $('#barOut').innerHTML = '<span class="warn">보정 후 계산됨.</span>';
   else {
@@ -888,7 +895,7 @@ function update() {
   updateExp(o);
   const nOk = items.filter(x => nmpp(x) && x.ok).length, nCal = items.filter(x => nmpp(x)).length;
   $('#expOut').innerHTML = (q ? '이 이미지: <b>' + o.W + ' × ' + o.H + ' px</b> (' + S.exp.fmt.toUpperCase() + ') · ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm · 스케일바 ' + L + ' px<br>' : '') + '전체 ' + items.length + '장 · 보정됨 ' + nCal + ' · 확인됨 ' + nOk + (nCal < items.length ? '<br><span class="warn">보정 안 된 ' + (items.length - nCal) + '장은 저장에서 빠짐.</span>' : '') + (nOk < nCal ? '<br><span class="warn">스케일 값 확인 안 된 이미지 ' + (nCal - nOk) + '장</span>' : '');
-  { const a = it.adj, an = $('#adjNote'), on = a.b || a.c; an.className = 'note' + (on ? ' warn' : ''); an.textContent = on ? '저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.' : '조정 없음: 원본 밝기 그대로 저장됨.'; }
+  { const a = it.adj, an = $('#adjNote'), on = a.b || a.c; an.className = 'note' + (on ? ' warn' : ''); an.classList.toggle('hide', !on); an.textContent = on ? '저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.' : ''; }
   renderGroups(); updateList(); render(); scheduleCommit();
   if (layOn) scheduleLayout();
   clearTimeout(saveT); saveT = setTimeout(() => { try { const o = {}; for (const k in D) o[k] = S[k]; localStorage.setItem('temsb.settings2', JSON.stringify(o)); } catch (e) {} }, 400);
@@ -1292,7 +1299,6 @@ function drawLayoutPreview() {
   const f0 = Math.min(...G.fs), f1 = Math.max(...G.fs), big = G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6;
   /* 맨 위 상자는 주의할 점이 있을 때만 표시 */
   const warns = [];
-  if (!G.same) warns.push('<span class="warn">사진마다 출력 크기가 달라 칸 크기에 맞춰 ×' + fmt(f0, 2) + '–×' + fmt(f1, 2) + '로 다시 그림 (스케일바·글씨는 칸 크기에서 새로 그려 선명함, 사진은 보간됨). 5. 내보내기에서 해상도를 정하면(예: 2000 px) 모두 같은 크기가 됨.</span>');
   if (big) warns.push('<span class="warn">너무 커서 저장할 수 없음 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.</span>');
   if (ex.length) warns.push('빠진 사진 ' + ex.length + '장: ' + ex.map(x => x.name).join(', '));
   if (nc) warns.push('<span class="warn">보정 안 된 ' + nc + '장은 레이아웃에 들어가지 않음.</span>');
@@ -1416,6 +1422,76 @@ document.addEventListener('keydown', e => {   // 확대 보기가 열려 있으�
 }, true);
 new ResizeObserver(() => { if (LZ.open && LZ.c) { const r = LZ.s / LZ.fit; LZ.fit = Math.min(lzWrap.clientWidth / LZ.c.width, lzWrap.clientHeight / LZ.c.height) * 0.96; LZ.s = r * LZ.fit; lzClamp(); } lzRender(); }).observe(lzWrap);
 
+/* ---------- 작업 저장 / 열기 (설정만 저장, 원본 사진은 파일 이름으로 다시 연결) ---------- */
+let pendingProj = null, projArm = 0;
+function projData() {
+  for (const it of items) cropRect(it);
+  const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
+  const list = items.filter(it => !it.sample);
+  return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
+    items: list.map(it => ({name: it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false}))};
+}
+function openProject(text) {
+  let P; try { P = JSON.parse(text); } catch (e) { toast('작업 파일을 읽을 수 없음'); return null; }
+  if (!P || P.type !== 'project' || !Array.isArray(P.items)) { toast('이 프로그램의 작업 파일이 아님'); return null; }
+  items = []; ci = -1;
+  for (const k in D) if (!PER.includes(k) && P.settings && P.settings[k]) Object.assign(S[k], P.settings[k]);
+  if (Array.isArray(P.groups) && P.groups.length) { groups = P.groups.map(g => { const o = {id: g.id, name: g.name}; for (const k of PER) o[k] = Object.assign(JSON.parse(JSON.stringify(D[k])), g[k] || {}); return o; }); gid = Math.max(...groups.map(g => g.id)); }
+  useGroup(null);
+  pendingProj = {items: P.items.map((x, i) => ({...x, idx: i, done: false})), current: P.current || 0};
+  hist.u = []; hist.r = []; hist.last = null; histUI();
+  renderList(); sync(); update();
+  if (layOn) scheduleLayout(0);
+  toast('작업 파일 읽음 (사진 ' + P.items.length + '장)');
+  return pendingProj;
+}
+function applyProj(it) {
+  const P = pendingProj; if (!P) return false;
+  const x = P.items.find(x => !x.done && x.name.toLowerCase() === it.name.toLowerCase()); if (!x) return false;
+  x.done = true;
+  if (x.w !== it.w || x.h !== it.h) { it.msg += ' 작업 파일의 사진 크기(' + x.w + ' × ' + x.h + ')와 달라 저장된 설정을 적용하지 않음.'; it.msgWarn = true; return false; }
+  Object.assign(it.cal, x.cal); Object.assign(it.pos, x.pos); Object.assign(it.r, x.r); Object.assign(it.adj, x.adj || {b: 0, c: 0});
+  it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false;
+  it.gid = groups.some(g => g.id === x.gid) ? x.gid : groups[0].id; it.restored = x.idx; return true;
+}
+function finishProj(n) {
+  const P = pendingProj; items.sort((a, b) => (a.restored ?? 1e6) - (b.restored ?? 1e6));   // 저장할 때의 순서로
+  const left = P ? P.items.filter(x => !x.done) : [];
+  let k = items.findIndex(it => it.restored === (P ? P.current : 0)); if (k < 0) k = 0;
+  if (!left.length) pendingProj = null;
+  renderList(); select(k); hist.u = []; hist.r = []; hist.last = null; commit();
+  toast('작업 복원함: ' + n + '장' + (left.length ? ' · 아직 없는 사진 ' + left.length + '장: ' + left.map(x => x.name).join(', ') : ''));
+}
+function projName() { const d = new Date(), z = v => String(v).padStart(2, '0'); return 'micrograph_작업_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()) + '.mgproj'; }
+async function readZip(file) {   // 이 프로그램이 만든 무압축 ZIP 읽기
+  const u = new Uint8Array(await file.arrayBuffer()), v = new DataView(u.buffer, u.byteOffset, u.byteLength), dec = new TextDecoder(), out = new Map();
+  let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('ZIP 아님');
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP 손상');
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl)), st = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+    if (method !== 0) throw new Error('압축된 ZIP'); out.set(name, u.subarray(st, st + size)); p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+$('#projSave').onclick = async () => {   // 작업 파일 = ZIP(무압축): project.json + images/번호/원본 파일
+  const list = items.filter(it => !it.sample); if (!list.length) return toast('저장할 작업 없음 (사진을 먼저 추가)');
+  let path = ''; const name = projName();
+  if (DESK) { path = await T.dialog.save({title: '작업 저장', defaultPath: outDir ? joinP(outDir, name) : name, filters: [{name: '작업 파일', extensions: ['mgproj']}]}); if (!path) return toast('저장 취소됨'); }
+  toast('작업 저장 중… (원본 사진 ' + list.length + '장 포함)'); await new Promise(r => setTimeout(r, 30));
+  const P = projData(), files = [{name: 'project.json', data: null}];
+  for (let i = 0; i < list.length; i++) { const it = list[i], f = 'images/' + (i + 1) + '/' + it.name.replace(/[\\/]/g, '_'); P.items[i].file = f; files.push({name: f, data: new Uint8Array(await it.src.arrayBuffer())}); }
+  files[0].data = new TextEncoder().encode(JSON.stringify(P));
+  const blob = makeZip(files), mb = fmt(blob.size / 1048576, 1) + ' MB';
+  if (DESK) { await T.fs.writeFile(path, new Uint8Array(await blob.arrayBuffer())); return toast('작업 저장함 (' + mb + '): ' + path); }
+  if (BUILD === 'web') { downloadBlob(blob, name); return toast('작업 파일 다운로드 시작함 (' + mb + ')'); }
+  return save(name, blob, []);
+};
+const projGuard = () => { if (!items.some(it => !it.sample) || Date.now() - projArm < 6000) { projArm = 0; return true; } projArm = Date.now(); toast('지금 작업이 닫힘. 저장하지 않은 내용은 사라짐. 계속하려면 다시 누름'); return false; };
+$('#projOpen').onclick = () => { if (projGuard()) $('#projFile').click(); };
+$('#projFile').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
+
 if (BUILD === 'artifact' && window.claude && window.claude.use) window.claude.use('downloads').then(x => { dl = x; }).catch(() => {});
 if (BUILD !== 'artifact') $('#saveAll').textContent = DESK ? '전체 저장 (폴더에)' : '전체 저장 (ZIP)';
 if (BUILD === 'web') {
@@ -1433,9 +1509,19 @@ if (DESK) {
   try { outDir = localStorage.getItem('temsb.outdir') || ''; } catch (e) {} $('#outDir').value = outDir;
   $('#outPick').onclick = () => pickOutDir();
   const IMG_RE = /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i;
-  const fileFromPath = async p => { const b = await T.fs.readFile(p); return new File([b], p.replace(/^.*[\\/]/, '')); };
+  const fileFromPath = async p => { const b = await T.fs.readFile(p), f = new File([b], p.replace(/^.*[\\/]/, '')); f.path = p; return f; };
   const metaFor = paths => async f => { const p = paths.get(f.name); if (!p) return null; const base = p.replace(/\.[^.]+$/, ''); for (const ext of ['.txt', '.TXT']) { try { if (await T.fs.exists(base + ext)) return parseMeta(await T.fs.readTextFile(base + ext)); } catch (e) {} } return null; };
   const loadPaths = async ps => { const paths = new Map(), files = []; for (const p of ps) { try { const f = await fileFromPath(p); paths.set(f.name, p); files.push(f); } catch (e) {} } await loadFiles(files, metaFor(paths)); };
+  $('#projOpen').onclick = async () => {   // 데스크톱: 작업 파일을 열면 저장된 위치에서 원본 사진을 자동으로 다시 불러옴
+    if (!projGuard()) return;
+    const r = await T.dialog.open({multiple: false, title: '작업 파일 열기', filters: [{name: '작업 파일', extensions: ['mgproj', 'json']}]}); if (!r) return;
+    const fp = Array.isArray(r) ? r[0] : r;
+    if (/\.mgproj$/i.test(fp)) return loadFiles([await fileFromPath(fp)]);   // 사진이 들어 있는 작업 파일
+    const P = openProject(await T.fs.readTextFile(fp)); if (!P) return;
+    const ps = []; for (const x of P.items) { try { if (x.path && await T.fs.exists(x.path)) ps.push(x.path); } catch (e) {} }
+    if (ps.length) { toast(ps.length + '장 다시 불러오는 중…'); await loadPaths(ps); }
+    if (pendingProj) toast('원래 위치에 없는 사진 ' + pendingProj.items.filter(x => !x.done).length + '장: “사진 추가”로 선택하면 설정이 복원됨');
+  };
   $('#openBtn').onclick = async () => { const r = await T.dialog.open({multiple: true, title: '이미지 선택', filters: [{name: '이미지', extensions: ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp']}]}); if (r) loadPaths(Array.isArray(r) ? r : [r]); };
   $('#folderBtn').onclick = async () => { const d = await T.dialog.open({directory: true, multiple: false, title: '이미지 폴더 선택'}); if (!d) return; const dir = Array.isArray(d) ? d[0] : d; const ents = await T.fs.readDir(dir); const ps = ents.filter(e => !e.isDirectory && IMG_RE.test(e.name)).map(e => joinP(dir, e.name)).sort(); if (!ps.length) return toast('폴더에 이미지 없음'); toast(ps.length + '장 불러오는 중…'); loadPaths(ps); };
 }
