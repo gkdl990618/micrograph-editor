@@ -34,7 +34,8 @@ header .sp{flex:1}
 .dlmenu a{display:block;padding:10px 12px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14px;cursor:pointer}
 .dlmenu a:hover,.dlmenu a.rec{background:var(--accsoft);color:var(--acc);font-weight:600}
 .dlmenu p{font-size:12px;color:var(--mute);margin:6px 4px 2px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100dvh - 56px)}
+main{display:grid;--lw:clamp(240px,18vw,300px);--pw:400px;grid-template-columns:var(--lw) var(--pw) minmax(0,1fr);height:calc(100dvh - 56px)}
+.lst{order:1}.panel{order:2}.stage{order:3}.laypane{order:4}
 .stage{position:relative;background:var(--stage);display:flex;flex-direction:column;overflow:hidden}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#16191b;border-bottom:1px solid #2b2f33}
 .wrap{position:relative;flex:1;min-height:300px;touch-action:none}
@@ -42,11 +43,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100dvh -
 .wrap.drop::after{content:"여기에 놓기 (여러 장 가능)";position:absolute;inset:12px;border:2px dashed #58c3d3;border-radius:10px;display:grid;place-items:center;color:#cfeff4;font-size:18px;background:#0008}
 .status{display:flex;gap:16px;flex-wrap:wrap;padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33;font-variant-numeric:tabular-nums}
 .status b{color:#e7eaed;font-weight:500}
-.panel{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
-.imgs{padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.panel{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.imgs{padding:12px 14px 10px}
+.lst{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.lst .list{max-height:none;flex:1;margin:6px 0 10px}
+.grpbox{border-top:1px solid var(--line);padding-top:10px}.grpbox h2{margin-bottom:6px;flex-wrap:wrap}.grpbox select,.grpbox input{margin:0 0 6px}.grpbox .btns{margin:0}.grpbox .btns button{flex:1;padding:0 8px}
 .imgs h2{margin-bottom:6px}.imgs h2 .nav{height:30px;padding:0 10px;font-size:13px;font-weight:400}
 .grp{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.grp select{flex:1;min-width:90px}.grp input{flex:1}.grp .lab{flex:none;width:58px}.grp button{flex:none;padding:0 9px}
-.lpane .confirm .pair{flex-wrap:wrap}.lpane .confirm .pair button{flex:1 1 100%}
+main.lay .panel .confirm .pair{flex-wrap:wrap}main.lay .panel .confirm .pair button{flex:1 1 100%!important}
 .gtag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:13px;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
@@ -117,11 +121,21 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:8px;font-size:14px;z-index:10;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-main.lay{grid-template-columns:clamp(280px,23vw,360px) minmax(0,1fr) clamp(340px,31vw,540px)}
-main.lay .panel{display:none}
-.lpane,.laypane{background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
-.lpane{border-right:1px solid var(--line)}.laypane{border-left:1px solid var(--line)}
-.lpane .tabs button{font-size:12.5px;white-space:normal;word-break:keep-all;line-height:1.2;padding:0 2px}
+main.lay{--lw:clamp(240px,17vw,290px);--pw:clamp(290px,22vw,360px);grid-template-columns:var(--lw) var(--pw) minmax(0,1fr) clamp(340px,28vw,520px)}
+main.lst-min{--lw:40px}main.pnl-min{--pw:40px}   /* 접은 칸은 40 px 띠로 */
+.colbtn{height:30px;width:30px;padding:0;font-size:15px;line-height:1;color:var(--mute);flex:none}
+.mini{display:none}
+main.lst-min .lst>:not(.mini),main.pnl-min .panel>:not(.mini){display:none!important}
+main.lst-min .lst,main.pnl-min .panel{padding:0;cursor:pointer}
+main.lst-min .lst .mini,main.pnl-min .panel .mini{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0;height:100%}
+.mini .vt{writing-mode:vertical-rl;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.05em}
+main{position:relative}
+.edge{position:absolute;top:50%;z-index:6;width:20px;height:48px;margin-top:-24px;padding:0;border-radius:10px;font-size:15px;line-height:1;background:var(--panel);color:var(--mute);border:1px solid var(--line);box-shadow:0 1px 4px #0002}
+.edge:hover{color:var(--acc);border-color:var(--acc)}
+#lstTog{left:calc(var(--lw) - 10px)}#pnlTog{left:calc(var(--lw) + var(--pw) - 10px)}   /* 레이아웃: 목록·설정은 왼쪽 그대로, 레이아웃 창만 오른쪽에 추가 */
+.lst h2{white-space:nowrap}main.lay .item{grid-template-columns:46px minmax(0,1fr) auto;gap:7px}main.lay .item img{width:46px;height:36px}main.lay .item .x{width:26px}main.lay .imgs h2 .nav{padding:0 7px}
+.laypane{background:var(--panel);display:flex;flex-direction:column;overflow:hidden;border-left:1px solid var(--line)}
+main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep-all;line-height:1.2;padding:0 2px}
 .layhead{padding:12px 16px 4px}
 .laywrap{flex:0 0 48%;min-height:180px;background:var(--stage);position:relative;display:grid;place-items:center;overflow:hidden}
 #layCv{display:block;cursor:grab;touch-action:none}
@@ -136,7 +150,7 @@ main.lay .panel{display:none}
 .lzwrap{position:relative;flex:1;touch-action:none;cursor:grab;overflow:hidden}
 .lzwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lzhint{padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}main.lay{grid-template-columns:minmax(0,1fr)}.lpane,.laypane{overflow:visible}.stage{height:68vh}.panel{border-left:0;overflow:visible}.tabbody{overflow:visible}.tabs{position:sticky;top:0;z-index:2}header .sub{display:none}}
+@media(max-width:900px){.edge{display:none}main{grid-template-columns:minmax(0,1fr);height:auto}main.lay{grid-template-columns:minmax(0,1fr)}.stage{order:0}.lst,.panel{border-right:0}.lst{overflow:visible}.lst .list{max-height:240px}.laypane{overflow:visible}.stage{height:68vh}.panel{border-left:0;overflow:visible}.tabbody{overflow:visible}.tabs{position:sticky;top:0;z-index:2}header .sub{display:none}}
 </style>
 </head>
 <body>
@@ -155,7 +169,6 @@ main.lay .panel{display:none}
   <input type="file" id="projFile" accept=".mgproj,.json,application/json,image/*,.tif,.tiff,.txt" multiple class="hide">
 </header>
 <main>
-  <div class="lpane hide" id="lpane"></div>
   <div class="stage">
     <div class="tools">
       <div class="seg" id="showSeg">
@@ -174,13 +187,22 @@ main.lay .panel{display:none}
     </div>
   </div>
 
-  <div class="panel">
-    <div class="imgs">
-      <h2>이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
-      <div class="list" id="list"></div>
-      <div class="grp"><label class="lab" for="grpSel">그룹</label><select id="grpSel" aria-label="이 사진의 그룹"></select><button id="grpNew">새 그룹</button><button id="grpDel">삭제</button></div>
-      <div class="grp"><label class="lab" for="grpName">그룹 이름</label><input type="text" id="grpName" placeholder="예: screen 60k"></div>
+  <button class="edge" id="lstTog" aria-label="이미지 목록 접기" title="이미지 목록 접기">‹</button>
+  <button class="edge" id="pnlTog" aria-label="설정창 접기" title="설정창 접기">‹</button>
+  <div class="imgs lst" id="lst">
+    <div class="mini" id="lstMini" title="이미지 목록 펼치기"><span class="vt">이미지 목록</span></div>
+    <h2>이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
+    <div class="list" id="list"></div>
+    <div class="grpbox">
+      <h2>그룹 <small>자르기 크기·스케일바 공유</small></h2>
+      <select id="grpSel" aria-label="이 사진의 그룹"></select>
+      <input type="text" id="grpName" placeholder="그룹 이름 (예: screen 60k)" aria-label="그룹 이름">
+      <div class="btns"><button id="grpNew">새 그룹</button><button id="grpDel">그룹 삭제</button></div>
     </div>
+  </div>
+
+  <div class="panel">
+    <div class="mini" id="pnlMini" title="설정창 펼치기"><span class="vt">설정</span></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="cal">1. 보정<span class="dot hide" id="calDot"></span></button>
       <button role="tab" data-tab="crop">2. 자르기</button>
@@ -234,7 +256,6 @@ main.lay .panel{display:none}
 
       <div class="pane" data-pane="bar" role="tabpanel">
         <p class="note" id="barScope">같은 그룹의 사진에 공통으로 적용됨.</p>
-        <div class="out" id="barOut">-</div>
         <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button></div>
         <div class="subpane" data-subpane="pos">
           <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl">좌하</button><button data-v="br">우하</button><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="custom">직접</button></div></div>
@@ -251,6 +272,7 @@ main.lay .panel{display:none}
         </div>
         <div class="subpane" data-subpane="len">
           <div class="row"><label for="barNm">길이</label><div class="pair"><input type="number" id="barNm" data-k="bar.nm" step="any" min="0"><span class="u">nm</span></div></div>
+          <div class="out" id="barOut">-</div>
         </div>
         <div class="subpane" data-subpane="size">
           <div class="row"><span class="lab">형태</span><div class="seg" data-k="bar.style"><button data-v="bar">막대</button><button data-v="ticks">양끝 눈금</button><button data-v="bracket">위쪽 눈금</button></div></div>
@@ -337,6 +359,7 @@ const STOPS = [0, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 6000], REC = 2
 const S = JSON.parse(JSON.stringify(D));
 try { const j = JSON.parse(localStorage.getItem('temsb.settings2') || 'null'); if (j) for (const k in D) Object.assign(S[k], j[k] || {}); } catch (e) {}
 S.opt.interp = 'smooth';
+S.bar.anchor = 'br'; S.bar.cx = 1; S.bar.cy = 1;   // 시작할 때 스케일바는 항상 우하단
 S.cal = {px:0, nm:200, unit:'nm'}; S.pos = {x:0, y:0}; S.rot = {deg:0}; S.adj = {b:0, c:0};
 const normDeg = d => ((d % 360) + 540) % 360 - 180;
 /* 그룹: 자르기 크기와 스케일바 설정(crop·bar·label·bg)을 그룹 단위로 공유 (예: screen / main) */
@@ -1306,8 +1329,7 @@ function drawLayoutPreview() {
 }
 function setLayout(on) {
   layOn = on; $('main').classList.toggle('lay', on);
-  $('#lpane').classList.toggle('hide', !on); $('#laypane').classList.toggle('hide', !on);
-  const imgs = $('.imgs'), tabs = $('.tabs'), body = $('.tabbody'); $(on ? '#lpane' : '.panel').append(imgs, tabs, body);   // 레이아웃 모드: 이미지 목록과 설정 탭을 왼쪽으로
+  $('#laypane').classList.toggle('hide', !on);
   $('#layBtn').setAttribute('aria-pressed', String(on)); $('#layBtn').textContent = on ? '레이아웃 닫기' : '레이아웃 편집';
   requestAnimationFrame(() => { fit(); if (on) scheduleLayout(0); });
 }
@@ -1491,6 +1513,20 @@ $('#projSave').onclick = async () => {   // 작업 파일 = ZIP(무압축): proj
 const projGuard = () => { if (!items.some(it => !it.sample) || Date.now() - projArm < 6000) { projArm = 0; return true; } projArm = Date.now(); toast('지금 작업이 닫힘. 저장하지 않은 내용은 사라짐. 계속하려면 다시 누름'); return false; };
 $('#projOpen').onclick = () => { if (projGuard()) $('#projFile').click(); };
 $('#projFile').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
+
+/* ---------- 이미지 목록·설정창 접기/펼치기 ---------- */
+function setCols(lst, pnl, save = true) {
+  const m = $('main'); m.classList.toggle('lst-min', lst); m.classList.toggle('pnl-min', pnl);
+  for (const [id, min, nm] of [['#lstTog', lst, '이미지 목록'], ['#pnlTog', pnl, '설정창']]) { const b = $(id); b.textContent = min ? '›' : '‹'; b.title = nm + (min ? ' 펼치기' : ' 접기'); b.setAttribute('aria-label', b.title); }
+  if (save) try { localStorage.setItem('temsb.cols', JSON.stringify([lst, pnl])); } catch (e) {}
+  requestAnimationFrame(() => { fit(); if (layOn) scheduleLayout(0); });
+}
+const colState = () => [$('main').classList.contains('lst-min'), $('main').classList.contains('pnl-min')];
+$('#lstTog').onclick = () => { const c = colState(); setCols(!c[0], c[1]); };
+$('#pnlTog').onclick = () => { const c = colState(); setCols(c[0], !c[1]); };
+$('#lstMini').onclick = () => { const c = colState(); setCols(false, c[1]); };
+$('#pnlMini').onclick = () => { const c = colState(); setCols(c[0], false); };
+try { const c = JSON.parse(localStorage.getItem('temsb.cols') || 'null'); if (c) setCols(!!c[0], !!c[1], false); } catch (e) {}
 
 if (BUILD === 'artifact' && window.claude && window.claude.use) window.claude.use('downloads').then(x => { dl = x; }).catch(() => {});
 if (BUILD !== 'artifact') $('#saveAll').textContent = DESK ? '전체 저장 (폴더에)' : '전체 저장 (ZIP)';
