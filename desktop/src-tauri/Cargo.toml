@@ -2,6 +2,7 @@
 name = "micrograph-editor"
 version = "1.0.0"
 description = "현미경 사진 편집기 (스케일바·자르기)"
+authors = ["Yoo Donghyeon"]
 edition = "2021"
 
 [build-dependencies]

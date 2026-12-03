@@ -2,6 +2,7 @@
   "name": "micrograph-editor",
   "private": true,
   "version": "1.0.0",
+  "author": "Yoo Donghyeon",
   "scripts": {
     "tauri": "tauri"
   },

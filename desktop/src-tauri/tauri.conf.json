@@ -26,6 +26,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Yoo Donghyeon",
+    "copyright": "© 2026 Yoo Donghyeon",
     "category": "Utility",
     "shortDescription": "현미경 사진 스케일바·자르기 편집기",
     "icon": [
