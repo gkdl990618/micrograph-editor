@@ -58,7 +58,7 @@ main.lay .panel .confirm .pair{flex-wrap:wrap}main.lay .panel .confirm .pair but
 .tabs .dot{position:absolute;top:10px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
 .tabbody{flex:1;overflow-y:auto;padding:6px 16px 32px}
 .pane:not(.on),.subpane:not(.on){display:none}
-.seg.sub{margin:10px 0 6px}
+.seg.sub{margin:10px 0 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.seg.sub button:nth-child(3n+1){border-left:0}.seg.sub button:nth-child(n+4){border-top:1px solid var(--line)}
 .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin:-2px 2px 4px;font-variant-numeric:tabular-nums}
 .ticks span{flex:1;text-align:center}.ticks span:first-child{text-align:left}.ticks span:last-child{text-align:right}.ticks b{color:var(--acc);font-weight:600}
 section{padding:14px 0 16px;border-bottom:1px solid var(--line)}
@@ -103,7 +103,20 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .hide{display:none!important}
 .list{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow-y:auto;margin:8px 0}
 .item{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:9px;align-items:center;padding:5px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--soft)}
+.item{user-select:none;-webkit-user-select:none}
+.item[aria-selected=true]{background:var(--accsoft);border-color:var(--acc)}
 .item[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.item .memo{font-size:9px;line-height:1.35;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}   /* 메모: 9px 회색 */
+.item img{-webkit-user-drag:none}
+.item.dragging{opacity:.4}
+.list{position:relative}
+.dropline{position:absolute;left:2px;right:2px;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;z-index:3}
+.memobox{position:fixed;z-index:25;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0004;padding:10px 12px}
+.memobox h3{font-size:13px;font-weight:600;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memobox textarea{width:100%;height:86px;resize:vertical;font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.memobox .btns{margin:6px 0 0}.memobox .btns button{height:32px;padding:0 10px;font-size:13px}.memobox .btns .sp{flex:1}
+.memobox p{font-size:11.5px;color:var(--mute);margin:4px 0 0}
+.item .lx{font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap;background:var(--soft);border:1px dashed var(--mute);color:var(--mute)}
 .item img{width:60px;height:44px;object-fit:cover;border-radius:4px;background:#000;display:block}
 .item .nm{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .meta{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -137,7 +150,7 @@ main{position:relative}
 main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep-all;line-height:1.2;padding:0 2px}
 .layhead{padding:12px 16px 4px}
 .laywrap{flex:0 0 48%;min-height:180px;background:var(--stage);position:relative;display:grid;place-items:center;overflow:hidden}
-#layCv{display:block;cursor:grab;touch-action:none}
+#layCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .laybody{flex:1;overflow-y:auto;padding:4px 16px 28px}
 .lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:#202427e6;border-color:#3a4046;color:#e7eaed}
 .lzbtn:hover{border-color:#58c3d3;color:#58c3d3}
@@ -190,12 +203,12 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
   <button class="edge" id="pnlTog" aria-label="설정창 접기" title="설정창 접기">‹</button>
   <div class="imgs lst" id="lst">
     <div class="mini" id="lstMini" title="이미지 목록 펼치기"><span class="vt">이미지 목록</span></div>
-    <h2>이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
+    <h2 title="Ctrl(Mac: Cmd)+클릭: 하나씩 추가 선택 · Shift+클릭: 사이의 사진 모두 선택">이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
     <div class="list" id="list"></div>
     <div class="grpbox">
-      <h2>그룹 <small>자르기 크기·스케일바 공유</small></h2>
+      <h2>그룹 <small id="grpHint">자르기 크기·스케일바 공유</small></h2>
       <select id="grpSel" aria-label="이 사진의 그룹"></select>
-      <input type="text" id="grpName" placeholder="그룹 이름 (예: screen 60k)" aria-label="그룹 이름">
+      <input type="text" id="grpName" placeholder="그룹 이름" aria-label="그룹 이름">
       <div class="btns"><button id="grpNew">새 그룹</button><button id="grpDel">그룹 삭제</button></div>
     </div>
   </div>
@@ -243,6 +256,11 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="btns"><button id="rotM90">−90°</button><button id="rotP90">+90°</button><button id="rot0">0°로</button></div>
         <p class="note" id="rotNote"></p>
         <div class="btns"><button id="cropCenter">가운데로</button></div>
+        <h2 style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">테두리 <small>이 사진만</small></h2>
+        <label class="chk"><input type="checkbox" data-k="bd.on">테두리 넣기</label>
+        <div class="row"><label for="bdW">두께 / 색</label><div class="pair"><input type="number" id="bdW" data-k="bd.w" min="0" step="1"><span class="u">px</span><input type="color" data-k="bd.color" aria-label="테두리 색"></div></div>
+        <div class="btns"><button id="bdAll">모든 사진에 같은 테두리 적용</button></div>
+        <p class="note">사진 가장자리 안쪽에 그림 (출력 크기는 그대로). 두께는 4. 스케일바의 “출력 크기에 비례” 설정을 따름.</p>
       </div>
 
       <div class="pane" data-pane="adj" role="tabpanel">
@@ -255,7 +273,8 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 
       <div class="pane" data-pane="bar" role="tabpanel">
         <p class="note" id="barScope">같은 그룹의 사진에 공통으로 적용됨.</p>
-        <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button></div>
+        <label class="chk"><input type="checkbox" data-k="bar.show">스케일바 넣기</label>
+        <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button><button data-sub="sh">그림자</button></div>
         <div class="subpane" data-subpane="pos">
           <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl">좌하</button><button data-v="br">우하</button><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="custom">직접</button></div></div>
           <div class="row"><label for="barMx">가장자리 여백 X, Y</label><div class="pair"><input type="number" id="barMx" data-k="bar.mx" step="1" min="0"><input type="number" data-k="bar.my" step="1" min="0" aria-label="여백 Y"><span class="u">px</span></div></div>
@@ -285,6 +304,13 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
           <label class="chk"><input type="checkbox" data-k="bg.on">배경 박스 사용</label>
           <div class="row"><label>색 / 안쪽 여백</label><div class="pair"><input type="color" data-k="bg.color"><input type="number" data-k="bg.pad" min="0" step="1" aria-label="안쪽 여백"><span class="u">px</span></div></div>
           <div class="row"><label for="bgA">불투명도</label><input type="range" id="bgA" data-k="bg.alpha" min="0" max="1" step="0.05"></div>
+        </div>
+        <div class="subpane" data-subpane="sh">
+          <label class="chk"><input type="checkbox" data-k="bar.shOn">그림자 사용 (막대·글씨)</label>
+          <div class="row"><label>색 / 흐림</label><div class="pair"><input type="color" data-k="bar.shColor" aria-label="그림자 색"><input type="number" id="shBlur" data-k="bar.shBlur" min="0" step="1" aria-label="흐림 정도"><span class="u">px</span></div></div>
+          <div class="row"><label for="shDx">거리 X, Y</label><div class="pair"><input type="number" id="shDx" data-k="bar.shDx" step="1"><input type="number" data-k="bar.shDy" step="1" aria-label="그림자 거리 Y"><span class="u">px</span></div></div>
+          <div class="row"><label for="shA">불투명도</label><input type="range" id="shA" data-k="bar.shAlpha" min="0" max="1" step="0.05"></div>
+          <p class="note">거리 X는 +가 오른쪽, Y는 +가 아래쪽. 흐림 0이면 선명한 그림자. 배경 박스에는 적용 안 됨.</p>
         </div>
       </div>
 
@@ -324,8 +350,18 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <div class="row"><label for="layFont">글꼴</label><select id="layFont" data-k="lay.lfont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
       <label class="chk"><input type="checkbox" data-k="lay.lbold">굵게</label>
       <p class="note">라벨 크기는 칸 가로 대비 %임.</p>
+      <h2 style="margin-top:14px">바깥 글씨</h2>
+      <div class="row"><label for="capText">내용</label><input type="text" id="capText" data-k="lay.capText" placeholder="비우면 표시 안 함"></div>
+      <div class="row"><label for="capPos">위치</label><select id="capPos" data-k="lay.capPos"><option value="br">아래 오른쪽 (사진 바깥)</option><option value="bc">아래 가운데 (사진 바깥)</option><option value="bl">아래 왼쪽 (사진 바깥)</option><option value="tl">위 왼쪽 (사진 바깥)</option><option value="tc">위 가운데 (사진 바깥)</option><option value="tr">위 오른쪽 (사진 바깥)</option><option value="xy">직접 (레이아웃 창에서 드래그)</option></select></div>
+      <div class="row"><label for="capSize">크기 / 색</label><div class="pair"><input type="number" id="capSize" data-k="lay.capSize" min="0.5" max="30" step="0.5"><span class="u">%</span><input type="color" data-k="lay.capColor" aria-label="바깥 글씨 색"></div></div>
+      <div class="row"><label for="capGap">사진과 간격</label><div class="pair"><input type="number" id="capGap" data-k="lay.capGap" min="0" step="1"><span class="u">px</span></div></div>
+      <div class="row"><label for="capFont">글꼴</label><select id="capFont" data-k="lay.capFont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
+      <label class="chk"><input type="checkbox" data-k="lay.capBold">굵게</label>
+      <label class="chk"><input type="checkbox" data-k="lay.capItal">기울임</label>
+      <p class="note" id="capNote">위·아래는 사진 바깥에 띠를 붙여 넣음. 직접은 레이아웃 창의 점선 상자를 끌어 사진 안이나 바깥 어디든 둠 (저장 파일에는 점선 없음). 글씨가 사진 묶음 밖으로 나가면 그만큼 그림이 커짐. 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">선택한 사진 <small id="laySel"></small></h2>
-      <div class="btns"><button id="layToggle">레이아웃에서 빼기</button></div>
+      <div class="btns"><button id="layRm">레이아웃에서 빼기</button><button id="layAdd">레이아웃에 넣기</button></div>
+      <p class="note">Ctrl(Mac: Cmd)+클릭으로 하나씩, Shift+클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.</p>
     </div>
   </div>
 </main>
@@ -337,6 +373,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
   <div class="lzwrap" id="lzwrap"><canvas id="lzCv"></canvas></div>
   <div class="lzhint">휠: 마우스 위치 기준 확대/축소 · 드래그: 이동 · +/−: 확대/축소 · 0: 화면 맞춤 · Esc: 닫기</div>
 </div>
+<div class="memobox hide" id="memoBox" role="dialog" aria-label="사진 메모"><h3 id="memoTitle">메모</h3><textarea id="memoTa" placeholder="간단한 메모 (예: 샘플 조건, 대표 사진 후보)" aria-label="메모 내용"></textarea><div class="btns"><button class="pri" id="memoOk">저장</button><button id="memoDel">지우기</button><span class="sp"></span><button id="memoNo">취소</button></div><p>Enter: 저장 · Shift+Enter: 줄바꿈 · Esc: 취소</p></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -344,22 +381,22 @@ const BUILD = '__BUILD__', T = window.__TAURI__ || null, DESK = BUILD === 'deskt
 const $ = s => document.querySelector(s);
 const view = $('#view'), wrap = $('#wrap'), vctx = view.getContext('2d');
 const scratch = document.createElement('canvas').getContext('2d');
-const SZ = ['bar.thick', 'bar.tick', 'bar.outline', 'bar.mx', 'bar.my', 'label.size', 'label.gap', 'bg.pad'];
+const SZ = ['bar.thick', 'bar.tick', 'bar.outline', 'bar.mx', 'bar.my', 'label.size', 'label.gap', 'bg.pad', 'bar.shBlur', 'bar.shDx', 'bar.shDy', 'bd.w'];   // bd.w: 사진마다 따로 (테두리 두께)
 const D = {
   opt:{hlock:true, prop:true, interp:'smooth'},
   crop:{on:true, wNm:500, hNm:500, square:true},
-  bar:{nm:100, style:'bar', thick:8, tick:25, color:'#ffffff', outline:0, outlineColor:'#000000', anchor:'br', mx:40, my:40, cx:1, cy:1},
+  bar:{show:true, nm:100, style:'bar', thick:8, tick:25, color:'#ffffff', outline:0, outlineColor:'#000000', anchor:'br', mx:40, my:40, cx:1, cy:1, shOn:false, shColor:'#000000', shAlpha:0.6, shBlur:6, shDx:3, shDy:3},
   label:{show:true, text:'', unit:'nm', size:40, font:'Arial', bold:true, pos:'above', gap:10, color:'#ffffff'},
   bg:{on:false, color:'#000000', alpha:0.6, pad:15},
   exp:{target:0, interp:'smooth', snap:false, dpi:300, fmt:'png', jpgQ:0.95},
-  lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial'}
+  lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial', capText:'', capPos:'br', capSize:4, capColor:'#000000', capGap:20, capFont:'Arial', capBold:false, capItal:false, capDX:null, capDY:null}
 };
 const STOPS = [0, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 6000], REC = 2000;
 const S = JSON.parse(JSON.stringify(D));
 try { const j = JSON.parse(localStorage.getItem('temsb.settings2') || 'null'); if (j) for (const k in D) Object.assign(S[k], j[k] || {}); } catch (e) {}
 S.opt.interp = 'smooth';
 S.bar.anchor = 'br'; S.bar.cx = 1; S.bar.cy = 1;   // 시작할 때 스케일바는 항상 우하단
-S.cal = {px:0, nm:200, unit:'nm'}; S.pos = {x:0, y:0}; S.rot = {deg:0}; S.adj = {b:0, c:0};
+S.cal = {px:0, nm:200, unit:'nm'}; S.pos = {x:0, y:0}; S.rot = {deg:0}; S.adj = {b:0, c:0}; S.bd = {on:false, w:6, color:'#ffffff'};
 const normDeg = d => ((d % 360) + 540) % 360 - 180;
 /* 그룹: 자르기 크기와 스케일바 설정(crop·bar·label·bg)을 그룹 단위로 공유 (예: screen / main) */
 const PER = ['crop', 'bar', 'label', 'bg'];
@@ -371,6 +408,7 @@ const outCache = {key: '', c: null};
 let outDir = '';
 let lastNm = 200, lastUnit = 'nm', uid = 0, commitT = 0;
 const REG = new Map(), hist = {u: [], r: [], last: null};
+let selIds = new Set(), selAnchor = 0;   // 여러 장 선택 (Ctrl·Shift+클릭). 지금 편집 중인 사진(ci)은 항상 포함
 const V = {scale:1, tx:0, ty:0};
 const cur = () => items[ci];
 const dpr = () => window.devicePixelRatio || 1;
@@ -412,6 +450,7 @@ function labelText() { if (S.label.text.trim()) return S.label.text.trim(); retu
 
 /* ---------- scale bar layout (output pixel coords) ---------- */
 function layoutBar(W, H, q) {
+  if (S.bar.show === false) return null;   // 스케일바 넣지 않음
   const L = barPx(q); if (!L) return null;
   const B = S.bar, T = S.label, k = kFor(W, H), z = v => Math.round(v * k);
   const t = Math.max(1, z(B.thick));
@@ -443,11 +482,13 @@ function layoutBar(W, H, q) {
   gx = Math.round(clamp(gx, 0, fx)); gy = Math.round(clamp(gy, 0, fy));
   return {L, t, bh, lineY, txt, tl, ta, fs, gx, gy, gw, gh, fx, fy, o, bx: gx + pad + bx, by: gy + pad + by, tx: gx + pad + tx, ty: gy + pad + ty, over: gw > W || gh > H};
 }
-function drawBar(ctx, ox, oy, W, H, q) {
-  const g = layoutBar(W, H, q); if (!g) return null;
+function drawBorder(ctx, W, H, it) {   // 사진 테두리: 출력 이미지 가장자리 안쪽에 그림 (크기·스케일바 위치는 그대로)
+  const d = it && it.bd; if (!d || !d.on || !(d.w > 0)) return;
+  const t = Math.max(1, Math.round(d.w * kFor(W, H))); ctx.save(); ctx.fillStyle = d.color;
+  ctx.fillRect(0, 0, W, t); ctx.fillRect(0, H - t, W, t); ctx.fillRect(0, t, t, H - 2 * t); ctx.fillRect(W - t, t, t, H - 2 * t); ctx.restore();
+}
+function drawBarMarks(ctx, g) {   // 막대·외곽선·글씨 (배경 박스 제외)
   const B = S.bar, T = S.label;
-  ctx.save(); ctx.translate(ox, oy);
-  if (S.bg.on) { ctx.globalAlpha = S.bg.alpha; ctx.fillStyle = S.bg.color; ctx.fillRect(g.gx, g.gy, g.gw, g.gh); ctx.globalAlpha = 1; }
   const rects = [[g.bx, g.by + g.lineY, g.L, g.t]];
   if (B.style !== 'bar') rects.push([g.bx, g.by, g.t, g.bh], [g.bx + g.L - g.t, g.by, g.t, g.bh]);
   if (g.o) { ctx.fillStyle = B.outlineColor; for (const r of rects) ctx.fillRect(r[0] - g.o, r[1] - g.o, r[2] + 2 * g.o, r[3] + 2 * g.o); }
@@ -458,6 +499,25 @@ function drawBar(ctx, ox, oy, W, H, q) {
     if (g.o) { ctx.lineJoin = 'round'; ctx.lineWidth = g.o * 2; ctx.strokeStyle = B.outlineColor; ctx.strokeText(g.txt, x, y); }
     ctx.fillStyle = T.color; ctx.fillText(g.txt, x, y);
   }
+}
+const hexA = (h, a) => { const n = parseInt((h || '#000000').slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+function drawBar(ctx, ox, oy, W, H, q) {
+  const g = layoutBar(W, H, q); if (!g) return null;
+  const B = S.bar;
+  ctx.save(); ctx.translate(ox, oy);
+  if (S.bg.on) { ctx.globalAlpha = S.bg.alpha; ctx.fillStyle = S.bg.color; ctx.fillRect(g.gx, g.gy, g.gw, g.gh); ctx.globalAlpha = 1; }
+  if (B.shOn && B.shAlpha > 0) {
+    /* 그림자: 막대·글씨를 따로 그린 뒤 한 번에 그림자를 줌 (겹친 부분이 두 번 진해지지 않게).
+       캔버스 그림자 값은 변환(확대·회전)을 따르지 않으므로 현재 변환에 맞춰 직접 환산함 */
+    const k = kFor(W, H), sb = Math.max(0, B.shBlur * k), sdx = B.shDx * k, sdy = B.shDy * k;
+    const T0 = ctx.getTransform(), sc = Math.sqrt(Math.abs(T0.a * T0.d - T0.b * T0.c)) || 1;
+    const m = Math.min(sc, 8, 6000 / Math.max(1, g.gw), 6000 / Math.max(1, g.gh)), pad = Math.ceil(g.fs * 0.5) + 2;
+    const off = document.createElement('canvas'); off.width = Math.max(1, Math.ceil((g.gw + pad * 2) * m)); off.height = Math.max(1, Math.ceil((g.gh + pad * 2) * m));
+    const ox2 = g.gx - pad, oy2 = g.gy - pad, x = off.getContext('2d'); x.scale(m, m); x.translate(-ox2, -oy2); drawBarMarks(x, g);
+    ctx.shadowColor = hexA(B.shColor, B.shAlpha); ctx.shadowBlur = sb * sc; ctx.shadowOffsetX = T0.a * sdx + T0.c * sdy; ctx.shadowOffsetY = T0.b * sdx + T0.d * sdy;
+    ctx.imageSmoothingEnabled = m !== 1; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, ox2, oy2, off.width / m, off.height / m);
+  } else drawBarMarks(ctx, g);
   ctx.restore(); return g;
 }
 /* 밝기·대비: 사진 전체에 같은 선형 변환 v' = (v − 127.5)·2^(대비/50) + 127.5 + 밝기·1.28 */
@@ -465,8 +525,8 @@ function lutFor(a) { if (!a || (!a.b && !a.c)) return null; const f = Math.pow(2
 function applyLut(ctx, x, y, w, h, L) { if (w <= 0 || h <= 0) return; const id = ctx.getImageData(x, y, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { d[i] = L[d[i]]; d[i + 1] = L[d[i + 1]]; d[i + 2] = L[d[i + 2]]; } ctx.putImageData(id, x, y); }
 /* 스케일바 설정(bar·label·bg)은 사진마다 따로 저장: 계산할 때 잠시 그 사진의 설정으로 바꿔서 씀 */
 function withSB(it, fn) { if (!it) return fn(); const g = grp(it), o = PER.map(k => S[k]); for (const k of PER) S[k] = g[k]; try { return fn(); } finally { PER.forEach((k, i) => { S[k] = o[i]; }); } }
-function buildOut(it = cur(), forceW) { return withSB(it, () => buildOut0(it, forceW)); }
-function buildOut0(it, forceW) {
+function buildOut(it = cur(), forceW, noBar) { return withSB(it, () => buildOut0(it, forceW, noBar)); }
+function buildOut0(it, forceW, noBar) {
   const o = outGeom(it, forceW), r = o.r, c = document.createElement('canvas'); c.width = o.W; c.height = o.H;
   const x = c.getContext('2d');
   if (o.f === 1 && r.deg === 0) { x.imageSmoothingEnabled = false; x.drawImage(it.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); }
@@ -477,7 +537,8 @@ function buildOut0(it, forceW) {
     x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); x.drawImage(it.canvas, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
   }
   const L = lutFor(it.adj); if (L) applyLut(x, 0, 0, o.W, o.H, L);
-  drawBar(x, 0, 0, o.W, o.H, o.q); return c;
+  drawBorder(x, o.W, o.H, it);
+  if (!noBar) drawBar(x, 0, 0, o.W, o.H, o.q); return c;
 }
 
 /* ---------- images ---------- */
@@ -506,7 +567,7 @@ function addImage(canvas, name, note, sample, meta) {
   for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
   const tc = document.createElement('canvas'), ts = 120 / Math.max(w, h); tc.width = Math.max(1, Math.round(w * ts)); tc.height = Math.max(1, Math.round(h * ts));
   tc.getContext('2d').drawImage(canvas, 0, 0, tc.width, tc.height);
-  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, gid: grp(cur()).id, lay: true, M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
+  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
   detect(it, false); applyMeta(it, meta);
   const r = cropRect(it); if (r && !r.full) { const top = it.M ? Math.max(r.h, Math.floor(Math.min(it.M.y1, it.M.y2)) - 60) : h; it.pos.x = w / 2; it.pos.y = Math.max(0, (top - r.h) / 2) + r.h / 2; cropRect(it); }
   it.id = ++uid; REG.set(it.id, it); items.push(it); return it;
@@ -564,20 +625,57 @@ async function loadFiles(list, metaFor) {
   renderList(); if (items.length > first) select(first);
 }
 function removeImage(i) {
-  items.splice(i, 1);
+  const gone = items.splice(i, 1)[0]; if (gone) selIds.delete(gone.id);
   if (!items.length) { ci = -1; renderList(); sync(); update(); render(); return; }
   renderList(); select(Math.min(i, items.length - 1));
 }
-function select(i) {
+function select(i, keep) {
   if (i < 0 || i >= items.length) return;
-  ci = i; const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; useGroup(it); armAll = 0;
+  ci = i; const it = cur();
+  if (!keep) { selIds = new Set([it.id]); selAnchor = it.id; } else selIds.add(it.id); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; S.bd = it.bd; useGroup(it); armAll = 0;
   if (!it.ok) setTab('cal');
   if (!nmpp(it)) { setMode('measure'); toast('스케일바를 자동으로 찾지 못함. 스케일 양끝을 드래그해 측정 필요.'); }
   else if (mode === 'measure') applyMode('pan');
   if (show === 'result') fit(); else if (!it.ok && it.M) zoomScale(); else if (!nmpp(it)) fitRect(0, it.h * 0.6, it.w, it.h * 0.4); else fit();
   sync(); update();
-  for (const el of document.querySelectorAll('.item')) el.setAttribute('aria-current', String(+el.dataset.i === ci));
+  markSel();
   const el = document.querySelector('.item[data-i="' + ci + '"]'); if (el) el.scrollIntoView({block: 'nearest'});
+}
+/* 여러 장 선택: Ctrl(Mac: Cmd)+클릭은 하나씩 넣고 빼기, Shift+클릭은 기준 사진부터 누른 사진까지 모두 선택 (order: 목록 순서 또는 레이아웃 순서) */
+function selList() { const c = cur(); if (c) selIds.add(c.id); return items.filter(it => selIds.has(it.id)); }
+function pickSel(i, e, order = items) {
+  const it = items[i]; if (!it) return;
+  const add = e.ctrlKey || e.metaKey;
+  if (e.shiftKey) {
+    let a = order.findIndex(x => x.id === selAnchor); if (a < 0) a = Math.max(0, order.indexOf(cur()));
+    const b = order.indexOf(it); if (b < 0) return select(i);
+    const range = order.slice(Math.min(a, b), Math.max(a, b) + 1).map(x => x.id);
+    if (!add) selIds = new Set(); for (const id of range) selIds.add(id);
+    return select(i, true);
+  }
+  if (add) {
+    if (selIds.has(it.id) && selList().length > 1) {   // 이미 선택된 사진: 선택에서 뺌
+      selIds.delete(it.id); selAnchor = it.id;
+      if (it === cur()) { const rest = selList().filter(x => x !== it); selIds.delete(it.id); return select(items.indexOf(rest[rest.length - 1]), true); }
+      markSel(); return;
+    }
+    selAnchor = it.id; return select(i, true);
+  }
+  select(i);
+}
+function clearSel() { const it = cur(); if (!it || selList().length < 2) return; selIds = new Set([it.id]); selAnchor = it.id; markSel(); }
+/* 빈 곳을 누르면 여러 장 선택을 풂 (버튼·입력칸·목록의 사진·레이아웃 칸을 누를 때는 유지) */
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || !e.target.closest) return;
+  const t = e.target; if (t.id === 'layCv') return;   // 레이아웃 미리보기는 칸 바깥을 눌렀을 때만 (아래에서 처리)
+  if (t.closest('button, input, select, textarea, a, label, .item, .seg, .row, .memobox, .lzoom, .modal, .dlmenu')) return;
+  clearSel();
+});
+function markSel() {
+  const n = selList().length;
+  for (const el of document.querySelectorAll('.item')) { const it = items[+el.dataset.i]; el.setAttribute('aria-current', String(+el.dataset.i === ci)); el.setAttribute('aria-selected', String(!!it && n > 1 && selIds.has(it.id))); }
+  $('#listCount').textContent = items.length ? items.length + '장' + (n > 1 ? ' · ' + n + '장 선택' : '') : '';
+  renderGroups(); if (layOn) scheduleLayout(0);
 }
 function sample() {
   /* 시작 화면 예시: Hitachi TEM처럼 아래 검은 띠(왼쪽 촬영 정보, 오른쪽 눈금 스케일바)가 붙은 이미지 */
@@ -608,21 +706,78 @@ function renderList() {
   if (!items.length) { const e = document.createElement('div'); e.className = 'empty'; const need = pendingProj ? pendingProj.items.filter(x => !x.done) : []; e.textContent = need.length ? '작업 파일을 읽음. 원본 사진 ' + need.length + '장을 “사진 추가”로 선택하거나 끌어다 놓으면 설정이 복원됨: ' + need.map(x => x.name).join(', ') : '“사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.'; L.appendChild(e); return; }
   items.forEach((it, i) => {
     const row = document.createElement('div'); row.className = 'item'; row.dataset.i = i; row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-current', String(i === ci));
-    const im = document.createElement('img'); im.src = it.thumb; im.alt = '';
+    const im = document.createElement('img'); im.src = it.thumb; im.alt = ''; im.draggable = false;
     const mid = document.createElement('div'); const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = it.name;
     const meta = document.createElement('div'); meta.className = 'meta'; const b = document.createElement('span'); const t = document.createElement('span');
-    meta.append(b, t); mid.append(nm, meta);
+    const lx = document.createElement('span'); lx.className = 'lx'; lx.textContent = '레이아웃 제외'; meta.append(b, t, lx); const mo = document.createElement('div'); mo.className = 'memo'; mid.append(nm, meta, mo);
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', it.name + ' 삭제'); x.dataset.rm = i;
     row.append(im, mid, x); L.appendChild(row);
   });
-  updateList();
+  updateList(); markSel();
 }
 function updateList() {
   for (const row of document.querySelectorAll('.item')) {
     const it = items[+row.dataset.i]; if (!it) continue; const [cls, txt] = statusOf(it), sp = row.querySelectorAll('.meta span');
-    sp[0].className = 'badge ' + cls; sp[0].textContent = txt; sp[1].textContent = metaOf(it);
+    sp[0].className = 'badge ' + cls; sp[0].textContent = txt; sp[1].textContent = metaOf(it); sp[2].classList.toggle('hide', !(layOn && it.lay === false && nmpp(it)));
+    const mo = row.querySelector('.memo'); mo.textContent = it.memo || ''; mo.classList.toggle('hide', !it.memo); row.title = it.memo ? '메모: ' + it.memo : '';
   }
 }
+
+/* 이미지 목록 드래그: 순서 바꾸기 (여러 장 선택 중이면 선택한 사진을 함께 옮김). 레이아웃 순서도 이 순서를 따름 */
+let lstDrag = null, lstNoClick = 0;
+const lstEl = $('#list'), dropLine = document.createElement('div'); dropLine.className = 'dropline hide';
+function lstTarget(y) {   // 마우스 위치에 끼워 넣을 자리 (items 기준 번호)와 표시선 위치
+  const rows = [...lstEl.querySelectorAll('.item')]; if (!rows.length) return {k: 0, top: 0};
+  for (const r of rows) { const b = r.getBoundingClientRect(); if (y < b.top + b.height / 2) return {k: +r.dataset.i, top: r.offsetTop - 4}; }
+  const last = rows[rows.length - 1]; return {k: items.length, top: last.offsetTop + last.offsetHeight + 1};
+}
+function lstStop() { if (lstDrag && lstDrag.timer) clearInterval(lstDrag.timer); lstDrag = null; dropLine.classList.add('hide'); for (const r of lstEl.querySelectorAll('.dragging')) r.classList.remove('dragging'); }
+lstEl.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+  const row = e.target.closest('.item'); if (!row || e.target.closest('button')) return;
+  lstDrag = {i: +row.dataset.i, x0: e.clientX, y0: e.clientY, y: e.clientY, moved: false};
+});
+lstEl.addEventListener('pointermove', e => {
+  const d = lstDrag; if (!d) return; d.y = e.clientY;
+  if (!d.moved) {
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
+    d.moved = true; lstEl.setPointerCapture(e.pointerId);
+    const it = items[d.i], L = selList(); d.ids = new Set(L.length > 1 && L.includes(it) ? L.map(x => x.id) : [it.id]);
+    for (const r of lstEl.querySelectorAll('.item')) if (d.ids.has(items[+r.dataset.i].id)) r.classList.add('dragging');
+    if (!dropLine.isConnected) lstEl.appendChild(dropLine);
+    d.timer = setInterval(() => { const b = lstEl.getBoundingClientRect(); if (d.y < b.top + 28) lstEl.scrollTop -= 10; else if (d.y > b.bottom - 28) lstEl.scrollTop += 10; else return; const t = lstTarget(d.y); d.k = t.k; dropLine.style.top = t.top + 'px'; }, 30);   // 목록 끝에 가면 자동 스크롤
+  }
+  const t = lstTarget(e.clientY); d.k = t.k; dropLine.style.top = t.top + 'px'; dropLine.classList.remove('hide');
+});
+lstEl.addEventListener('pointerup', () => {
+  const d = lstDrag; if (!d || !d.moved) { lstStop(); return; }
+  lstNoClick = Date.now(); const k = d.k ?? d.i, ids = d.ids; lstStop();
+  const mv = items.filter(x => ids.has(x.id)), rest = items.filter(x => !ids.has(x.id)), at = items.slice(0, k).filter(x => !ids.has(x.id)).length;
+  const next = rest.slice(0, at).concat(mv, rest.slice(at)); if (next.every((x, n) => x === items[n])) return;
+  const c0 = cur(); items = next; ci = items.indexOf(c0); renderList(); sync(); update(); commit();
+  toast(mv.length > 1 ? mv.length + '장 순서 바꿈' : '순서 바꿈');
+});
+lstEl.addEventListener('pointercancel', lstStop);
+
+/* 사진 메모: 이미지 목록에서 마우스 오른쪽 클릭 */
+let memoIt = null;
+function openMemo(it, x, y) {
+  memoIt = it; const box = $('#memoBox'), ta = $('#memoTa'); $('#memoTitle').textContent = '메모: ' + it.name; ta.value = it.memo || '';
+  box.classList.remove('hide'); const w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = clamp(x, 8, window.innerWidth - w - 8) + 'px'; box.style.top = clamp(y, 8, window.innerHeight - h - 8) + 'px';
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+function closeMemo(save, clear) {
+  const it = memoIt; if (!it) return; memoIt = null; $('#memoBox').classList.add('hide');
+  if (!save) return; const v = clear ? '' : $('#memoTa').value.replace(/\s+$/, '');
+  if (v !== (it.memo || '')) { it.memo = v; update(); commit(); }
+}
+document.addEventListener('contextmenu', e => { const row = e.target.closest && e.target.closest('.item'); if (!row) return; e.preventDefault(); const it = items[+row.dataset.i]; if (it) openMemo(it, e.clientX, e.clientY); });
+$('#memoTa').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeMemo(false); } else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); closeMemo(true); } });
+$('#memoOk').onclick = () => closeMemo(true);
+$('#memoDel').onclick = () => closeMemo(true, true);
+$('#memoNo').onclick = () => closeMemo(false);
+document.addEventListener('pointerdown', e => { if (memoIt && !e.target.closest('#memoBox')) closeMemo(true); }, true);   // 바깥을 누르면 저장하고 닫음
 
 /* ---------- scale bar auto-detection ---------- */
 function detect(it, zoom) {
@@ -828,7 +983,10 @@ function draw() {
   const it = cur(); if (!it) return;
   const s = V.scale;
   vctx.setTransform(p * s, 0, 0, p * s, p * V.tx, p * V.ty); vctx.imageSmoothingEnabled = s < 2;
-  if (show === 'result') { const key = snap() + '|' + ci; if (outCache.key !== key) { outCache.key = key; outCache.c = buildOut(it); } vctx.drawImage(outCache.c, 0, 0); return; }
+  if (show === 'result') {   // 사진은 출력 화소 그대로, 스케일바·글씨는 화면 해상도에서 새로 그려 어느 배율에서도 선명하게
+    const key = snap() + '|' + ci; if (outCache.key !== key) { outCache.key = key; outCache.c = buildOut(it, undefined, true); }
+    vctx.drawImage(outCache.c, 0, 0); const o = outGeom(it); drawBar(vctx, 0, 0, o.W, o.H, o.q); return;
+  }
   vctx.drawImage(it.canvas, 0, 0);
   { const L = lutFor(it.adj); if (L) { const x0 = Math.max(0, Math.floor(p * V.tx)), y0 = Math.max(0, Math.floor(p * V.ty)), x1 = Math.min(view.width, Math.ceil(p * (V.tx + it.w * s))), y1 = Math.min(view.height, Math.ceil(p * (V.ty + it.h * s))); applyLut(vctx, x0, y0, x1 - x0, y1 - y0, L); } }
   const r = cropRect();
@@ -839,6 +997,7 @@ function draw() {
   }
   vctx.save(); vctx.translate(r.cx, r.cy); vctx.rotate(r.a); vctx.translate(-r.w / 2, -r.h / 2);
   { const o = outGeom(); vctx.save(); vctx.scale(1 / o.fx, 1 / o.fy);
+    if (!r.full || it.bd.on) drawBorder(vctx, o.W, o.H, it);
     const g = drawBar(vctx, 0, 0, o.W, o.H, o.q);
     if (g && mode === 'bar') { vctx.lineWidth = o.fx / s; vctx.strokeStyle = '#ffd84a'; vctx.strokeRect(g.gx - 0.5, g.gy - 0.5, g.gw + 1, g.gh + 1); }
     vctx.restore(); }
@@ -908,7 +1067,8 @@ function update() {
   else $('#cropOut').innerHTML = '이 이미지: <b>' + r.w + ' × ' + r.h + ' px</b> = 실제 ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm' + (r.deg ? ' · 회전 ' + fmt(r.deg, 1) + '°' : '') + (r.clipped ? '<br><span class="warn">원본보다 커서 원본 크기로 제한됨 (최대 ' + fmt(it.w * q, 0) + ' × ' + fmt(it.h * q, 0) + ' nm).</span>' : '') + (r.out ? '<br><span class="warn">회전된 자르기 영역이 원본 밖으로 나감. 빈 곳은 검은색으로 채워지므로 자르기 크기를 줄이거나 각도 조정 필요.</span>' : '');
   { const dg = normDeg(it.r.deg), rn = $('#rotNote'); rn.className = 'note' + (dg && dg % 90 ? ' warn' : ''); rn.classList.toggle('hide', !dg); rn.textContent = !dg ? '' : dg % 90 === 0 ? '90° 단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).' : '임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.'; }
   const o = outGeom(), oq = o.q, L = barPx(oq);
-  if (!L) $('#barOut').innerHTML = '<span class="warn">보정 후 계산됨.</span>';
+  if (S.bar.show === false) $('#barOut').innerHTML = '스케일바 없음: “' + grp(it).name + '” 그룹 사진은 스케일바 없이 저장됨.';
+  else if (!L) $('#barOut').innerHTML = '<span class="warn">보정 후 계산됨.</span>';
   else {
     const real = L * oq, err = (real - S.bar.nm) / S.bar.nm * 100, g = layoutBar(o.W, o.H, oq);
     $('#barOut').innerHTML = '출력 이미지에서: <span class="big">' + L + ' px</span> = ' + fmt(S.bar.nm, 2) + ' nm<br>정수 px 반올림 후 실제 ' + fmt(real, 2) + ' nm (오차 ' + (err >= 0 ? '+' : '') + fmt(err, 2) + '%)' + (g && g.over ? '<br><span class="warn">스케일바가 출력 이미지보다 큼.</span>' : '');
@@ -916,7 +1076,7 @@ function update() {
   $('#propNote').textContent = S.opt.prop ? '아래 px 값은 현재 이미지의 출력(짧은 변 ' + Math.min(o.W, o.H) + ' px) 기준임. 출력 크기가 다른 이미지에는 같은 비율로 자동 조정됨.' : '모든 이미지에 같은 px 값이 그대로 적용됨.';
   updateExp(o);
   const nOk = items.filter(x => nmpp(x) && x.ok).length, nCal = items.filter(x => nmpp(x)).length;
-  $('#expOut').innerHTML = (q ? '이 이미지: <b>' + o.W + ' × ' + o.H + ' px</b> (' + S.exp.fmt.toUpperCase() + ') · ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm · 스케일바 ' + L + ' px<br>' : '') + '전체 ' + items.length + '장 · 보정됨 ' + nCal + ' · 확인됨 ' + nOk + (nCal < items.length ? '<br><span class="warn">보정 안 된 ' + (items.length - nCal) + '장은 저장에서 빠짐.</span>' : '') + (nOk < nCal ? '<br><span class="warn">스케일 값 확인 안 된 이미지 ' + (nCal - nOk) + '장</span>' : '');
+  $('#expOut').innerHTML = (q ? '이 이미지: <b>' + o.W + ' × ' + o.H + ' px</b> (' + S.exp.fmt.toUpperCase() + ') · ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm · ' + (S.bar.show === false ? '스케일바 없음' : '스케일바 ' + L + ' px') + '<br>' : '') + '전체 ' + items.length + '장 · 보정됨 ' + nCal + ' · 확인됨 ' + nOk + (nCal < items.length ? '<br><span class="warn">보정 안 된 ' + (items.length - nCal) + '장은 저장에서 빠짐.</span>' : '') + (nOk < nCal ? '<br><span class="warn">스케일 값 확인 안 된 이미지 ' + (nCal - nOk) + '장</span>' : '');
   { const a = it.adj, an = $('#adjNote'), on = a.b || a.c; an.className = 'note' + (on ? ' warn' : ''); an.classList.toggle('hide', !on); an.textContent = on ? '저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.' : ''; }
   renderGroups(); updateList(); render(); scheduleCommit();
   if (layOn) scheduleLayout();
@@ -924,7 +1084,7 @@ function update() {
 }
 
 /* ---------- undo / redo ---------- */
-function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid])}); }
+function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd])}); }
 function histUI() { $('#undoBtn').disabled = !hist.u.length; $('#redoBtn').disabled = !hist.r.length; }
 function scheduleCommit() { clearTimeout(commitT); commitT = setTimeout(commit, 450); }
 function commit() {
@@ -938,9 +1098,9 @@ function restore(str, idx) {
   for (const k in D) if (!PER.includes(k) && o.s[k]) Object.assign(S[k], o.s[k]);
   if (o.g) { groups = o.g.map(g => { const e = groups.find(x => x.id === g.id); if (!e) return g; for (const k of PER) Object.assign(e[k], g[k]); e.name = g.name; return e; }); }
   items = o.l.map(id => REG.get(id));
-  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; });
+  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); });
   ci = items.length ? clamp(idx, 0, items.length - 1) : -1;
-  if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; useGroup(it); }
+  if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; S.bd = it.bd; useGroup(it); }
   renderList(); sync(); update(); hist.last = snap(); clearTimeout(commitT);
   if (cur() !== prev) fit();
 }
@@ -952,7 +1112,7 @@ document.addEventListener('input', e => {
   const el = e.target, k = el.dataset && el.dataset.k; if (!k) return;
   let v = el.type === 'checkbox' ? el.checked : el.type === 'number' || el.type === 'range' ? parseFloat(el.value) : el.value;
   if (typeof v === 'number' && !isFinite(v)) return;
-  if (k === 'opt.prop') { const o = outGeom(), sh = o ? Math.min(o.W, o.H) : 1000; for (const s of SZ) setK(s, getK(s) * (v ? 1000 / sh : sh / 1000)); }
+  if (k === 'opt.prop') { const o = outGeom(), sh = o ? Math.min(o.W, o.H) : 1000; for (const s of SZ) if (s !== 'bd.w') setK(s, getK(s) * (v ? 1000 / sh : sh / 1000)); for (const x of items) { const ox = outGeom(x), h = ox ? Math.min(ox.W, ox.H) : 1000; x.bd.w *= v ? 1000 / h : h / 1000; } }
   if (SZ.includes(k)) v = v / kCur();
   if (k === 'rot.deg') v = normDeg(v);
   if (k === 'bar.color' && S.label.color === S.bar.color) S.label.color = v;
@@ -964,7 +1124,7 @@ document.addEventListener('input', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('button'), row = e.target.closest('.item');
   if (b && b.dataset.rm !== undefined) { e.stopPropagation(); removeImage(+b.dataset.rm); return; }
-  if (row && !b) { select(+row.dataset.i); return; }
+  if (row && !b) { if (Date.now() - lstNoClick < 150) { lstNoClick = 0; return; } pickSel(+row.dataset.i, e); return; }   // 드래그로 순서를 바꾼 직후의 클릭은 무시
   if (!b) return;
   const seg = b.parentElement;
   if (seg.dataset && seg.dataset.k) {
@@ -976,7 +1136,8 @@ document.addEventListener('click', e => {
   if (b.dataset.sub) setTab('bar', b.dataset.sub);
   if (b.dataset.s) { show = b.dataset.s; sync(); fit(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('item')) select(+e.target.dataset.i); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('item')) pickSel(+e.target.dataset.i, e); });
+document.addEventListener('mousedown', e => { if (e.shiftKey && e.target.closest && e.target.closest('.item')) e.preventDefault(); });   // Shift+클릭 때 글자가 선택되지 않게
 let tab = 'cal', sub = 'len';
 function setTab(t, sb) {
   tab = t; if (sb) sub = sb;
@@ -1007,7 +1168,7 @@ $('#detectBtn').onclick = () => { if (show === 'result') { show = 'edit'; sync()
 $('#measureBtn').onclick = () => { if (mode === 'measure') return applyMode('pan'); setMode('measure'); zoomScale(); toast('스케일 한쪽 끝에서 다른 끝까지 드래그'); };
 $('#cropCenter').onclick = () => { const it = cur(); if (it) { it.pos.x = it.w / 2; it.pos.y = it.h / 2; sync(); update(); } };
 for (const [id, d] of [['#rotM90', -90], ['#rotP90', 90], ['#rot0', null]]) $(id).onclick = () => { const it = cur(); if (!it) return; it.r.deg = d === null ? 0 : normDeg(it.r.deg + d); sync(); update(); };
-$('#autoSize').onclick = () => { const o = outGeom(), sh = o ? Math.min(o.W, o.H) : 1000; for (const k of SZ) { const [a, b] = k.split('.'); setK(k, D[a][b] * (S.opt.prop ? 1 : sh / 1000)); } sync(); update(); };
+$('#autoSize').onclick = () => { const o = outGeom(), sh = o ? Math.min(o.W, o.H) : 1000; for (const k of SZ) { const [a, b] = k.split('.'); if (!D[a]) continue; setK(k, D[a][b] * (S.opt.prop ? 1 : sh / 1000)); } sync(); update(); };
 $('#fitBtn').onclick = fit;
 $('#undoBtn').onclick = undo;
 $('#redoBtn').onclick = redo;
@@ -1086,12 +1247,13 @@ window.addEventListener('blur', () => { spaceDown = false; });
 document.addEventListener('keydown', e => {
   if (e.code === 'Space' && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); if (!spaceDown) { spaceDown = true; if (!drag) view.style.cursor = 'grab'; } return; }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key)) {
-    const ae = document.activeElement; if (ae && ae.type === 'text') return;
+    const ae = document.activeElement; if (ae && (ae.type === 'text' || ae.tagName === 'TEXTAREA')) return;
     e.preventDefault(); if (ae && ae.blur && ae !== document.body) ae.blur();
     if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo(); return;
   }
-  const tag = (document.activeElement || {}).tagName; if (tag === 'INPUT' || tag === 'SELECT') return;
+  const tag = (document.activeElement || {}).tagName; if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (e.key === 'Escape' && mode === 'measure') return applyMode('pan');
+  if (e.key === 'Escape' && selList().length > 1) { select(ci); return toast('여러 장 선택 해제'); }
   if (e.key === '[') return select(ci - 1);
   if (e.key === ']') return select(ci + 1);
   if (mode === 'crop' && cur() && /^[qe]$/i.test(e.key)) { const it = cur(); it.r.deg = normDeg(Math.round((it.r.deg + (e.key.toLowerCase() === 'e' ? 1 : -1) * (e.shiftKey ? 1 : 0.1)) * 10) / 10); sync(); update(); return; }
@@ -1177,7 +1339,7 @@ async function encode(c) {
 }
 
 /* ---------- export ---------- */
-function outName(it) { const b = (it.name || 'tem').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_'); const r = cropRect(it), q = nmpp(it); return b + (r.full ? '' : '_crop' + fmt(r.w * q, 0) + 'x' + fmt(r.h * q, 0) + 'nm') + (r.deg ? '_rot' + fmt(r.deg, 1) : '') + '_sb' + fmt(grp(it).bar.nm, 2) + 'nm' + (S.exp.target ? '_' + outGeom(it).W + 'px' : '') + '.' + extOf(); }
+function outName(it) { const b = (it.name || 'tem').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_'); const r = cropRect(it), q = nmpp(it); return b + (r.full ? '' : '_crop' + fmt(r.w * q, 0) + 'x' + fmt(r.h * q, 0) + 'nm') + (r.deg ? '_rot' + fmt(r.deg, 1) : '') + (grp(it).bar.show === false ? '' : '_sb' + fmt(grp(it).bar.nm, 2) + 'nm') + (S.exp.target ? '_' + outGeom(it).W + 'px' : '') + '.' + extOf(); }
 const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
 let CRC = null;
 function crc32(u) { if (!CRC) { CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -1247,19 +1409,19 @@ $('#saveAll').onclick = async () => {
     const c = buildOut(it), data = await encode(c); files.push({name, data}); if (BUILD === 'artifact' && !dl) list.push({name, blob: S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data])});
   }
   const lines = ['file\tscale_px\tscale_value\tnm_per_px\tcrop_center_x\tcrop_center_y\trotation_deg\tinterpolation\tcrop_w_px\tcrop_h_px\tcrop_w_nm\tcrop_h_nm\tout_w_px\tout_h_px\tout_nm_per_px\tscale_factor\tupscale_method\tdpi\tformat\tbar_nm\tbar_px\tgroup\tbrightness\tcontrast\tchecked'];
-  for (const it of ready) { const o = outGeom(it), r = o.r, q = nmpp(it); lines.push([it.name, fmt(it.cal.px, 2), it.cal.nm + (it.cal.unit === 'um' ? ' um' : ' nm'), fmt(q, 5), fmt(r.cx, 1), fmt(r.cy, 1), fmt(r.deg, 1), r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'none', r.w, r.h, fmt(r.w * q, 1), fmt(r.h * q, 1), o.W, o.H, fmt(o.q, 5), fmt(o.f, 4), o.f === 1 ? 'none' : S.exp.interp === 'smooth' ? 'bicubic' : 'nearest', S.exp.dpi, S.exp.fmt, grp(it).bar.nm, withSB(it, () => barPx(o.q)), grp(it).name, it.adj.b, it.adj.c, it.ok ? 'yes' : 'no'].join('\t')); }
+  for (const it of ready) { const o = outGeom(it), r = o.r, q = nmpp(it); lines.push([it.name, fmt(it.cal.px, 2), it.cal.nm + (it.cal.unit === 'um' ? ' um' : ' nm'), fmt(q, 5), fmt(r.cx, 1), fmt(r.cy, 1), fmt(r.deg, 1), r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'none', r.w, r.h, fmt(r.w * q, 1), fmt(r.h * q, 1), o.W, o.H, fmt(o.q, 5), fmt(o.f, 4), o.f === 1 ? 'none' : S.exp.interp === 'smooth' ? 'bicubic' : 'nearest', S.exp.dpi, S.exp.fmt, grp(it).bar.show === false ? 'none' : grp(it).bar.nm, grp(it).bar.show === false ? 'none' : withSB(it, () => barPx(o.q)), grp(it).name, it.adj.b, it.adj.c, it.ok ? 'yes' : 'no'].join('\t')); }
   files.push({name: 'scale_info.tsv', data: new TextEncoder().encode(lines.join('\n'))});
   await deliver(files, 'micrograph_' + ready.length + 'images.zip', list);
 };
 $('#modalClose').onclick = () => $('#modal').classList.add('hide');
 $('#copyInfo').onclick = async () => {
-  const rows = items.filter(x => nmpp(x)).map(it => { const o = outGeom(it), r = o.r, q = nmpp(it); return it.name + ': ' + fmt(it.cal.px, 2) + ' px = ' + it.cal.nm + (it.cal.unit === 'um' ? ' µm' : ' nm') + ' (1 px = ' + fmt(q, 4) + ' nm), crop ' + r.w + '×' + r.h + ' px (' + fmt(r.w * q, 1) + '×' + fmt(r.h * q, 1) + ' nm) centered at (' + fmt(r.cx, 1) + ', ' + fmt(r.cy, 1) + ')' + (r.deg ? ', rotated ' + fmt(r.deg, 1) + '° (' + (r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'lossless') + ')' : '') + (o.f !== 1 ? ', resampled to ' + o.W + '×' + o.H + ' px (×' + fmt(o.f, 2) + ', ' + (S.exp.interp === 'smooth' ? 'bicubic' : 'nearest') + ', 1 px = ' + fmt(o.q, 4) + ' nm)' : '') + ', scale bar ' + withSB(it, () => barPx(o.q)) + ' px = ' + grp(it).bar.nm + ' nm' + (lutFor(it.adj) ? ', brightness ' + it.adj.b + ' / contrast ' + it.adj.c + ' (linear, whole image)' : '') + ', ' + S.exp.fmt.toUpperCase(); });
+  const rows = items.filter(x => nmpp(x)).map(it => { const o = outGeom(it), r = o.r, q = nmpp(it); return it.name + ': ' + fmt(it.cal.px, 2) + ' px = ' + it.cal.nm + (it.cal.unit === 'um' ? ' µm' : ' nm') + ' (1 px = ' + fmt(q, 4) + ' nm), crop ' + r.w + '×' + r.h + ' px (' + fmt(r.w * q, 1) + '×' + fmt(r.h * q, 1) + ' nm) centered at (' + fmt(r.cx, 1) + ', ' + fmt(r.cy, 1) + ')' + (r.deg ? ', rotated ' + fmt(r.deg, 1) + '° (' + (r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'lossless') + ')' : '') + (o.f !== 1 ? ', resampled to ' + o.W + '×' + o.H + ' px (×' + fmt(o.f, 2) + ', ' + (S.exp.interp === 'smooth' ? 'bicubic' : 'nearest') + ', 1 px = ' + fmt(o.q, 4) + ' nm)' : '') + (grp(it).bar.show === false ? ', no scale bar' : ', scale bar ' + withSB(it, () => barPx(o.q)) + ' px = ' + grp(it).bar.nm + ' nm') + (lutFor(it.adj) ? ', brightness ' + it.adj.b + ' / contrast ' + it.adj.c + ' (linear, whole image)' : '') + ', ' + S.exp.fmt.toUpperCase(); });
   if (!rows.length) return toast('보정된 이미지 없음');
   try { await navigator.clipboard.writeText(rows.join('\n')); toast(rows.length + '장 설정값 복사함'); } catch (e) { toast('복사할 수 없는 환경임'); }
 };
 
 /* ---------- 레이아웃 편집 (여러 사진을 격자로 나열해 미리 보고 한 장으로 저장) ---------- */
-let layOn = false, layT = 0, layView = null, layDrag = null;
+let layOn = false, layT = 0, layView = null, layDrag = null, layFreeze = null;
 const layCache = new Map();
 const layItems = () => items.filter(it => nmpp(it) && it.lay !== false);
 function layCell(cell) {   // 미리보기용: 칸 크기로 만든 결과를 최대 800 px로 줄여 보관 (설정이 바뀌면 다시 만듦)
@@ -1276,8 +1438,32 @@ function layGeom(list) {
   const cols = clamp(Math.round(L.cols) || 1, 1, n), rows = Math.ceil(n / cols), os = list.map(it => outGeom(it));
   const nat = Math.max(...os.map(o => o.W)), gx = Math.max(0, Math.round(L.gapX) || 0), gy = Math.max(0, Math.round(L.gapY) || 0), cw = nat;   // 칸 = 출력 크기 그대로
   const hs = list.map(it => outGeom(it, cw).H), ch = Math.max(...hs);   // 출력 크기가 다른 사진은 칸 가로에 맞춰 다시 그림
-  const cells = list.map((it, i) => { const c = i % cols, r = Math.floor(i / cols), x = c * (cw + gx), y = r * (ch + gy); return {x, y: y + Math.floor((ch - hs[i]) / 2), w: cw, h: hs[i], it}; });
-  return {cols, rows, cw, ch, gx, gy, nat, W: cols * cw + (cols - 1) * gx, H: rows * ch + (rows - 1) * gy, cells, same: os.every(o => o.W === nat), fs: os.map(o => cw / o.W)};
+  const gW = cols * cw + (cols - 1) * gx, gH = rows * ch + (rows - 1) * gy, cap = capGeom(cw);
+  /* 바깥 글씨가 사진 묶음보다 길면 그림 가로를 글씨에 맞춰 넓힘 (글씨가 잘리지 않게). 사진 묶음은 글씨 정렬 쪽(왼쪽·가운데·오른쪽)에 맞춤 */
+  let W = gW, H = gH, ox = 0, oy = 0;
+  if (cap) {
+    W = Math.max(gW, cap.w);
+    if (cap.p === 'xy') {   // 직접: 사진 묶음 기준 위치 (칸 가로 단위). 사진 바깥으로 옮기면 그만큼 그림이 커짐
+      const dX = S.lay.capDX, dY = S.lay.capDY, cx = Math.round(dX == null ? gW - cap.w : dX * cw), cy = Math.round(dY == null ? gH + cap.gap : dY * cw);
+      const x0 = Math.min(0, cx), y0 = Math.min(0, cy); W = Math.max(gW, cx + cap.w) - x0; H = Math.max(gH, cy + cap.h) - y0; ox = -x0; oy = -y0; cap.x = cx + ox; cap.y = cy + oy;
+    }
+    else {
+      const al = cap.p[1]; ox = al === 'r' ? W - gW : al === 'c' ? Math.round((W - gW) / 2) : 0;
+      cap.strip = cap.p[0]; cap.sh = cap.gap + cap.h; oy = cap.strip === 't' ? cap.sh : 0; H = gH + cap.sh;
+      cap.x = al === 'l' ? 0 : al === 'r' ? W - cap.w : Math.round((W - cap.w) / 2); cap.y = cap.strip === 't' ? 0 : gH + cap.gap;
+    }
+  }
+  const cells = list.map((it, i) => { const c = i % cols, r = Math.floor(i / cols), x = c * (cw + gx), y = r * (ch + gy); return {x: ox + x, y: oy + y + Math.floor((ch - hs[i]) / 2), w: cw, h: hs[i], it}; });
+  return {cols, rows, cw, ch, gx, gy, nat, gW, gH, ox, oy, cap, W, H, cells, same: os.every(o => o.W === nat), fs: os.map(o => cw / o.W)};
+}
+/* 바깥 글씨 (예: Scale bars represent 100 nm): 위·아래는 사진 바깥에 띠를 붙여 넣고, 직접은 레이아웃 창에서 끌어 사진 안팎 어디든 둠 */
+const capFontOf = fs => (S.lay.capItal ? 'italic ' : '') + (S.lay.capBold ? '700 ' : '400 ') + fs + 'px "' + (S.lay.capFont || 'Arial') + '", Arial, sans-serif';
+function capGeom(cw) {   // 글씨 크기만 잼 (위치는 layGeom에서 정함)
+  const L = S.lay, txt = (L.capText || '').trim(); if (!txt) return null;
+  const fs = Math.max(4, Math.round(cw * (L.capSize || 4) / 100)); scratch.font = capFontOf(fs);
+  const m = scratch.measureText(txt), tl = m.actualBoundingBoxLeft || 0, w = Math.ceil(tl + (m.actualBoundingBoxRight || m.width));
+  const asc = Math.ceil(m.actualBoundingBoxAscent || fs * 0.72), h = asc + Math.ceil(m.actualBoundingBoxDescent || fs * 0.2);
+  return {txt, fs, tl, asc, w, h, p: L.capPos || 'br', gap: Math.max(0, Math.round(L.capGap) || 0), strip: '', sh: 0, x: 0, y: 0};
 }
 function layLabel(i) { let t = ''; i++; while (i > 0) { const k = (i - 1) % 26; t = String.fromCharCode(97 + k) + t; i = Math.floor((i - 1) / 26); } const st = S.lay.lstyle; if (st === 'A') t = t.toUpperCase(); return st === '(a)' ? '(' + t + ')' : st === 'a)' ? t + ')' : t; }
 function drawLayout(ctx, G, src, s) {   // G 좌표(출력 px)로 그리고 s배로 축소해 보여줌
@@ -1293,31 +1479,42 @@ function drawLayout(ctx, G, src, s) {   // G 좌표(출력 px)로 그리고 s배
       ctx.fillText(t, L.lpos === 'tr' ? c.x + c.w - pad : c.x + pad, L.lpos === 'bl' ? c.y + c.h - pad : c.y + pad);
     }
   });
+  const C = G.cap; if (C) { ctx.font = capFontOf(C.fs); ctx.fillStyle = L.capColor; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(C.txt, C.x + C.tl, C.y + C.asc); }
   ctx.restore();
 }
 function scheduleLayout(d = 150) { clearTimeout(layT); layT = setTimeout(drawLayoutPreview, d); }
 function drawLayoutPreview() {
   if (!layOn) return;
-  const cv = $('#layCv'), box = $('#laywrap'), p = dpr(), it = cur(), D0 = layDrag && layDrag.moved ? layDrag : null;
+  const cv = $('#layCv'), box = $('#laywrap'), p = dpr(), it = cur(), D0 = layDrag && layDrag.moved && layDrag.i !== undefined ? layDrag : null;
   let list = layItems(); if (D0) { list = list.slice(); [list[D0.i], list[D0.to]] = [list[D0.to], list[D0.i]]; }   // 드래그 중에는 놓을 자리의 사진과 바꿔서 미리 보여줌
   const G = layGeom(list);
   const ex = items.filter(x => x.lay === false), nc = items.filter(x => !nmpp(x)).length;
   $('#layCount').textContent = list.length + '장';
-  $('#laySel').textContent = it ? it.name : '';
-  $('#layToggle').textContent = it && it.lay === false ? '레이아웃에 넣기' : '레이아웃에서 빼기';
-  $('#layToggle').disabled = !it || !nmpp(it); $('#laySave').disabled = !list.length;
+  { const L = selList(), C = L.filter(x => nmpp(x)), nIn = C.filter(x => x.lay !== false).length, nOut = C.length - nIn, many = L.length > 1;
+    $('#laySel').textContent = many ? L.length + '장 선택' : it ? it.name : '';
+    $('#layRm').textContent = '레이아웃에서 빼기' + (many && nIn ? ' (' + nIn + '장)' : ''); $('#layRm').disabled = !nIn;
+    $('#layAdd').textContent = '레이아웃에 넣기' + (many && nOut ? ' (' + nOut + '장)' : ''); $('#layAdd').disabled = !nOut; }
+  $('#laySave').disabled = !list.length;
   $('#lzBtn').classList.toggle('hide', !G);
-  if (!G) { cv.width = cv.height = 0; layView = null; $('#layOut').classList.remove('hide'); $('#layOut').innerHTML = '<span class="warn">보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.</span>'; return; }
-  const aw = box.clientWidth - 16, ah = box.clientHeight - 16, s = Math.min(aw / G.W, ah / G.H);
-  cv.style.width = Math.round(G.W * s) + 'px'; cv.style.height = Math.round(G.H * s) + 'px'; cv.width = Math.round(G.W * s * p); cv.height = Math.round(G.H * s * p);
-  const x = cv.getContext('2d'); drawLayout(x, G, layCell, s * p);
-  x.save(); x.scale(s * p, s * p);
+  if (!G) { cv.width = cv.height = 0; layView = null; layFreeze = null; $('#layOut').classList.remove('hide'); $('#layOut').innerHTML = '<span class="warn">보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.</span>'; return; }
+  /* 미리보기 캔버스는 레이아웃 창 전체. 바깥 글씨를 끄는 동안(layFreeze)에는 배율과 사진 위치를 고정해, 글씨를 사진 바깥 어두운 곳까지 끌 수 있게 함 */
+  const bw = box.clientWidth, bh = box.clientHeight, F = layFreeze; let s, dx, dy;
+  if (F) { s = F.s; dx = Math.round(F.gx - G.ox * s); dy = Math.round(F.gy - G.oy * s); }
+  else { s = Math.min((bw - 16) / G.W, (bh - 16) / G.H); dx = Math.round((bw - G.W * s) / 2); dy = Math.round((bh - G.H * s) / 2); }
+  cv.width = Math.round(bw * p); cv.height = Math.round(bh * p);
+  const x = cv.getContext('2d'); x.fillStyle = '#1d2023'; x.fillRect(0, 0, cv.width, cv.height);
+  x.save(); x.translate(dx * p, dy * p); drawLayout(x, G, layCell, s * p); x.restore();
+  x.save(); x.translate(dx * p, dy * p); x.scale(s * p, s * p);
   if (D0) {   // 끌고 있는 사진: 놓일 자리는 점선, 사진은 마우스를 따라다님
     const c = G.cells[D0.to]; x.fillStyle = S.lay.bg; x.fillRect(c.x, c.y, c.w, c.h); x.setLineDash([10 / s, 6 / s]); x.strokeStyle = '#58c3d3'; x.lineWidth = 2 / s; x.strokeRect(c.x, c.y, c.w, c.h); x.setLineDash([]);
     x.globalAlpha = 0.8; x.drawImage(layCell(c), D0.p.x - D0.ox, D0.p.y - D0.oy, c.w, c.h); x.globalAlpha = 1; x.lineWidth = 3 / s; x.strokeRect(D0.p.x - D0.ox, D0.p.y - D0.oy, c.w, c.h);
-  } else { const c = G.cells.find(c => c.it === it); if (c) { x.strokeStyle = '#58c3d3'; x.lineWidth = 3 / s; x.strokeRect(c.x, c.y, c.w, c.h); } }
+  } else {   // 선택한 사진 표시 (여러 장이면 옅게 칠함)
+    const sel = new Set(selList().map(x => x.id)), many = sel.size > 1;
+    for (const c of G.cells) { if (!sel.has(c.it.id)) continue; if (many) { x.fillStyle = 'rgba(88,195,211,.25)'; x.fillRect(c.x, c.y, c.w, c.h); } x.strokeStyle = '#58c3d3'; x.lineWidth = (c.it === it ? 4 : 3) / s; x.strokeRect(c.x, c.y, c.w, c.h); }
+  }
+  if (G.cap && S.lay.capPos === 'xy') { const C = G.cap; x.setLineDash([6 / s, 4 / s]); x.strokeStyle = '#58c3d3'; x.lineWidth = 1.5 / s; x.strokeRect(C.x - 4 / s, C.y - 4 / s, C.w + 8 / s, C.h + 8 / s); x.setLineDash([]); }   // 직접 위치: 끌 수 있는 글씨 표시 (저장 파일에는 없음)
   x.restore();
-  layView = {G, s};
+  layView = {G, s, dx, dy};
   const f0 = Math.min(...G.fs), f1 = Math.max(...G.fs), big = G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6;
   /* 맨 위 상자는 주의할 점이 있을 때만 표시 */
   const warns = [];
@@ -1327,29 +1524,48 @@ function drawLayoutPreview() {
   $('#layOut').innerHTML = warns.join('<br>'); $('#layOut').classList.toggle('hide', !warns.length);
 }
 function setLayout(on) {
-  layOn = on; $('main').classList.toggle('lay', on);
+  layOn = on; $('main').classList.toggle('lay', on); updateList();
   $('#laypane').classList.toggle('hide', !on);
   $('#layBtn').setAttribute('aria-pressed', String(on)); $('#layBtn').textContent = on ? '레이아웃 닫기' : '레이아웃 편집';
   requestAnimationFrame(() => { fit(); if (on) scheduleLayout(0); });
 }
 $('#layBtn').onclick = () => setLayout(!layOn);
-const layPt = e => { const b = $('#layCv').getBoundingClientRect(); return {x: (e.clientX - b.left) / layView.s, y: (e.clientY - b.top) / layView.s}; };
+const layPt = e => { const b = $('#layCv').getBoundingClientRect(); return {x: (e.clientX - b.left - layView.dx) / layView.s, y: (e.clientY - b.top - layView.dy) / layView.s}; };
 const layHitAt = q => layView.G.cells.findIndex(c => q.x >= c.x && q.x <= c.x + c.w && q.y >= c.y && q.y <= c.y + c.h);
-function laySlot(q) { const G = layView.G, c = clamp(Math.floor((q.x + G.gx / 2) / (G.cw + G.gx)), 0, G.cols - 1), r = clamp(Math.floor((q.y + G.gy / 2) / (G.ch + G.gy)), 0, G.rows - 1); return clamp(r * G.cols + c, 0, G.cells.length - 1); }
+function laySlot(q) { const G = layView.G, c = clamp(Math.floor((q.x - G.ox + G.gx / 2) / (G.cw + G.gx)), 0, G.cols - 1), r = clamp(Math.floor((q.y - G.oy + G.gy / 2) / (G.ch + G.gy)), 0, G.rows - 1); return clamp(r * G.cols + c, 0, G.cells.length - 1); }
+const layCapHit = q => { const G = layView.G, C = G.cap, t = 6 / layView.s; return !!C && S.lay.capPos === 'xy' && q.x >= C.x - t && q.x <= C.x + C.w + t && q.y >= C.y - t && q.y <= C.y + C.h + t; };
 $('#layCv').addEventListener('pointerdown', e => {
-  if (!layView || e.button !== 0) return; const q = layPt(e), i = layHitAt(q); if (i < 0) return;
+  if (!layView || e.button !== 0) return; const q = layPt(e);
+  if (layCapHit(q)) {   // 잡은 순간의 배율과 사진 위치(화면 기준)를 기억
+    const V0 = layView, G = V0.G, C = G.cap; e.currentTarget.setPointerCapture(e.pointerId);
+    layDrag = {cap: true, x0: e.clientX, y0: e.clientY, moved: false, ox: q.x - C.x, oy: q.y - C.y, F: {s: V0.s, gx: V0.dx + G.ox * V0.s, gy: V0.dy + G.oy * V0.s}, w: C.w, h: C.h, cw: G.cw};
+    return;
+  }
+  const i = layHitAt(q); if (i < 0) { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) clearSel(); return; }
   const c = layView.G.cells[i]; e.currentTarget.setPointerCapture(e.pointerId);
+  if (e.ctrlKey || e.metaKey || e.shiftKey) { layDrag = {pick: true, it: c.it, mods: {ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey}}; return; }   // 여러 장 선택: 끌기 없이 선택만
   layDrag = {i, to: i, x0: e.clientX, y0: e.clientY, moved: false, p: q, ox: q.x - c.x, oy: q.y - c.y, it: c.it};
 });
 $('#layCv').addEventListener('pointermove', e => {
   if (!layView) return; const cv = e.currentTarget;
-  if (!layDrag) { cv.style.cursor = layHitAt(layPt(e)) >= 0 ? 'grab' : 'default'; return; }
+  if (!layDrag) { const q = layPt(e); cv.style.cursor = layCapHit(q) ? 'move' : layHitAt(q) >= 0 ? 'grab' : 'default'; return; }
+  if (layDrag.pick) return;
+  if (!layDrag.moved && Math.hypot(e.clientX - layDrag.x0, e.clientY - layDrag.y0) < 3) return;
+  if (layDrag.cap) {   // 바깥 글씨(직접 위치) 옮기기
+    const d = layDrag, F = d.F, b = cv.getBoundingClientRect(); d.moved = true;
+    let rx = (e.clientX - b.left - F.gx) / F.s - d.ox, ry = (e.clientY - b.top - F.gy) / F.s - d.oy;   // 사진 묶음 왼쪽 위 기준 글씨 위치 (출력 px)
+    rx = clamp(rx, -F.gx / F.s, (b.width - F.gx) / F.s - d.w); ry = clamp(ry, -F.gy / F.s, (b.height - F.gy) / F.s - d.h);   // 레이아웃 창 안에서만
+    S.lay.capDX = rx / d.cw; S.lay.capDY = ry / d.cw; sync();
+    layFreeze = F; drawLayoutPreview(); layFreeze = null; return;
+  }
   if (!layDrag.moved && Math.hypot(e.clientX - layDrag.x0, e.clientY - layDrag.y0) < 5) return;
   layDrag.moved = true; cv.style.cursor = 'grabbing'; layDrag.p = layPt(e); layDrag.to = laySlot(layDrag.p);
   const keep = layView; drawLayoutPreview(); layView = keep;   // 칸 위치 계산은 드래그 시작 때 배치를 기준으로
 });
 const layEnd = e => {
   const d = layDrag; layDrag = null; if (!d) return; e.currentTarget.style.cursor = 'grab';
+  if (d.pick) { pickSel(items.indexOf(d.it), d.mods, layItems()); return; }
+  if (d.cap) { if (d.moved) update(); return; }
   if (!d.moved) { select(items.indexOf(d.it)); return; }
   if (d.to !== d.i) {
     const L = layItems(); [L[d.i], L[d.to]] = [L[d.to], L[d.i]];   // 두 사진 자리 맞바꿈
@@ -1359,26 +1575,33 @@ const layEnd = e => {
   update(); drawLayoutPreview();
 };
 $('#layCv').addEventListener('pointerup', layEnd); $('#layCv').addEventListener('pointercancel', layEnd);
-$('#layToggle').onclick = () => { const it = cur(); if (!it) return; it.lay = it.lay === false; update(); };
+for (const [id, on] of [['#layRm', false], ['#layAdd', true]]) $(id).onclick = () => {
+  const L = selList().filter(x => nmpp(x) && (x.lay !== false) !== on); if (!L.length) return;
+  for (const x of L) x.lay = on; update(); toast(L.length + '장을 레이아웃' + (on ? '에 넣음' : '에서 뺌'));
+};
 function renderGroups() {
-  const sel = $('#grpSel'), it = cur(), g = grp(it); sel.textContent = '';
+  const sel = $('#grpSel'), it = cur(), g = grp(it), L = selList(), mixed = new Set(L.map(x => grp(x).id)).size > 1; sel.textContent = '';
+  if (mixed) { const o = document.createElement('option'); o.value = ''; o.textContent = '선택한 ' + L.length + '장: 여러 그룹 (옮길 그룹 선택)'; sel.appendChild(o); }
   for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + '장)'; sel.appendChild(o); }
-  sel.value = g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name;
+  sel.value = mixed ? '' : g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name;
+  $('#bdAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 테두리 적용' : '모든 사진에 같은 테두리 적용';
+  $('#grpHint').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 적용' : '자르기 크기·스케일바 공유';
   sel.disabled = !it; $('#grpNew').disabled = !it; $('#grpDel').disabled = !it || groups.length < 2; $('#grpName').disabled = !it;
   $('#cropScope').textContent = '자르기 크기는 “' + g.name + '” 그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.';
   $('#barScope').textContent = '“' + g.name + '” 그룹 사진(' + items.filter(i => grp(i) === g).length + '장)에 공통으로 적용됨.';
 }
-$('#grpSel').onchange = e => { const it = cur(); if (!it) return; it.gid = +e.target.value; useGroup(it); sync(); update(); toast('“' + grp(it).name + '” 그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜'); };
+$('#grpSel').onchange = e => { const it = cur(); if (!it || !e.target.value) return; const L = selList(); for (const x of L) x.gid = +e.target.value; useGroup(it); sync(); update(); toast((L.length > 1 ? L.length + '장을 ' : '') + '“' + grp(it).name + '” 그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜'); };
 $('#grpNew').onclick = () => {
   const it = cur(); if (!it) return; const g0 = grp(it), g = {id: ++gid, name: '그룹 ' + (groups.length + 1)};
-  for (const k of PER) g[k] = {...g0[k]}; groups.push(g); it.gid = g.id; useGroup(it); sync(); update();
-  const n = $('#grpName'); n.focus(); n.select(); toast('새 그룹을 만들고 이 사진을 옮김 (설정은 이전 그룹에서 복사). 그룹 이름 입력 가능');
+  const L = selList(); for (const k of PER) g[k] = {...g0[k]}; groups.push(g); for (const x of L) x.gid = g.id; useGroup(it); sync(); update();
+  const n = $('#grpName'); n.focus(); n.select(); toast('새 그룹을 만들고 ' + (L.length > 1 ? '선택한 ' + L.length + '장을' : '이 사진을') + ' 옮김 (설정은 지금 사진의 그룹에서 복사). 그룹 이름 입력 가능');
 };
 $('#grpDel').onclick = () => {
   const it = cur(); if (!it || groups.length < 2) return; const g = grp(it), to = groups.find(x => x !== g);
   for (const x of items) if (grp(x) === g) x.gid = to.id; groups = groups.filter(x => x !== g); useGroup(it); sync(); update(); toast('“' + g.name + '” 그룹 삭제: 사진은 “' + to.name + '” 그룹으로 옮김');
 };
 $('#grpName').addEventListener('input', e => { const g = grp(cur()); g.name = e.target.value.trim() || '이름 없음'; renderGroups(); updateList(); scheduleCommit(); if (layOn) scheduleLayout(); });
+$('#bdAll').onclick = () => { const it = cur(); if (!it) return; const L = selList(), T = L.length > 1 ? L : items; for (const x of T) Object.assign(x.bd, it.bd); sync(); update(); toast(T.length + '장에 같은 테두리를 적용함'); };
 $('#adjReset').onclick = () => { const it = cur(); if (!it) return; it.adj.b = 0; it.adj.c = 0; sync(); update(); };
 $('#adjAll').onclick = () => { const it = cur(); if (!it) return; for (const x of items) { x.adj.b = it.adj.b; x.adj.c = it.adj.c; } sync(); update(); toast(items.length + '장에 밝기 ' + it.adj.b + ', 대비 ' + it.adj.c + '를 적용함'); };
 $('#laySave').onclick = async () => {
@@ -1450,7 +1673,7 @@ function projData() {
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
   const list = items.filter(it => !it.sample);
   return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
-    items: list.map(it => ({name: it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false}))};
+    items: list.map(it => ({name: it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd}))};
 }
 function openProject(text) {
   let P; try { P = JSON.parse(text); } catch (e) { toast('작업 파일을 읽을 수 없음'); return null; }
@@ -1472,7 +1695,7 @@ function applyProj(it) {
   x.done = true;
   if (x.w !== it.w || x.h !== it.h) { it.msg += ' 작업 파일의 사진 크기(' + x.w + ' × ' + x.h + ')와 달라 저장된 설정을 적용하지 않음.'; it.msgWarn = true; return false; }
   Object.assign(it.cal, x.cal); Object.assign(it.pos, x.pos); Object.assign(it.r, x.r); Object.assign(it.adj, x.adj || {b: 0, c: 0});
-  it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false;
+  it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
   it.gid = groups.some(g => g.id === x.gid) ? x.gid : groups[0].id; it.restored = x.idx; return true;
 }
 function finishProj(n) {
