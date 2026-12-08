@@ -23,6 +23,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 header{height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 header h1{font-size:18px;font-weight:600;margin:0;white-space:nowrap}
+header h1 .ver{font-size:12px;font-weight:500;color:var(--mute);margin-left:2px;font-variant-numeric:tabular-nums}header h1 .ver .new{color:var(--warn);font-weight:600;margin-left:6px}
+.dlmenu .dlver{font-size:13px;font-weight:600;color:var(--ink);margin:2px 4px 6px}.dlmenu .dlver small{font-weight:400;color:var(--mute);margin-left:4px}
 header .sub{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .sub .fnm{font-size:17px;font-weight:600;color:var(--acc);margin:0 2px}
 header .sp{flex:1}
@@ -171,12 +173,11 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 </head>
 <body>
 <header>
-  <h1>현미경 사진 편집기</h1>
+  <h1>현미경 사진 편집기 <span class="ver" id="verTag"></span></h1>
   <div class="dlwrap hide" id="dlWrap"><button id="dlBtn" aria-haspopup="true" aria-expanded="false">프로그램 다운</button>
-    <div class="dlmenu hide" id="dlMenu" role="menu"><a id="dlWin" role="menuitem">Windows용 다운로드 (.exe)</a><a id="dlMac" role="menuitem">macOS용 다운로드 (.dmg)</a><p id="dlNote"></p></div></div>
+    <div class="dlmenu hide" id="dlMenu" role="menu"><p class="dlver hide" id="dlVer"></p><a id="dlWin" role="menuitem">Windows용 다운로드 (.exe)</a><a id="dlMac" role="menuitem">macOS용 다운로드 (.dmg)</a><p id="dlNote"></p></div></div>
   <span class="sub" id="fname"></span>
   <span class="sp"></span>
-  <button id="folderBtn" class="hide">폴더 열기</button>
   <button id="projOpen" title="저장해 둔 작업 파일(.mgproj)을 열어 이어서 편집">작업 열기</button>
   <button id="projSave" title="지금 편집 상태와 원본 사진을 작업 파일(.mgproj) 하나로 저장">작업 저장</button>
   <button id="layBtn" aria-pressed="false">레이아웃 편집</button>
@@ -1828,6 +1829,25 @@ $('#lstMini').onclick = () => { const c = colState(); setCols(false, c[1]); };
 $('#pnlMini').onclick = () => { const c = colState(); setCols(c[0], false); };
 try { const c = JSON.parse(localStorage.getItem('temsb.cols') || 'null'); if (c) setCols(!!c[0], !!c[1], false); } catch (e) {}
 
+/* ---------- 버전 표시: 데스크톱은 설치된 앱 버전, 홈페이지는 최신 설치 파일(Releases) 버전 ---------- */
+const REPO = (() => { const u = (window.DOWNLOAD_LINKS || {}).windows || ''; const m = u.match(/github\.com\/([^/]+\/[^/]+)\/releases/); return m ? m[1] : 'gkdl990618/micrograph-editor'; })();
+const verNum = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function latestRelease() { try { const r = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {headers: {Accept: 'application/vnd.github+json'}}); if (!r.ok) return null; const j = await r.json(); return j && j.tag_name ? {tag: j.tag_name, date: (j.published_at || '').slice(0, 10)} : null; } catch (e) { return null; } }
+(async () => {
+  const tag = $('#verTag');
+  if (DESK) {
+    let mine = ''; try { mine = await T.app.getVersion(); } catch (e) {}
+    if (mine) tag.textContent = 'v' + mine;
+    const L = await latestRelease();
+    if (L && mine && verNewer(L.tag, mine)) { const n = document.createElement('span'); n.className = 'new'; n.textContent = '새 버전 ' + L.tag + ' 있음'; n.title = '홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨'; tag.append(n); }
+  } else if (BUILD === 'web') {
+    const L = await latestRelease(); if (!L) return;
+    tag.textContent = L.tag; tag.title = '최신 버전 (' + L.date + ')';
+    const d = $('#dlVer'); d.textContent = '최신 버전 ' + L.tag; const sm = document.createElement('small'); sm.textContent = L.date; d.append(sm); d.classList.remove('hide');
+  }
+})();
+
 if (BUILD === 'artifact' && window.claude && window.claude.use) window.claude.use('downloads').then(x => { dl = x; }).catch(() => {});
 if (BUILD !== 'artifact') $('#saveAll').textContent = DESK ? '전체 저장 (폴더에)' : '전체 저장 (ZIP)';
 if (BUILD === 'web') {
@@ -1841,7 +1861,7 @@ if (BUILD === 'web') {
   for (const id of ['#dlWin', '#dlMac']) $(id).addEventListener('click', e => { if (!e.currentTarget.getAttribute('href')) { e.preventDefault(); toast('다운로드 링크가 아직 설정되지 않음'); } });
 }
 if (DESK) {
-  $('#folderBtn').classList.remove('hide'); $('#outRow').classList.remove('hide');
+  $('#outRow').classList.remove('hide');
   try { outDir = localStorage.getItem('temsb.outdir') || ''; } catch (e) {} $('#outDir').value = outDir;
   $('#outPick').onclick = () => pickOutDir();
   const IMG_RE = /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i;
@@ -1859,7 +1879,6 @@ if (DESK) {
     if (pendingProj) toast('원래 위치에 없는 사진 ' + pendingProj.items.filter(x => !x.done).length + '장: “사진 추가”로 선택하면 설정이 복원됨');
   };
   $('#openBtn').onclick = async () => { const r = await T.dialog.open({multiple: true, title: '이미지 선택', filters: [{name: '이미지', extensions: ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp']}]}); if (r) loadPaths(Array.isArray(r) ? r : [r]); };
-  $('#folderBtn').onclick = async () => { const d = await T.dialog.open({directory: true, multiple: false, title: '이미지 폴더 선택'}); if (!d) return; const dir = Array.isArray(d) ? d[0] : d; const ents = await T.fs.readDir(dir); const ps = ents.filter(e => !e.isDirectory && IMG_RE.test(e.name)).map(e => joinP(dir, e.name)).sort(); if (!ps.length) return toast('폴더에 이미지 없음'); toast(ps.length + '장 불러오는 중…'); loadPaths(ps); };
 }
 renderTicks(); setTab('cal', 'len'); fillPresets(); sample(); histUI();
 }

@@ -47,6 +47,15 @@ jobs:
       - name: 의존성 설치
         run: npm install
 
+      # Releases 번호(v1.0.N)와 같은 버전을 앱에도 넣음 → 프로그램 정보·상단 버전 표시에 반영
+      - name: 앱 버전 맞추기
+        shell: bash
+        env:
+          APP_VERSION: 1.0.${{ github.run_number }}
+        run: |
+          node -e "const f='src-tauri/tauri.conf.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.version=process.env.APP_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
+          echo "앱 버전: $APP_VERSION"
+
       - name: 앱 빌드
         run: npx tauri build ${{ matrix.args }}
 
