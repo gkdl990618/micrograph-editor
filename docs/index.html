@@ -118,6 +118,8 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .memobox textarea{width:100%;height:86px;resize:vertical;font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
 .memobox .btns{margin:6px 0 0}.memobox .btns button{height:32px;padding:0 10px;font-size:13px}.memobox .btns .sp{flex:1}
 .memobox p{font-size:11.5px;color:var(--mute);margin:4px 0 0}
+.memobox .mlab{display:block;font-size:12px;color:var(--mute);margin:4px 0 2px}.memobox input{width:100%;margin-bottom:4px}
+.item .nm{cursor:text}
 .item .lx{font-size:11px;padding:1px 7px;border-radius:99px;white-space:nowrap;background:var(--soft);border:1px dashed var(--mute);color:var(--mute)}
 .item img{width:60px;height:44px;object-fit:cover;border-radius:4px;background:#000;display:block}
 .item .nm{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -153,6 +155,8 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 .layhead{padding:12px 16px 4px}
 .laywrap{flex:0 0 48%;min-height:180px;background:var(--stage);position:relative;display:grid;place-items:center;overflow:hidden}
 #layCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.capchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.capchips button{height:30px;padding:0 10px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capchips button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}.capchips .empty{font-size:12.5px;color:var(--mute)}
+.alnbox{display:flex;flex-direction:column;gap:6px;flex:1}.btns.aln{margin:0}.btns.aln button{flex:1;height:32px;padding:0 6px;font-size:12.5px}
 .laybody{flex:1;overflow-y:auto;padding:4px 16px 28px}
 .lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:#202427e6;border-color:#3a4046;color:#e7eaed}
 .lzbtn:hover{border-color:#58c3d3;color:#58c3d3}
@@ -285,7 +289,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="subpane" data-subpane="label">
           <label class="chk"><input type="checkbox" data-k="label.show">글씨 표시</label>
           <div class="row"><span class="lab">글씨 위치</span><div class="seg" data-k="label.pos"><button data-v="above">위</button><button data-v="below">아래</button><button data-v="left">왼쪽</button><button data-v="right">오른쪽</button></div></div>
-          <div class="row"><label for="lblText">내용</label><div class="pair"><input type="text" id="lblText" data-k="label.text" placeholder="자동"><select data-k="label.unit" style="flex:none;width:76px"><option>nm</option><option value="um">µm</option></select></div></div>
+          <div class="row"><label for="lblText">내용</label><div class="pair"><input type="text" id="lblText" data-k="label.text" placeholder="자동 (숫자만 입력하면 단위가 붙음)"><select data-k="label.unit" style="flex:none;width:80px" aria-label="단위"><option>nm</option><option value="um">µm</option><option value="none">없음</option></select></div></div>
           <div class="row"><label for="lblSize">크기 / 간격</label><div class="pair"><input type="number" id="lblSize" data-k="label.size" min="1" step="1"><input type="number" data-k="label.gap" step="1" aria-label="간격"><span class="u">px</span></div></div>
           <div class="row"><label for="lblFont">글꼴 / 색</label><div class="pair"><select id="lblFont" data-k="label.font"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select><input type="color" data-k="label.color" aria-label="글씨 색"></div></div>
           <label class="chk"><input type="checkbox" data-k="label.bold">굵게</label>
@@ -352,15 +356,21 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <div class="row"><label for="layFont">글꼴</label><select id="layFont" data-k="lay.lfont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
       <label class="chk"><input type="checkbox" data-k="lay.lbold">굵게</label>
       <p class="note">라벨 크기는 칸 가로 대비 %임.</p>
-      <h2 style="margin-top:14px">바깥 글씨</h2>
-      <div class="row"><label for="capText">내용</label><input type="text" id="capText" data-k="lay.capText" placeholder="비우면 표시 안 함"></div>
-      <div class="row"><label for="capPos">위치</label><select id="capPos" data-k="lay.capPos"><option value="br">아래 오른쪽 (사진 바깥)</option><option value="bc">아래 가운데 (사진 바깥)</option><option value="bl">아래 왼쪽 (사진 바깥)</option><option value="tl">위 왼쪽 (사진 바깥)</option><option value="tc">위 가운데 (사진 바깥)</option><option value="tr">위 오른쪽 (사진 바깥)</option><option value="xy">직접 (레이아웃 창에서 드래그)</option></select></div>
-      <div class="row"><label for="capSize">크기 / 색</label><div class="pair"><input type="number" id="capSize" data-k="lay.capSize" min="0.5" max="30" step="0.5"><span class="u">%</span><input type="color" data-k="lay.capColor" aria-label="바깥 글씨 색"></div></div>
-      <div class="row"><label for="capGap">사진과 간격</label><div class="pair"><input type="number" id="capGap" data-k="lay.capGap" min="0" step="1"><span class="u">px</span></div></div>
-      <div class="row"><label for="capFont">글꼴</label><select id="capFont" data-k="lay.capFont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
-      <label class="chk"><input type="checkbox" data-k="lay.capBold">굵게</label>
-      <label class="chk"><input type="checkbox" data-k="lay.capItal">기울임</label>
-      <p class="note" id="capNote">위·아래는 사진 바깥에 띠를 붙여 넣음. 직접은 레이아웃 창의 점선 상자를 끌어 사진 안이나 바깥 어디든 둠 (저장 파일에는 점선 없음). 글씨가 사진 묶음 밖으로 나가면 그만큼 그림이 커짐. 크기는 칸 가로 대비 %임.</p>
+      <h2 style="margin-top:14px">바깥 글씨 <small id="capCount"></small></h2>
+      <div class="capchips" id="capList"></div>
+      <div class="btns"><button id="capAdd">글씨 추가</button><button id="capDel">고른 글씨 삭제</button></div>
+      <div class="row"><label for="capText">내용</label><input type="text" id="capText" data-k="cap.text" placeholder="예: Scale bars represent 100 nm"></div>
+      <div class="row"><label for="capPos">위치</label><select id="capPos" data-k="cap.pos"><option value="br">아래 오른쪽 (사진 바깥)</option><option value="bc">아래 가운데 (사진 바깥)</option><option value="bl">아래 왼쪽 (사진 바깥)</option><option value="tl">위 왼쪽 (사진 바깥)</option><option value="tc">위 가운데 (사진 바깥)</option><option value="tr">위 오른쪽 (사진 바깥)</option><option value="xy">직접 (끌기·정렬 버튼)</option></select></div>
+      <div class="row"><span class="lab">정렬 기준</span><div class="seg" id="capRef"><button data-v="grp" aria-pressed="true">사진 묶음 전체</button><button data-v="cell" aria-pressed="false">선택한 사진</button></div></div>
+      <div class="row"><span class="lab">정렬</span><div class="alnbox">
+        <div class="btns aln"><button data-al="l" title="왼쪽 맞춤">⇤ 왼쪽</button><button data-al="c" title="가로 가운데 맞춤">↔ 가운데</button><button data-al="r" title="오른쪽 맞춤">오른쪽 ⇥</button></div>
+        <div class="btns aln"><button data-al="t" title="위쪽 맞춤">⤒ 위</button><button data-al="m" title="세로 가운데 맞춤">↕ 가운데</button><button data-al="b" title="아래쪽 맞춤">⤓ 아래</button></div></div></div>
+      <div class="row"><label for="capSize">크기 / 색</label><div class="pair"><input type="number" id="capSize" data-k="cap.size" min="0.5" max="30" step="0.5"><span class="u">%</span><input type="color" data-k="cap.color" aria-label="바깥 글씨 색"></div></div>
+      <div class="row"><label for="capGap">사진과 간격</label><div class="pair"><input type="number" id="capGap" data-k="cap.gap" min="0" step="1"><span class="u">px</span></div></div>
+      <div class="row"><label for="capFont">글꼴</label><select id="capFont" data-k="cap.font"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
+      <label class="chk"><input type="checkbox" data-k="cap.bold">굵게</label>
+      <label class="chk"><input type="checkbox" data-k="cap.ital">기울임</label>
+      <p class="note" id="capNote">레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">선택한 사진 <small id="laySel"></small></h2>
       <div class="btns"><button id="layRm">레이아웃에서 빼기</button><button id="layAdd">레이아웃에 넣기</button></div>
       <p class="note">Ctrl(Mac: Cmd)+클릭으로 하나씩, Shift+클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.</p>
@@ -375,7 +385,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
   <div class="lzwrap" id="lzwrap"><canvas id="lzCv"></canvas></div>
   <div class="lzhint">휠: 마우스 위치 기준 확대/축소 · 드래그: 이동 · +/−: 확대/축소 · 0: 화면 맞춤 · Esc: 닫기</div>
 </div>
-<div class="memobox hide" id="memoBox" role="dialog" aria-label="사진 메모"><h3 id="memoTitle">메모</h3><textarea id="memoTa" placeholder="간단한 메모 (예: 샘플 조건, 대표 사진 후보)" aria-label="메모 내용"></textarea><div class="btns"><button class="pri" id="memoOk">저장</button><button id="memoDel">지우기</button><span class="sp"></span><button id="memoNo">취소</button></div><p>Enter: 저장 · Shift+Enter: 줄바꿈 · Esc: 취소</p></div>
+<div class="memobox hide" id="memoBox" role="dialog" aria-label="사진 이름·메모"><h3 id="memoTitle">사진 정보</h3><label class="mlab" for="nameIn">이름</label><input type="text" id="nameIn" aria-label="사진 이름"><label class="mlab" for="memoTa">메모</label><textarea id="memoTa" placeholder="간단한 메모 (예: 샘플 조건, 대표 사진 후보)" aria-label="메모 내용"></textarea><div class="btns"><button class="pri" id="memoOk">저장</button><button id="memoDel">지우기</button><span class="sp"></span><button id="memoNo">취소</button></div><p>이름은 저장 파일 이름에도 쓰임 · Enter: 저장 · Shift+Enter: 줄바꿈 · Esc: 취소</p></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -391,11 +401,20 @@ const D = {
   label:{show:true, text:'', unit:'nm', size:40, font:'Arial', bold:true, pos:'above', gap:10, color:'#ffffff'},
   bg:{on:false, color:'#000000', alpha:0.6, pad:15},
   exp:{target:0, interp:'smooth', snap:false, dpi:300, fmt:'png', jpgQ:0.95},
-  lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial', capText:'', capPos:'br', capSize:4, capColor:'#000000', capGap:20, capFont:'Arial', capBold:false, capItal:false, capDX:null, capDY:null}
+  lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial', caps:[]}
 };
 const STOPS = [0, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 6000], REC = 2000;
 const S = JSON.parse(JSON.stringify(D));
 try { const j = JSON.parse(localStorage.getItem('temsb.settings2') || 'null'); if (j) for (const k in D) Object.assign(S[k], j[k] || {}); } catch (e) {}
+/* 바깥 글씨: 여러 개 (S.lay.caps). 고른 글씨는 S.cap으로 입력칸과 연결. 예전 설정(글씨 1개)은 자동으로 옮김 */
+const CAP0 = {text: '', pos: 'br', size: 4, color: '#000000', gap: 20, font: 'Arial', bold: false, ital: false, dx: null, dy: null};
+let capSel = 0;
+function capInit() {
+  const L = S.lay; if (!Array.isArray(L.caps)) L.caps = [];
+  if ((L.capText || '').trim() && !L.caps.some(c => c.text === L.capText)) L.caps.push({text: L.capText, pos: L.capPos || 'br', size: L.capSize || 4, color: L.capColor || '#000000', gap: L.capGap ?? 20, font: L.capFont || 'Arial', bold: !!L.capBold, ital: !!L.capItal, dx: L.capDX ?? null, dy: L.capDY ?? null});
+  for (const k of ['capText', 'capPos', 'capSize', 'capColor', 'capGap', 'capFont', 'capBold', 'capItal', 'capDX', 'capDY']) delete L[k];
+  capSel = clamp(capSel, 0, Math.max(0, L.caps.length - 1)); S.cap = L.caps[capSel] || Object.assign({...CAP0}, {_none: true});
+}
 S.opt.interp = 'smooth';
 S.bar.anchor = 'br'; S.bar.cx = 1; S.bar.cy = 1;   // 시작할 때 스케일바는 항상 우하단
 S.cal = {px:0, nm:200, unit:'nm'}; S.pos = {x:0, y:0}; S.rot = {deg:0}; S.adj = {b:0, c:0}; S.bd = {on:false, w:6, color:'#ffffff'};
@@ -416,6 +435,7 @@ const cur = () => items[ci];
 const dpr = () => window.devicePixelRatio || 1;
 const fmt = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+capInit();   // 바깥 글씨 설정 준비 (clamp 다음에)
 const getK = k => k.split('.').reduce((o, p) => o[p], S);
 const setK = (k, v) => { const p = k.split('.'); p.slice(0, -1).reduce((o, q) => o[q], S)[p[p.length - 1]] = v; };
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
@@ -448,7 +468,11 @@ function outGeom(it = cur(), forceW) {   // forceW: 레이아웃 칸 가로에 �
 }
 function kCur() { const o = outGeom(); return o ? kFor(o.W, o.H) : 1; }
 function barPx(q) { return q ? Math.max(1, Math.round(S.bar.nm / q)) : 0; }
-function labelText() { if (S.label.text.trim()) return S.label.text.trim(); return S.label.unit === 'um' ? fmt(S.bar.nm / 1000, 3) + ' µm' : fmt(S.bar.nm, 2) + ' nm'; }
+function labelText() {   // 단위: nm / µm / 없음. 직접 쓴 글씨에도 단위를 붙임 (이미 단위가 있으면 그대로)
+  const u = S.label.unit, us = u === 'um' ? ' µm' : u === 'none' ? '' : ' nm', t = S.label.text.trim();
+  if (t) return !us || /(nm|µm|μm|um)\s*$/i.test(t) ? t : t + us;
+  return u === 'um' ? fmt(S.bar.nm / 1000, 3) + ' µm' : fmt(S.bar.nm, 2) + us;
+}
 
 /* ---------- scale bar layout (output pixel coords) ---------- */
 function layoutBar(W, H, q) {
@@ -617,7 +641,7 @@ async function loadFiles(list, metaFor) {
       if (t) meta = parseMeta(await t.text()); else if (metaFor) meta = await metaFor(f);
       const [c, note, em] = await decodeFile(f); if (!meta) meta = em;
       if (meta) metas++;
-      const it = addImage(c, f.name, note, false, meta); it.path = f.path || ''; it.src = f; if (applyProj(it)) restored++;
+      const it = addImage(c, f.name, note, false, meta); it.path = f.path || ''; it.src = f; it.orig = f.name; if (applyProj(it)) restored++;
     } catch (e) { fails++; }
   }
   for (const it of items.slice(first)) if (it.restored === undefined) runOcr(it);
@@ -763,18 +787,22 @@ lstEl.addEventListener('pointercancel', lstStop);
 
 /* 사진 메모: 이미지 목록에서 마우스 오른쪽 클릭 */
 let memoIt = null;
-function openMemo(it, x, y) {
-  memoIt = it; const box = $('#memoBox'), ta = $('#memoTa'); $('#memoTitle').textContent = '메모: ' + it.name; ta.value = it.memo || '';
+function openMemo(it, x, y, focusName) {
+  memoIt = it; const box = $('#memoBox'), ta = $('#memoTa'); $('#memoTitle').textContent = '사진 정보'; ta.value = it.memo || ''; $('#nameIn').value = it.name;
   box.classList.remove('hide'); const w = box.offsetWidth, h = box.offsetHeight;
   box.style.left = clamp(x, 8, window.innerWidth - w - 8) + 'px'; box.style.top = clamp(y, 8, window.innerHeight - h - 8) + 'px';
-  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  const f = focusName ? $('#nameIn') : ta; f.focus(); if (focusName) f.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
 }
 function closeMemo(save, clear) {
   const it = memoIt; if (!it) return; memoIt = null; $('#memoBox').classList.add('hide');
-  if (!save) return; const v = clear ? '' : $('#memoTa').value.replace(/\s+$/, '');
-  if (v !== (it.memo || '')) { it.memo = v; update(); commit(); }
+  if (!save) return; const v = clear ? '' : $('#memoTa').value.replace(/\s+$/, ''), nm = $('#nameIn').value.trim() || it.orig || it.name;
+  let ch = false; if (v !== (it.memo || '')) { it.memo = v; ch = true; }
+  if (nm !== it.name) { it.name = nm; ch = true; renderList(); }   // 이름 바꾸기 (저장 파일 이름에도 반영)
+  if (ch) { update(); commit(); }
 }
 document.addEventListener('contextmenu', e => { const row = e.target.closest && e.target.closest('.item'); if (!row) return; e.preventDefault(); const it = items[+row.dataset.i]; if (it) openMemo(it, e.clientX, e.clientY); });
+$('#nameIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeMemo(false); } else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); closeMemo(true); } });
+document.addEventListener('dblclick', e => { const nm = e.target.closest && e.target.closest('.item .nm'); if (!nm) return; const it = items[+nm.closest('.item').dataset.i]; if (it) openMemo(it, e.clientX, e.clientY, true); });   // 이름 더블클릭: 이름 바꾸기
 $('#memoTa').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeMemo(false); } else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); closeMemo(true); } });
 $('#memoOk').onclick = () => closeMemo(true);
 $('#memoDel').onclick = () => closeMemo(true, true);
@@ -1037,7 +1065,7 @@ function toImg(e) { const b = view.getBoundingClientRect(); return {x: (e.client
 
 /* ---------- panel sync ---------- */
 function sync() {
-  cropRect(); const k = kCur();
+  capInit(); cropRect(); const k = kCur();
   for (const el of document.querySelectorAll('[data-k]')) {
     let v = getK(el.dataset.k);
     if (el.classList.contains('seg')) { for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.v === v)); continue; }
@@ -1086,7 +1114,7 @@ function update() {
 }
 
 /* ---------- undo / redo ---------- */
-function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd])}); }
+function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd, it.name])}); }
 function histUI() { $('#undoBtn').disabled = !hist.u.length; $('#redoBtn').disabled = !hist.r.length; }
 function scheduleCommit() { clearTimeout(commitT); commitT = setTimeout(commit, 450); }
 function commit() {
@@ -1100,7 +1128,7 @@ function restore(str, idx) {
   for (const k in D) if (!PER.includes(k) && o.s[k]) Object.assign(S[k], o.s[k]);
   if (o.g) { groups = o.g.map(g => { const e = groups.find(x => x.id === g.id); if (!e) return g; for (const k of PER) Object.assign(e[k], g[k]); e.name = g.name; return e; }); }
   items = o.l.map(id => REG.get(id));
-  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); });
+  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); if (v[12]) it.name = v[12]; });
   ci = items.length ? clamp(idx, 0, items.length - 1) : -1;
   if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; S.bd = it.bd; useGroup(it); }
   renderList(); sync(); update(); hist.last = snap(); clearTimeout(commitT);
@@ -1116,6 +1144,7 @@ document.addEventListener('input', e => {
   if (typeof v === 'number' && !isFinite(v)) return;
   if (k === 'opt.prop') { const o = outGeom(), sh = o ? Math.min(o.W, o.H) : 1000; for (const s of SZ) if (s !== 'bd.w') setK(s, getK(s) * (v ? 1000 / sh : sh / 1000)); for (const x of items) { const ox = outGeom(x), h = ox ? Math.min(ox.W, ox.H) : 1000; x.bd.w *= v ? 1000 / h : h / 1000; } }
   if (SZ.includes(k)) v = v / kCur();
+  if (k.startsWith('cap.') && S.cap._none) { delete S.cap._none; S.lay.caps.push(S.cap); capSel = S.lay.caps.length - 1; }   // 글씨가 없을 때 입력하면 새 글씨로
   if (k === 'rot.deg') v = normDeg(v);
   if (k === 'bar.color' && S.label.color === S.bar.color) S.label.color = v;
   const it = cur();
@@ -1128,8 +1157,8 @@ document.addEventListener('click', e => {
   if (b && b.dataset.rm !== undefined) { e.stopPropagation(); removeImage(+b.dataset.rm); return; }
   if (row && !b) { if (Date.now() - lstNoClick < 150) { lstNoClick = 0; return; } pickSel(+row.dataset.i, e); return; }   // 드래그로 순서를 바꾼 직후의 클릭은 무시
   if (!b) return;
-  const seg = b.parentElement;
-  if (seg.dataset && seg.dataset.k) {
+  const seg = b.parentElement;   // 누른 버튼이 이미 다시 그려져 빠졌으면 parentElement가 없음
+  if (seg && seg.dataset && seg.dataset.k) {
     setK(seg.dataset.k, b.dataset.v);
     if (seg.dataset.k === 'bar.anchor' && b.dataset.v === 'custom') { const o = outGeom(), g = o && layoutBar(o.W, o.H, o.q); if (g) { S.bar.cx = g.fx ? g.gx / g.fx : 0; S.bar.cy = g.fy ? g.gy / g.fy : 0; } }
     sync(); update();
@@ -1440,32 +1469,35 @@ function layGeom(list) {
   const cols = clamp(Math.round(L.cols) || 1, 1, n), rows = Math.ceil(n / cols), os = list.map(it => outGeom(it));
   const nat = Math.max(...os.map(o => o.W)), gx = Math.max(0, Math.round(L.gapX) || 0), gy = Math.max(0, Math.round(L.gapY) || 0), cw = nat;   // 칸 = 출력 크기 그대로
   const hs = list.map(it => outGeom(it, cw).H), ch = Math.max(...hs);   // 출력 크기가 다른 사진은 칸 가로에 맞춰 다시 그림
-  const gW = cols * cw + (cols - 1) * gx, gH = rows * ch + (rows - 1) * gy, cap = capGeom(cw);
-  /* 바깥 글씨가 사진 묶음보다 길면 그림 가로를 글씨에 맞춰 넓힘 (글씨가 잘리지 않게). 사진 묶음은 글씨 정렬 쪽(왼쪽·가운데·오른쪽)에 맞춤 */
-  let W = gW, H = gH, ox = 0, oy = 0;
-  if (cap) {
-    W = Math.max(gW, cap.w);
-    if (cap.p === 'xy') {   // 직접: 사진 묶음 기준 위치 (칸 가로 단위). 사진 바깥으로 옮기면 그만큼 그림이 커짐
-      const dX = S.lay.capDX, dY = S.lay.capDY, cx = Math.round(dX == null ? gW - cap.w : dX * cw), cy = Math.round(dY == null ? gH + cap.gap : dY * cw);
-      const x0 = Math.min(0, cx), y0 = Math.min(0, cy); W = Math.max(gW, cx + cap.w) - x0; H = Math.max(gH, cy + cap.h) - y0; ox = -x0; oy = -y0; cap.x = cx + ox; cap.y = cy + oy;
-    }
-    else {
-      const al = cap.p[1]; ox = al === 'r' ? W - gW : al === 'c' ? Math.round((W - gW) / 2) : 0;
-      cap.strip = cap.p[0]; cap.sh = cap.gap + cap.h; oy = cap.strip === 't' ? cap.sh : 0; H = gH + cap.sh;
-      cap.x = al === 'l' ? 0 : al === 'r' ? W - cap.w : Math.round((W - cap.w) / 2); cap.y = cap.strip === 't' ? 0 : gH + cap.gap;
+  const gW = cols * cw + (cols - 1) * gx, gH = rows * ch + (rows - 1) * gy, caps = (L.caps || []).map((c, k) => capGeom(c, cw, k)).filter(Boolean);
+  /* 바깥 글씨 위치는 사진 묶음 왼쪽 위(0,0) 기준으로 정한 뒤, 글씨까지 모두 들어가게 그림 크기를 늘림 (글씨가 잘리지 않게) */
+  for (const side of ['t', 'b']) {   // 위·아래 띠: 같은 줄에 왼쪽·가운데·오른쪽 하나씩, 같은 정렬이 겹치면 다음 줄로
+    const cs = caps.filter(C => C.p !== 'xy' && C.p[0] === side); if (!cs.length) continue;
+    const rowsC = []; for (const C of cs) { const al = C.p[1]; let r = rowsC.find(r => !r[al]); if (!r) rowsC.push(r = {}); r[al] = C; }
+    const sp = Math.round(Math.max(...cs.map(C => C.fs)) * 0.35); let off = Math.max(...cs.map(C => C.gap));
+    for (const r of rowsC) {
+      const h = Math.max(...Object.values(r).map(C => C.h)), wl = r.l ? r.l.w : 0, wc = r.c ? r.c.w : 0, wr = r.r ? r.r.w : 0;
+      let lX = 0, cX = Math.round((gW - wc) / 2), rX = gW - wr;
+      if (r.l && r.c) cX = Math.max(cX, wl + sp); if (r.c && r.r) rX = Math.max(rX, cX + wc + sp); if (r.l && r.r && !r.c) rX = Math.max(rX, wl + sp);
+      const y = side === 'b' ? gH + off : -(off + h);
+      if (r.l) { r.l.rx = lX; r.l.ry = y + h - r.l.h; } if (r.c) { r.c.rx = cX; r.c.ry = y + h - r.c.h; } if (r.r) { r.r.rx = rX; r.r.ry = y + h - r.r.h; }
+      off += h + sp;
     }
   }
+  for (const C of caps) if (C.p === 'xy') { C.rx = Math.round(C.dx == null ? gW - C.w : C.dx * cw); C.ry = Math.round(C.dy == null ? gH + C.gap : C.dy * cw); }
+  const x0 = Math.min(0, ...caps.map(C => C.rx)), y0 = Math.min(0, ...caps.map(C => C.ry)), x1 = Math.max(gW, ...caps.map(C => C.rx + C.w)), y1 = Math.max(gH, ...caps.map(C => C.ry + C.h));
+  const ox = -x0, oy = -y0, W = x1 - x0, H = y1 - y0; for (const C of caps) { C.x = C.rx + ox; C.y = C.ry + oy; }
   const cells = list.map((it, i) => { const c = i % cols, r = Math.floor(i / cols), x = c * (cw + gx), y = r * (ch + gy); return {x: ox + x, y: oy + y + Math.floor((ch - hs[i]) / 2), w: cw, h: hs[i], it}; });
-  return {cols, rows, cw, ch, gx, gy, nat, gW, gH, ox, oy, cap, W, H, cells, same: os.every(o => o.W === nat), fs: os.map(o => cw / o.W)};
+  return {cols, rows, cw, ch, gx, gy, nat, gW, gH, ox, oy, caps, W, H, cells, same: os.every(o => o.W === nat), fs: os.map(o => cw / o.W)};
 }
 /* 바깥 글씨 (예: Scale bars represent 100 nm): 위·아래는 사진 바깥에 띠를 붙여 넣고, 직접은 레이아웃 창에서 끌어 사진 안팎 어디든 둠 */
-const capFontOf = fs => (S.lay.capItal ? 'italic ' : '') + (S.lay.capBold ? '700 ' : '400 ') + fs + 'px "' + (S.lay.capFont || 'Arial') + '", Arial, sans-serif';
-function capGeom(cw) {   // 글씨 크기만 잼 (위치는 layGeom에서 정함)
-  const L = S.lay, txt = (L.capText || '').trim(); if (!txt) return null;
-  const fs = Math.max(4, Math.round(cw * (L.capSize || 4) / 100)); scratch.font = capFontOf(fs);
+const capFontOf = (c, fs) => (c.ital ? 'italic ' : '') + (c.bold ? '700 ' : '400 ') + fs + 'px "' + (c.font || 'Arial') + '", Arial, sans-serif';
+function capGeom(c, cw, i) {   // 글씨 크기만 잼 (위치는 layGeom에서 정함)
+  const txt = (c.text || '').trim(); if (!txt) return null;
+  const fs = Math.max(4, Math.round(cw * (c.size || 4) / 100)); scratch.font = capFontOf(c, fs);
   const m = scratch.measureText(txt), tl = m.actualBoundingBoxLeft || 0, w = Math.ceil(tl + (m.actualBoundingBoxRight || m.width));
   const asc = Math.ceil(m.actualBoundingBoxAscent || fs * 0.72), h = asc + Math.ceil(m.actualBoundingBoxDescent || fs * 0.2);
-  return {txt, fs, tl, asc, w, h, p: L.capPos || 'br', gap: Math.max(0, Math.round(L.capGap) || 0), strip: '', sh: 0, x: 0, y: 0};
+  return {i, c, txt, fs, tl, asc, w, h, p: c.pos || 'br', gap: Math.max(0, Math.round(c.gap) || 0), dx: c.dx, dy: c.dy, rx: 0, ry: 0, x: 0, y: 0};
 }
 function layLabel(i) { let t = ''; i++; while (i > 0) { const k = (i - 1) % 26; t = String.fromCharCode(97 + k) + t; i = Math.floor((i - 1) / 26); } const st = S.lay.lstyle; if (st === 'A') t = t.toUpperCase(); return st === '(a)' ? '(' + t + ')' : st === 'a)' ? t + ')' : t; }
 function drawLayout(ctx, G, src, s) {   // G 좌표(출력 px)로 그리고 s배로 축소해 보여줌
@@ -1481,7 +1513,7 @@ function drawLayout(ctx, G, src, s) {   // G 좌표(출력 px)로 그리고 s배
       ctx.fillText(t, L.lpos === 'tr' ? c.x + c.w - pad : c.x + pad, L.lpos === 'bl' ? c.y + c.h - pad : c.y + pad);
     }
   });
-  const C = G.cap; if (C) { ctx.font = capFontOf(C.fs); ctx.fillStyle = L.capColor; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(C.txt, C.x + C.tl, C.y + C.asc); }
+  for (const C of G.caps) { ctx.font = capFontOf(C.c, C.fs); ctx.fillStyle = C.c.color || '#000000'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(C.txt, C.x + C.tl, C.y + C.asc); }
   ctx.restore();
 }
 function scheduleLayout(d = 150) { clearTimeout(layT); layT = setTimeout(drawLayoutPreview, d); }
@@ -1491,7 +1523,7 @@ function drawLayoutPreview() {
   let list = layItems(); if (D0) { list = list.slice(); [list[D0.i], list[D0.to]] = [list[D0.to], list[D0.i]]; }   // 드래그 중에는 놓을 자리의 사진과 바꿔서 미리 보여줌
   const G = layGeom(list);
   const ex = items.filter(x => x.lay === false), nc = items.filter(x => !nmpp(x)).length;
-  $('#layCount').textContent = list.length + '장';
+  $('#layCount').textContent = list.length + '장'; renderCaps();
   { const L = selList(), C = L.filter(x => nmpp(x)), nIn = C.filter(x => x.lay !== false).length, nOut = C.length - nIn, many = L.length > 1;
     $('#laySel').textContent = many ? L.length + '장 선택' : it ? it.name : '';
     $('#layRm').textContent = '레이아웃에서 빼기' + (many && nIn ? ' (' + nIn + '장)' : ''); $('#layRm').disabled = !nIn;
@@ -1514,7 +1546,16 @@ function drawLayoutPreview() {
     const sel = new Set(selList().map(x => x.id)), many = sel.size > 1;
     for (const c of G.cells) { if (!sel.has(c.it.id)) continue; if (many) { x.fillStyle = 'rgba(88,195,211,.25)'; x.fillRect(c.x, c.y, c.w, c.h); } x.strokeStyle = '#58c3d3'; x.lineWidth = (c.it === it ? 4 : 3) / s; x.strokeRect(c.x, c.y, c.w, c.h); }
   }
-  if (G.cap && S.lay.capPos === 'xy') { const C = G.cap; x.setLineDash([6 / s, 4 / s]); x.strokeStyle = '#58c3d3'; x.lineWidth = 1.5 / s; x.strokeRect(C.x - 4 / s, C.y - 4 / s, C.w + 8 / s, C.h + 8 / s); x.setLineDash([]); }   // 직접 위치: 끌 수 있는 글씨 표시 (저장 파일에는 없음)
+  for (const C of G.caps) {   // 끌 수 있는 글씨 표시: 고른 글씨는 실선, 나머지는 점선 (저장 파일에는 없음)
+    const on = C.i === capSel; x.setLineDash(on ? [] : [6 / s, 4 / s]); x.strokeStyle = on ? '#58c3d3' : 'rgba(88,195,211,.6)'; x.lineWidth = (on ? 2 : 1.2) / s; x.strokeRect(C.x - 4 / s, C.y - 4 / s, C.w + 8 / s, C.h + 8 / s);
+  }
+  x.setLineDash([]);
+  if (layDrag && layDrag.cap && layDrag.gd) {   // 자동 맞춤 안내선
+    x.strokeStyle = '#ff5ca8'; x.lineWidth = 1.2 / s; x.setLineDash([5 / s, 4 / s]); const g = layDrag.gd, big = 1e5;
+    if (g.x != null) { x.beginPath(); x.moveTo(g.x + G.ox, -big); x.lineTo(g.x + G.ox, big); x.stroke(); }
+    if (g.y != null) { x.beginPath(); x.moveTo(-big, g.y + G.oy); x.lineTo(big, g.y + G.oy); x.stroke(); }
+    x.setLineDash([]);
+  }
   x.restore();
   layView = {G, s, dx, dy};
   const f0 = Math.min(...G.fs), f1 = Math.max(...G.fs), big = G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6;
@@ -1535,13 +1576,15 @@ $('#layBtn').onclick = () => setLayout(!layOn);
 const layPt = e => { const b = $('#layCv').getBoundingClientRect(); return {x: (e.clientX - b.left - layView.dx) / layView.s, y: (e.clientY - b.top - layView.dy) / layView.s}; };
 const layHitAt = q => layView.G.cells.findIndex(c => q.x >= c.x && q.x <= c.x + c.w && q.y >= c.y && q.y <= c.y + c.h);
 function laySlot(q) { const G = layView.G, c = clamp(Math.floor((q.x - G.ox + G.gx / 2) / (G.cw + G.gx)), 0, G.cols - 1), r = clamp(Math.floor((q.y - G.oy + G.gy / 2) / (G.ch + G.gy)), 0, G.rows - 1); return clamp(r * G.cols + c, 0, G.cells.length - 1); }
-const layCapHit = q => { const G = layView.G, C = G.cap, t = 6 / layView.s; return !!C && S.lay.capPos === 'xy' && q.x >= C.x - t && q.x <= C.x + C.w + t && q.y >= C.y - t && q.y <= C.y + C.h + t; };
+const layCapHit = q => { const t = 6 / layView.s, cs = layView.G.caps; for (let k = cs.length - 1; k >= 0; k--) { const C = cs[k]; if (q.x >= C.x - t && q.x <= C.x + C.w + t && q.y >= C.y - t && q.y <= C.y + C.h + t) return C; } return null; };
 $('#layCv').addEventListener('pointerdown', e => {
   if (!layView || e.button !== 0) return; const q = layPt(e);
-  if (layCapHit(q)) {   // 잡은 순간의 배율과 사진 위치(화면 기준)를 기억
-    const V0 = layView, G = V0.G, C = G.cap; e.currentTarget.setPointerCapture(e.pointerId);
-    layDrag = {cap: true, x0: e.clientX, y0: e.clientY, moved: false, ox: q.x - C.x, oy: q.y - C.y, F: {s: V0.s, gx: V0.dx + G.ox * V0.s, gy: V0.dy + G.oy * V0.s}, w: C.w, h: C.h, cw: G.cw};
-    return;
+  const CH = layCapHit(q);
+  if (CH) {   // 글씨를 고르고, 잡은 순간의 배율과 사진 위치(화면 기준)를 기억
+    const V0 = layView, G = V0.G, C = CH; e.currentTarget.setPointerCapture(e.pointerId); capSel = C.i; sync();
+    const boxes = [{x: 0, y: 0, w: G.gW, h: G.gH}].concat(G.cells.map(c => ({x: c.x - G.ox, y: c.y - G.oy, w: c.w, h: c.h})));
+    layDrag = {cap: true, ci: C.i, x0: e.clientX, y0: e.clientY, moved: false, ox: q.x - C.x, oy: q.y - C.y, F: {s: V0.s, gx: V0.dx + G.ox * V0.s, gy: V0.dy + G.oy * V0.s}, w: C.w, h: C.h, cw: G.cw, gap: C.gap, boxes, gd: null};
+    drawLayoutPreview(); return;
   }
   const i = layHitAt(q); if (i < 0) { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) clearSel(); return; }
   const c = layView.G.cells[i]; e.currentTarget.setPointerCapture(e.pointerId);
@@ -1557,7 +1600,8 @@ $('#layCv').addEventListener('pointermove', e => {
     const d = layDrag, F = d.F, b = cv.getBoundingClientRect(); d.moved = true;
     let rx = (e.clientX - b.left - F.gx) / F.s - d.ox, ry = (e.clientY - b.top - F.gy) / F.s - d.oy;   // 사진 묶음 왼쪽 위 기준 글씨 위치 (출력 px)
     rx = clamp(rx, -F.gx / F.s, (b.width - F.gx) / F.s - d.w); ry = clamp(ry, -F.gy / F.s, (b.height - F.gy) / F.s - d.h);   // 레이아웃 창 안에서만
-    S.lay.capDX = rx / d.cw; S.lay.capDY = ry / d.cw; sync();
+    d.gd = null; if (!e.altKey) { const sn = capSnap(d, rx, ry); rx = sn.rx; ry = sn.ry; d.gd = sn.gd; }   // 사진 가장자리·가운데·간격 위치에 자동 맞춤
+    const c = S.lay.caps[d.ci]; if (c) { c.pos = 'xy'; c.dx = rx / d.cw; c.dy = ry / d.cw; } sync();
     layFreeze = F; drawLayoutPreview(); layFreeze = null; return;
   }
   if (!layDrag.moved && Math.hypot(e.clientX - layDrag.x0, e.clientY - layDrag.y0) < 5) return;
@@ -1567,7 +1611,7 @@ $('#layCv').addEventListener('pointermove', e => {
 const layEnd = e => {
   const d = layDrag; layDrag = null; if (!d) return; e.currentTarget.style.cursor = 'grab';
   if (d.pick) { pickSel(items.indexOf(d.it), d.mods, layItems()); return; }
-  if (d.cap) { if (d.moved) update(); return; }
+  if (d.cap) { d.gd = null; if (d.moved) update(); else drawLayoutPreview(); return; }
   if (!d.moved) { select(items.indexOf(d.it)); return; }
   if (d.to !== d.i) {
     const L = layItems(); [L[d.i], L[d.to]] = [L[d.to], L[d.i]];   // 두 사진 자리 맞바꿈
@@ -1581,6 +1625,40 @@ for (const [id, on] of [['#layRm', false], ['#layAdd', true]]) $(id).onclick = (
   const L = selList().filter(x => nmpp(x) && (x.lay !== false) !== on); if (!L.length) return;
   for (const x of L) x.lay = on; update(); toast(L.length + '장을 레이아웃' + (on ? '에 넣음' : '에서 뺌'));
 };
+/* 바깥 글씨: 자동 맞춤(끌 때)과 정렬 버튼 */
+function capSnap(d, rx, ry) {   // 사진 묶음·각 사진의 왼쪽/가운데/오른쪽, 안쪽 간격, 바깥 간격 위치 중 가까운 곳에 붙임
+  const t = 8 / d.F.s, w = d.w, h = d.h, g = d.gap; let bx = null, by = null, ex = t, ey = t;
+  for (const B of d.boxes) {
+    for (const [v, o] of [[B.x, 0], [B.x + B.w / 2, w / 2], [B.x + B.w, w], [B.x + g, 0], [B.x + B.w - g, w], [B.x + B.w + g, 0], [B.x - g, w]]) { const e = Math.abs(rx + o - v); if (e < ex) { ex = e; bx = [v, o]; } }
+    for (const [v, o] of [[B.y, 0], [B.y + B.h / 2, h / 2], [B.y + B.h, h], [B.y + g, 0], [B.y + B.h - g, h], [B.y + B.h + g, 0], [B.y - g, h]]) { const e = Math.abs(ry + o - v); if (e < ey) { ey = e; by = [v, o]; } }
+  }
+  return {rx: bx ? bx[0] - bx[1] : rx, ry: by ? by[0] - by[1] : ry, gd: {x: bx ? bx[0] : null, y: by ? by[0] : null}};
+}
+let capRef = 'grp';
+for (const b of $('#capRef').children) b.onclick = () => { capRef = b.dataset.v; for (const x of $('#capRef').children) x.setAttribute('aria-pressed', String(x === b)); };
+for (const b of document.querySelectorAll('.btns.aln button')) b.onclick = () => {
+  const G = layGeom(layItems()); if (!G) return toast('보정된 사진 없음');
+  const C = G.caps.find(C => C.i === capSel); if (!C) return toast('먼저 바깥 글씨 내용을 입력해야 함');
+  const cell = capRef === 'cell' ? G.cells.find(c => c.it === cur()) : null; if (capRef === 'cell' && !cell) toast('선택한 사진이 레이아웃에 없어 사진 묶음 전체에 맞춤');
+  const B = cell ? {x: cell.x - G.ox, y: cell.y - G.oy, w: cell.w, h: cell.h} : {x: 0, y: 0, w: G.gW, h: G.gH}, g = C.gap, a = b.dataset.al;
+  let rx = C.rx, ry = C.ry;
+  if (a === 'l') rx = B.x + g; else if (a === 'c') rx = B.x + (B.w - C.w) / 2; else if (a === 'r') rx = B.x + B.w - C.w - g;
+  else if (a === 't') ry = B.y + g; else if (a === 'm') ry = B.y + (B.h - C.h) / 2; else ry = B.y + B.h - C.h - g;
+  Object.assign(S.cap, {pos: 'xy', dx: Math.round(rx) / G.cw, dy: Math.round(ry) / G.cw}); sync(); update();
+};
+function renderCaps() {
+  const box = $('#capList'), cs = S.lay.caps || []; box.textContent = '';
+  $('#capCount').textContent = cs.length ? cs.length + '개' : '';
+  if (!cs.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = '글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.'; box.appendChild(e); }
+  cs.forEach((c, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + ((c.text || '').trim() || '(빈 글씨)'); b.title = c.text || ''; b.setAttribute('aria-pressed', String(k === capSel)); b.onclick = () => { capSel = k; sync(); drawLayoutPreview(); }; box.appendChild(b); });
+  $('#capDel').disabled = !cs.length;
+}
+$('#capAdd').onclick = () => {
+  const L = S.lay, base = S.cap && !S.cap._none ? S.cap : CAP0, c = {...CAP0, size: base.size, color: base.color, gap: base.gap, font: base.font, bold: base.bold, ital: base.ital};
+  L.caps.push(c); capSel = L.caps.length - 1; sync(); update(); const t = $('#capText'); t.focus();
+};
+$('#capDel').onclick = () => { const L = S.lay; if (!L.caps.length) return; L.caps.splice(capSel, 1); capSel = Math.max(0, capSel - 1); sync(); update(); };
+
 function renderGroups() {
   const sel = $('#grpSel'), it = cur(), g = grp(it), L = selList(), mixed = new Set(L.map(x => grp(x).id)).size > 1; sel.textContent = '';
   if (mixed) { const o = document.createElement('option'); o.value = ''; o.textContent = '선택한 ' + L.length + '장: 여러 그룹 (옮길 그룹 선택)'; sel.appendChild(o); }
@@ -1675,7 +1753,7 @@ function projData() {
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
   const list = items.filter(it => !it.sample);
   return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
-    items: list.map(it => ({name: it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd}))};
+    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd}))};
 }
 function openProject(text) {
   let P; try { P = JSON.parse(text); } catch (e) { toast('작업 파일을 읽을 수 없음'); return null; }
@@ -1693,11 +1771,11 @@ function openProject(text) {
 }
 function applyProj(it) {
   const P = pendingProj; if (!P) return false;
-  const x = P.items.find(x => !x.done && x.name.toLowerCase() === it.name.toLowerCase()); if (!x) return false;
+  const x = P.items.find(x => !x.done && (x.orig || x.name).toLowerCase() === it.name.toLowerCase()); if (!x) return false;   // 원래 파일 이름으로 맞춤 (바꾼 이름은 복원)
   x.done = true;
   if (x.w !== it.w || x.h !== it.h) { it.msg += ' 작업 파일의 사진 크기(' + x.w + ' × ' + x.h + ')와 달라 저장된 설정을 적용하지 않음.'; it.msgWarn = true; return false; }
   Object.assign(it.cal, x.cal); Object.assign(it.pos, x.pos); Object.assign(it.r, x.r); Object.assign(it.adj, x.adj || {b: 0, c: 0});
-  it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
+  it.orig = it.name; it.name = x.name || it.name; it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
   it.gid = groups.some(g => g.id === x.gid) ? x.gid : groups[0].id; it.restored = x.idx; return true;
 }
 function finishProj(n) {
@@ -1727,7 +1805,7 @@ $('#projSave').onclick = async () => {   // 작업 파일 = ZIP(무압축): proj
   if (DESK) { path = await T.dialog.save({title: '작업 저장', defaultPath: outDir ? joinP(outDir, name) : name, filters: [{name: '작업 파일', extensions: ['mgproj']}]}); if (!path) return toast('저장 취소됨'); }
   toast('작업 저장 중… (원본 사진 ' + list.length + '장 포함)'); await new Promise(r => setTimeout(r, 30));
   const P = projData(), files = [{name: 'project.json', data: null}];
-  for (let i = 0; i < list.length; i++) { const it = list[i], f = 'images/' + (i + 1) + '/' + it.name.replace(/[\\/]/g, '_'); P.items[i].file = f; files.push({name: f, data: new Uint8Array(await it.src.arrayBuffer())}); }
+  for (let i = 0; i < list.length; i++) { const it = list[i], f = 'images/' + (i + 1) + '/' + (it.orig || it.name).replace(/[\\/]/g, '_'); P.items[i].file = f; files.push({name: f, data: new Uint8Array(await it.src.arrayBuffer())}); }
   files[0].data = new TextEncoder().encode(JSON.stringify(P));
   const blob = makeZip(files), mb = fmt(blob.size / 1048576, 1) + ' MB';
   if (DESK) { await T.fs.writeFile(path, new Uint8Array(await blob.arrayBuffer())); return toast('작업 저장함 (' + mb + '): ' + path); }
