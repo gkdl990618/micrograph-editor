@@ -81,6 +81,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4   # 업데이트 내용(RELEASE_NOTES.md)을 읽기 위해
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -91,8 +92,6 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: 현미경 사진 편집기 v1.0.${{ github.run_number }}
-          body: |
-            - Windows: Micrograph-Editor_Windows_x64-setup.exe
-            - macOS (Intel·Apple 실리콘 공용): Micrograph-Editor_macOS_universal.dmg
+          body_path: RELEASE_NOTES.md   # 업데이트할 때마다 이 파일에 바뀐 내용을 적음
           files: out/*
           make_latest: true

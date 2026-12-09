@@ -7,11 +7,18 @@
 
 사용법: python3 build.py
 """
+import json
 import shutil
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = (ROOT / "src" / "app.html").read_text(encoding="utf-8")
+
+# 번역(src/i18n/언어.json)을 한 파일 안에 넣음. 키는 한국어 원문, 값은 번역.
+I18N = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "src" / "i18n").glob("*.json"))}
+I18N_TAG = "<script>window.I18N = " + json.dumps(I18N, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";</script>"
+BUILD_DATE = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")   # 한국 시간 기준 빌드 날짜
 
 LOCAL_LIBS = '<script src="vendor/pako_inflate.min.js"></script>\n<script src="vendor/UTIF.js"></script>'
 CDN_LIBS = ('<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_inflate.min.js"></script>\n'
@@ -21,7 +28,7 @@ CDN_LIBS = ('<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_infl
 def make(build: str, libs: str, ocr: str = "vendor/ocr/") -> str:
     # Google Fonts는 인터넷이 없으면 시스템 글꼴로 자동 대체됩니다.
     # ocr: 숫자 인식(Tesseract.js) 파일 위치. 빈 문자열이면 CDN에서 불러옵니다.
-    return SRC.replace("<!--LIBS-->", libs).replace("'__BUILD__'", f"'{build}'").replace("'__OCR_BASE__'", f"'{ocr}'")
+    return SRC.replace("<!--LIBS-->", libs).replace("'__BUILD__'", f"'{build}'").replace("'__OCR_BASE__'", f"'{ocr}'").replace("<!--I18N-->", I18N_TAG).replace("'__BUILD_DATE__'", f"'{BUILD_DATE}'")
 
 
 targets = {

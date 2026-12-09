@@ -9,6 +9,7 @@
 <script src="config.js"></script>
 <script src="vendor/pako_inflate.min.js"></script>
 <script src="vendor/UTIF.js"></script>
+<script>window.I18N = {"en":{"레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.":"Dragging a caption in the layout panel switches it to manual position; it snaps to photo edges, centers and gap positions (hold Alt to drag freely). Align buttons place it inside the reference (whole photo group or selected photo), offset by “Gap from photo”. Size is % of the cell width.","끌어서 그림 (Shift: 화살표는 45° 단위, 네모·타원은 정사각형·원). 선택 도구로 도형을 누르면 고르고, 끌면 이동, 끝점·모서리 점을 끌면 크기 조절. Delete: 삭제, Esc: 선택 해제. 선 두께는 이 사진의 출력 크기 기준 px임.":"Drag to draw (Shift: arrows in 45° steps, rectangles/ellipses as squares/circles). With the Select tool, click a shape to select it, drag to move, drag end/corner points to resize. Delete: remove, Esc: deselect. Line width is in px of this photo's output size.","모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)":"Drag edges/corners: resize · Drag box: move · Drag top circle: rotate (Shift: 15° steps) · Arrow keys: move 1 px · Q/E: rotate 0.1° (Shift: 1°)","부드럽게 확대: 화소수는 늘지만 원본에 없던 세부 구조가 생기지는 않음(보간). 저널의 해상도 요건을 맞추는 용도임. 스케일바와 글씨는 출력 해상도에서 새로 그려 선명함.":"Smooth upscaling: more pixels, but no new detail is created (interpolation). Use it to meet journal resolution requirements. Scale bars and text are redrawn at output resolution, so they stay sharp.","설치 파일을 받은 뒤 실행. 처음 실행할 때 보안 경고가 뜨면 “추가 정보 → 실행”(Windows) 또는 “확인 없이 열기”(macOS) 선택.":"Download and run the installer. If a security warning appears on first launch, choose “More info → Run anyway” (Windows) or “Open anyway” (macOS).","저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.":"Pixel values change when saved (differ from the original). The same linear transform is applied to the whole photo. Use the same values for photos you compare.","클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.":"click to select all photos in between. Works in both the layout panel and the image list. Re-add excluded photos from the image list.","이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.":"Direct saving is not available here. Right-click each image and choose “Save image as”.","는 정수배가 아니라 픽셀이 고르지 않게 복제됨. “정수배로 맞춤”을 켜거나 “부드럽게” 사용 권장 (이 이미지는":" is not an integer factor, so pixels are duplicated unevenly. Turn on “Snap to integer factor” or use “Smooth” (this image:","회전된 자르기 영역이 원본 밖으로 나감. 빈 곳은 검은색으로 채워지므로 자르기 크기를 줄이거나 각도 조정 필요.":"The rotated crop extends beyond the original. Empty areas are filled with black; reduce the crop size or adjust the angle.","사진 가장자리 안쪽에 그림 (출력 크기는 그대로). 두께는 4. 스케일바의 “출력 크기에 비례” 설정을 따름.":"Drawn inside the photo edge (output size unchanged). Width follows the “proportional to output size” option in 4. Scale bar.","드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"Drag: move image · Wheel: zoom at cursor · Drag crop box edges/corners: resize","임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.":"Arbitrary rotation: pixel values are recomputed by interpolation. nm/px is unchanged, so the scale bar stays accurate.","사진 위에 화살표·네모·타원을 그림. 이 사진에만 들어가고, 저장 파일과 레이아웃에도 들어감.":"Draw arrows, rectangles and ellipses on the photo. They apply to this photo only and are included in saved files and layouts.","손실 압축이라 저장할 때 화질이 떨어짐. 데이터 분석·투고용으로는 PNG나 TIFF 권장.":"Lossy compression reduces quality when saving. PNG or TIFF is recommended for analysis and submission.","스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동":"Drag the scale bar to position it (click empty area: move there) · Arrow keys: move 1 px","이 탭에서는 사진 위의 스케일바를 드래그해 위치를 옮길 수 있음 (방향키: 1 px).":"In this tab you can drag the scale bar on the photo to move it (arrow keys: 1 px).","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 · Delete: 삭제":"Drag to draw shapes · Select tool: click to select, drag to move · Delete: remove","자르기 크기는 같은 그룹의 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"Crop size is shared within a group; position and rotation are saved per photo.","기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정":"Drag from one end of the existing scale to the other · Arrow keys adjust the end point by 1 px","굵기·글씨·여백을 출력 크기에 비례 (배율이 달라도 같은 비율로 보임)":"Scale thickness, text and margins with output size (looks the same at any size)","보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.":"No calibrated photos. Add photos and finish 1. Calibrate to list them here.","원본보다 작게 축소되어 세부 정보가 줄어듦. 원본이나 더 큰 값 권장.":"Smaller than the original, so detail is lost. Original or a larger value is recommended.","이 사진에만 적용됨. 비교할 사진에 같은 값을 쓰려면 아래 버튼 사용.":"Applies to this photo only. Use the button below to apply the same values to photos you compare.","이 화면에서는 ZIP 저장이 꺼져 있음. 이미지를 하나씩 저장해야 함.":"ZIP saving is off here. Save images one by one.","지금 작업이 닫힘. 저장하지 않은 내용은 사라짐. 계속하려면 다시 누름":"The current work will close and unsaved changes will be lost. Click again to continue","가 아래쪽. 흐림 0이면 선명한 그림자. 배경 박스에는 적용 안 됨.":" is down. Blur 0 gives a sharp shadow. Not applied to the background box.","무손실 압축. 화질 손실이 없고 대부분의 프로그램에서 열림 (권장).":"Lossless compression. No quality loss and opens in most programs (recommended).","사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.":"Add photos” or drag several photos onto the window.","스케일바 글씨의 숫자는 읽지 못함. 기존 스케일 값 직접 확인 필요.":"Could not read the number on the scale bar. Check the scale value manually.","이 화면에서는 TIFF를 직접 받을 수 없어 ZIP으로 묶어 저장됨.":"TIFF cannot be downloaded directly here, so it is saved inside a ZIP.","자동 감지 실패. “드래그로 직접 측정”으로 스케일 양끝 지정 필요.":"Auto-detection failed. Use “Measure by dragging” to mark both ends of the scale.","지금 편집 상태와 원본 사진을 작업 파일(.mgproj) 하나로 저장":"Save the current edits and original photos as one project file (.mgproj)","스케일바를 자동으로 찾지 못함. 스케일 양끝을 드래그해 측정 필요.":"Scale bar not found automatically. Drag across both ends of the scale to measure.","가장 가까운 정수배로 맞춤 (픽셀 복제와 함께 쓰면 무손실 확대)":"Snap to the nearest integer factor (lossless upscaling with pixel replication)","글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.":"No captions. Click “Add caption” or type text below.","옮김 (설정은 지금 사진의 그룹에서 복사). 그룹 이름 입력 가능":"moved (settings copied from the current photo's group). You can enter a group name","기준임. 출력 크기가 다른 이미지에는 같은 비율로 자동 조정됨.":"basis. Images with other output sizes are adjusted proportionally.","다름. 사진 크기가 바뀌었을 수 있어 스케일바 측정값을 유지함.":"off. The photo may have been resized, so the measured scale bar is kept.","원본 해상도: 원본 픽셀을 그대로 사용 (보간 없음, 무손실).":"Original resolution: original pixels are used as-is (no interpolation, lossless).","장을 “사진 추가”로 선택하거나 끌어다 놓으면 설정이 복원됨:":" photo(s) with “Add photos” or drag them in to restore settings:","그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"group photos; position and rotation are saved per photo.","무압축 무손실. 회색조 이미지는 8-bit 회색조로 저장됨.":"Uncompressed, lossless. Grayscale images are saved as 8-bit grayscale.","그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜":"group: crop size and scale bar now follow the group settings","다운로드 링크가 아직 설정되지 않음 (config.js).":"Download links are not set yet (config.js).","를 읽어 기존 스케일 값 칸에 입력함. 맞는지 확인 필요.":" was read and entered as the scale value. Please check it.","단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).":" rotation: pixels are moved as-is, no interpolation (lossless).","를 적용함. 원본 해상도 그대로인 사진에서만 맞는 값임.":" applied. Valid only for photos at original resolution.","저장해 둔 작업 파일(.mgproj)을 열어 이어서 편집":"Open a saved project file (.mgproj) to continue editing","홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨":"Download it from “Download app” on the website and install to update","단, 이 사진은 밝기·대비가 적용되어 픽셀값이 바뀜.":" However, brightness/contrast is applied to this photo, so pixel values change.","도형 없음. 도구를 고르고 사진 위에서 끌어서 그림.":"No shapes. Pick a tool and drag on the photo to draw.","선택한 사진이 레이아웃에 없어 사진 묶음 전체에 맞춤":"The selected photo is not in the layout, so aligned to the whole group","이름은 저장 파일 이름에도 쓰임 · Enter: 저장":"The name is also used for saved files · Enter: save","기존 스케일바의 px 길이와 값을 입력하면 계산됨.":"Enter the px length and value of the existing scale bar to calculate.","레이아웃 미리보기 (사진을 누르면 그 사진을 편집)":"Layout preview (click a photo to edit it)","휠: 마우스 위치 기준 확대/축소 · 드래그: 이동":"Wheel: zoom at cursor · Drag: move","간단한 메모 (예: 샘플 조건, 대표 사진 후보)":"Short note (e.g. sample conditions, representative photo)","로 늘려 원본 값이 바뀌지 않음 (무손실 확대).":", so original values are unchanged (lossless upscaling).","원본 스케일에 적힌 값을 확인하고, 다르면 수정.":"Check the value written on the original scale and correct it if different.","쪽이 메타데이터와 더 잘 맞아 그 값을 사용함.":" matches the metadata better, so that value is used.","확대/축소 · 0: 화면 맞춤 · Esc: 닫기":"zoom · 0: fit · Esc: close","모든 이미지에 같은 px 값이 그대로 적용됨.":"The same px values apply to all images.","아래 px 값은 현재 이미지의 출력(짧은 변":"The px values below are based on the current image output (short side","장: “사진 추가”로 선택하면 설정이 복원됨":" photo(s): select them with “Add photos” to restore settings","드래그 또는 휠 버튼 드래그: 이미지 이동":"drag or middle-button drag: move image","로 줄여 표시 (저장 파일은 원래 크기)":" for display (saved file keeps full size)","원본보다 커서 원본 크기로 제한됨 (최대":"Larger than the original, limited to original size (max","스케일 한쪽 끝에서 다른 끝까지 드래그":"Drag from one end of the scale to the other","와 달라 저장된 설정을 적용하지 않음.":") differs, so saved settings were not applied.","작업 파일 읽음: 원본 사진 추가 필요":"Project loaded: add the original photos","장 있음. 다시 누르면 그대로 저장됨.":" photo(s). Click again to save anyway.","저장할 작업 없음 (사진을 먼저 추가)":"Nothing to save (add photos first)","같은 그룹의 사진에 공통으로 적용됨.":"Applies to all photos in the same group.","배율이나 스케일 값이 다를 수 있음.":"Magnification or scale value may differ.","자동 (숫자만 입력하면 단위가 붙음)":"Auto (unit is added if you type a number only)","개 · 양 끝 눈금의 바깥쪽 끝~끝":" · outer edge to outer edge of the end ticks","그룹 사진은 스케일바 없이 저장됨.":"group photos are saved without a scale bar.","다운로드 링크가 아직 설정되지 않음":"Download links are not set yet","먼저 바깥 글씨 내용을 입력해야 함":"Enter caption text first","장: 여러 그룹 (옮길 그룹 선택)":" photo(s): multiple groups (choose a group to move to)","휠 또는 오른쪽 위 바: 확대/축소":"Wheel or top-right slider: zoom","내보내기에서 해상도를 낮춰야 함.":"Export and lower the resolution.","라벨 크기는 칸 가로 대비 %임.":"Label size is % of the cell width.","이 브라우저에서는 저장할 수 없음":"Saving is not supported in this browser","이전 이미지와 스케일 길이가 다름":"Scale length differs from the previous image","메타데이터(PixelSize)를":"Metadata (PixelSize) read from","스케일 값 확인 안 된 이미지가":"Unconfirmed scale on","스케일바가 출력 이미지보다 큼.":"Scale bar is larger than the output image.","이 프로그램의 작업 파일이 아님":"Not a project file of this program","장은 레이아웃에 들어가지 않음.":" photo(s) are not included in the layout.","해석 라이브러리를 불러오지 못함":"parser library could not be loaded","라벨 표시 (a, b, c…)":"Show labels (a, b, c…)","모든 사진에 같은 테두리 적용":"Apply same border to all photos","스케일 값 확인 안 된 이미지":"Images with unconfirmed scale","여기에 놓기 (여러 장 가능)":"Drop here (multiple allowed)","작업 파일을 읽음. 원본 사진":"Project file loaded. Original photos","클릭: 사이의 사진 모두 선택":"click: select all in between","픽셀 복제: 각 픽셀을 그대로":"Pixel replication: each pixel is enlarged as-is","를 사용함 (눈금 중심~중심":" used (tick center to center","보정값을 이 이미지에 적용함":"calibration applied to this image","작업 저장 중… (원본 사진":"Saving project… (original photos","측정 중 (Esc: 끝내기)":"Measuring (Esc: stop)","픽셀 복제 (nearest)":"Pixel replication (nearest)","그림자 사용 (막대·글씨)":"Shadow (bar and text)","너무 커서 저장할 수 없음":"Too large to save","모든 사진에 같은 값 적용":"Apply same values to all photos","부드럽게 (bicubic)":"Smooth (bicubic)","아래 가운데 (사진 바깥)":"Bottom center (outside photo)","아래 오른쪽 (사진 바깥)":"Bottom right (outside photo)","자르기 크기·스케일바 공유":"Shares crop size and scale bar","작업 파일 다운로드 시작함":"Project file download started","작업 파일을 열 수 없음:":"Cannot open project file:","작업 파일을 읽을 수 없음":"Cannot read project file","장에 같은 테두리를 적용함":" photo(s): same border applied","저장 폴더를 선택하지 않음":"No save folder selected","정수 px 반올림 후 실제":"After rounding to whole px, actual","확대해서 끝점 확인 필요.":"Zoom in to check the end points.","삭제할 보정값 선택 필요":"Select a calibration to delete","선택 도구로 눌러서 고름":"click with the Select tool to choose","스케일바는 찾지 못했지만":"No scale bar found, but","아래 왼쪽 (사진 바깥)":"Bottom left (outside photo)","용 다운로드 (.dmg)":" download (.dmg)","용 다운로드 (.exe)":" download (.exe)","위 가운데 (사진 바깥)":"Top center (outside photo)","위 오른쪽 (사진 바깥)":"Top right (outside photo)","이 사진 도형 모두 삭제":"Delete all shapes on this photo","잠시 후 다시 시도 필요":"Please try again shortly","장)에 공통으로 적용됨.":").","줄바꿈 · Esc: 취소":"new line · Esc: cancel","직접 (끌기·정렬 버튼)":"Manual (drag or align buttons)","클릭: 하나씩 추가 선택":"click: add to selection","다시 실행할 작업 없음":"Nothing to redo","로 계산한 스케일바 값":") gives a scale bar value of","모든 이미지 확인 완료":"All images confirmed","복사할 수 없는 환경임":"Copying is not available here","와 일치해서 스케일 값":" matches, so the scale value","원래 위치에 없는 사진":"Photos not found at their original location","위 왼쪽 (사진 바깥)":"Top left (outside photo)","이 이미지에만 적용됨.":"Applies to this image only.","자르기 사용을 켜야 함":"Turn on cropping first","작업 파일 읽음 (사진":"Project loaded (photos","작업 파일의 사진 크기":"Photo size in the project file","장에 같은 테두리 적용":" photo(s): apply same border","개 파일을 열지 못함":" file(s) could not be opened","눈금자형 감지: 눈금":"Ruler detected: ticks","메타데이터(.txt)":"metadata (.txt)","보정 후 사용 가능.":"Available after calibration.","스케일바를 찾지 못함":"Scale bar not found","열 간격 / 행 간격":"Column gap / row gap","자르기 안 함: 전체":"No crop: full","작업 파일에서 복원)":"restored from project file)","장 다시 불러오는 중":" photo(s) reloading","장은 저장에서 빠짐.":" photo(s) are excluded from saving.","전체 저장 (ZIP)":"Save all (ZIP)","전체 저장 (폴더에)":"Save all (to folder)","처음 저장할 때 선택":"Chosen on first save","확대 화면 만드는 중":"Building zoom view","확인 → 다음 이미지":"Confirm → next image","회전 (이 이미지만)":"Rotation (this image only)","굵기 / 눈금 높이":"Thickness / tick height","그룹 삭제: 사진은":"group deleted: photos moved to","다음 이미지 (])":"Next image (])","드래그로 직접 측정":"Measure by dragging","레이아웃 만드는 중":"Building layout","레이아웃 확대 보기":"Layout zoom view","레이아웃이 너무 큼":"Layout is too large","를 눌러도 확인됨.":" also confirms.","막대 색 / 외곽선":"Bar color / outline","보정된 이미지 없음":"No calibrated images","사진을 추가해 시작":"Add photos to start","여러 장 선택 해제":"Clear multi-selection","이미지 목록 펼치기":"Expand image list","이전 이미지 ([)":"Previous image ([)","작업 파일 여는 중":"Opening project file","측정 시 수평 고정":"Lock horizontal when measuring","현미경 사진 편집기":"Micrograph Editor","가 오른쪽, Y는":" is right, Y","가로 가운데 맞춤":"Center horizontally","개 파일 저장함:":" file(s) saved:","되돌릴 작업 없음":"Nothing to undo","뒤로 (남은 단계":"Undo (steps left","레이아웃에서 빼기":"Remove from layout","를 자동 입력함.":" entered automatically.","모든 이미지 공통":"Shared by all images","보정 후 계산됨.":"Calculated after calibration.","보정된 사진 없음":"No calibrated photos","새 그룹을 만들고":"New group created and","색 / 안쪽 여백":"Color / padding","세로 가운데 맞춤":"Center vertically","스케일 다시 감지":"Re-detect scale","열 간격 (가로)":"Column gap (horizontal)","이 이미지만 저장":"Save this image","이미지 목록 접기":"Collapse image list","이전/다음 이미지":"previous/next image","장 설정값 복사함":" photo(s): settings copied","저장할 폴더 선택":"Choose save folder","출력 이미지에서:":"In output image:","해상도 (화소수)":"Resolution (pixels)","행 간격 (세로)":"Row gap (vertical)","고른 글씨 삭제":"Delete selected caption","고른 도형 삭제":"Delete selected shape","기존 스케일 값":"Existing scale value","내장 메타데이터":"embedded metadata","눈금 중심~중심":"tick center to center","다운로드 시작함":"Download started","레이아웃에 넣기":"Add to layout","먼저 보정 필요":"Calibrate first","배경 박스 사용":"Use background box","사진 묶음 전체":"Whole photo group","사진 이름·메모":"Photo name and note","선 색 / 두께":"Line color / width","스케일바 없음:":"No scale bar:","아직 없는 사진":"Photos still missing","원본 스케일 값":"Original scale value","이 사진의 그룹":"Group of this photo","이 사진의 도형":"Shapes on this photo:","이 이미지 중심":"Center of this image","이름 입력 필요":"Enter a name","작업 파일 열기":"Open project file","정사각형 (가로":"Square (width","준비 시간 초과":"preparation timed out","클릭으로 하나씩":"click to add one at a time","가장자리 여백":"Edge margin","결과 미리보기":"Result preview","그룹으로 옮김":"moved to group","긴 변 기준)":"long side)","대비 슬라이더":"Contrast slider","레이아웃 닫기":"Close layout","레이아웃 저장":"Save layout","레이아웃 제외":"Excluded from layout","레이아웃 편집":"Edit layout","바깥 글씨 색":"Caption color","밝기 슬라이더":"Brightness slider","설정창 펼치기":"Expand settings","스케일 감지:":"Scale detected:","스케일 미지정":"Scale not set","스케일바 글씨":"Scale bar text","스케일바 넣기":"Add scale bar","스케일바 없음":"No scale bar","자르기 크기는":"Crop size is shared by","작업 복원함:":"Project restored:","장 · 보정됨":" photo(s) · calibrated","장 순서 바꿈":" photo(s) reordered","장을 레이아웃":" photo(s) to layout","저장 준비 중":"Preparing to save","저장된 보정값":"Saved calibrations","크기 / 간격":"Size / gap","프로그램 다운":"Download app","프로그램 정보":"About","현재 값 저장":"Save current value","가 표준값과":" differs from the standard value by","고른 도형:":"Selected:","그림자 거리":"Shadow offset","글꼴 / 색":"Font / color","기본 크기로":"Reset size","다음 이미지":"Next image","두께 / 색":"Width / color","로 인쇄하면":" print size:","막대 감지:":"Bar detected:","보간 없음)":"no interpolation)","보정 안 된":"Uncalibrated","보정값 없음":"No calibration","사진과 간격":"Gap from photo","색 / 흐림":"Color / blur","선택한 사진":"Selected photo","설정값 복사":"Copy settings","설정창 접기":"Collapse settings","아래쪽 맞춤":"Align bottom","열린 화살표":"Open arrow","예시 이미지":"Sample image","오른쪽 맞춤":"Align right","외곽선 두께":"Outline width","이 이미지:":"This image:","이미지 목록":"Image list","이미지 선택":"Select images","이미지 저장":"Save image","이전 이미지":"Previous image","자르기 사용":"Enable crop","작업 저장함":"Project saved","장 처리 중":" photo(s) processing","장에서 읽음":" photo(s)","저장 취소됨":"Save cancelled","출력 해상도":"Output resolution","크기 / 색":"Size / color","테두리 넣기":"Add border","확대 화면은":"Zoom view is","거리 X는":"Offset X","그룹 사진":"group photos","그룹 삭제":"Delete group","그룹 이름":"Group name","그림자 색":"Shadow color","글씨 위치":"Text position","글씨 추가":"Add caption","글씨 표시":"Show text","눈금 높이":"Tick height","다이아몬드":"Diamond","를 적용함":" applied","만든 사람":"Created by","머리 크기":"Head size","메모 내용":"Note","바깥 글씨":"Captions","밝기·대비":"Adjust","배경 박스":"Background box","보정 필요":"Needs calibration","빈 글씨)":"empty caption)","빠진 사진":"Excluded photos","사진 이름":"Photo name","사진 정보":"Photo info","사진 추가":"Add photos","선형 변환":"linear stretch","순서 바꿈":"Reordered","시작 머리":"Start head","실제 크기":"Actual size","안쪽 여백":"Padding","양끝 눈금":"End ticks","왼쪽 맞춤":"Align left","위쪽 눈금":"Top ticks","위쪽 맞춤":"Align top","이 사진만":"this photo only","이 사진을":"this photo","이름 없음":"Unnamed","작업 열기":"Open project","작업 저장":"Save project","작업 파일":"Project file","장 포함)":" included)","장에 밝기":" photo(s): brightness","장에 적용":" photo(s)","저장 폴더":"Save folder","정렬 기준":"Align to","최신 버전":"Latest version","측정 길이":"Measured length","크기·형태":"Size & style","테두리 색":"Border color","파일 형식":"File format","패널 라벨":"Panel labels","편집 화면":"Edit view","화면 맞춤":"Fit","화면 모드":"Theme","확대 방식":"Upscaling","확대 비율":"Zoom","회전 각도":"Rotation angle","흐림 정도":"Blur","가운데로":"Center","값 확인":"Check value","글씨 색":"Text color","끝 머리":"End head","내보내기":"Export","라벨 색":"Label color","레이아웃":"Layout","보정 전":"Not calibrated","불러오기":"Load","불투명도":"Opacity","새 그룹":"New group","새 버전":"New version","선 두께":"Line width","스케일바":"Scale bar","시계방향":"clockwise","어두운색":"dark","에 넣음":" added","에서 뺌":" removed","장 선택":" photo(s) selected","저장함:":"Saved:","프로그램":"Program","가운데":"Center","그림자":"Shadow","기울임":"Italic","라이트":"Light","메모:":"Note:","밝은색":"bright","배경색":"Background","삼각형":"Triangle","선 색":"Line color","선택한":"Selected","설정창":"Settings panel","세로)":"height)","스텔스":"Stealth","압축된":"Compressed","앞으로":"Redo","열 수":"Columns","오른쪽":"Right","이미지":"Image","자르기":"Crop","저장소":"Repository","저장함":"Saved","정수배":"Integer factor","지우기":"Clear","초기화":"Reset","테두리":"Border","펼치기":"Expand","화살표":"Arrow","확인됨":"Confirmed","회색값":"Gray","가로":"Width","간격":"Gap","거리":"Offset","굵게":"Bold","그룹":"Group","글꼴":"Font","글씨":"Text","기본":"Default","기준":"Basis","길이":"Length","내용":"Text","네모":"Rectangle","다음":"Next","다크":"Dark","단위":"Unit","닫기":"Close","대비":"Contrast","도구":"Tool","도형":"Shapes","두께":"Width","뒤로":"Undo","또는":"or","막대":"Bar","메모":"Note","밝기":"Brightness","버전":"Version","보정":"Calibrate","보통":"Medium","삭제":"Delete","선택":"Select","설정":"Settings","세로":"Height","손상":"damaged","실제":"actual","아님":"not","아래":"Bottom","언어":"Language","없음":"None","여백":"Margin","예:":"e.g.","오차":"error","왼쪽":"Left","우상":"Top right","우하":"Bottom right","원본":"Original","위치":"Position","이름":"Name","이전":"Prev","있음":"exists","자동":"Auto","작게":"Small","작업":"Project","장)":" photo(s))","장:":" photo(s):","장을":" photo(s)","저장":"Save","적용":"Apply","전체":"All","접기":"Collapse","정렬":"Align","정보":"Info","좌상":"Top left","좌하":"Bottom left","중심":"center","직접":"Manual","추천":"recommended","축소":"Zoom out","출력":"Output","취소":"Cancel","커서":"Cursor","크게":"Large","타원":"Ellipse","품질":"Quality","형식":"Style","형태":"Shape","확대":"Zoom in","회전":"Rotate","개":"","로":"","열":"columns","원":"Circle","위":"Top","의":"","장":" photo(s)","_rules":[["(\\d+)\\s*장","$1 photo(s)"],["(\\d+)\\s*개","$1"],["([A-Za-z0-9)%\\]])\\s?(의|를|을|가|는|은|로|으로|와|과|에|에서)(?=[\\s.,:)]|$)","$1"],["New version (\\S+) exists","New version $1 available"],[" to layout added"," added to layout"],["\\(photos (\\d+) photo\\(s\\) included\\)","($1 photos included)"],["\\(photos (\\d+) included\\)","($1 photos included)"]],"DPI 정보":"DPI","자르기 상자 안 드래그: 자르기 위치 이동 · 바깥 드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"Drag inside the crop box: move crop · Drag outside: move image · Wheel: zoom at cursor · Drag crop box edges/corners: resize","스케일바를 직접 끌어 위치 조정 (자르기 영역 안) · 자르기 상자 안 드래그: 자르기 위치 이동 · 방향키 1 px 이동":"Drag the scale bar itself to position it (within the crop) · Drag inside the crop box: move crop · Arrow keys: move 1 px","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 (빈 곳을 끌면 자르기 위치 이동) · Delete: 삭제":"Drag to draw shapes · Select tool: click to select, drag to move (drag empty area to move crop) · Delete: remove","실선":"Solid","파선":"Dashed","점선":"Dotted","선 모양":"Line style","머리 폭":"Head width","반시계 방향 90° 회전":"Rotate 90° counterclockwise","시계 방향 90° 회전":"Rotate 90° clockwise","회전 0°로 되돌림":"Reset rotation to 0°","길이 ":"length "},"es":{"레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.":"Al arrastrar un texto en el panel de composición pasa a posición manual y se ajusta a los bordes, centros y huecos de las fotos (mantén Alt para moverlo libremente). Los botones de alinear lo colocan dentro de la referencia (todo el grupo o la foto seleccionada), separado por la “Distancia a la foto”. El tamaño es un % del ancho de la celda.","끌어서 그림 (Shift: 화살표는 45° 단위, 네모·타원은 정사각형·원). 선택 도구로 도형을 누르면 고르고, 끌면 이동, 끝점·모서리 점을 끌면 크기 조절. Delete: 삭제, Esc: 선택 해제. 선 두께는 이 사진의 출력 크기 기준 px임.":"Arrastra para dibujar (Shift: flechas en pasos de 45°, rectángulos/elipses como cuadrados/círculos). Con la herramienta Seleccionar, haz clic en una forma para elegirla, arrástrala para moverla y arrastra los puntos de los extremos o esquinas para cambiar su tamaño. Supr: eliminar, Esc: deseleccionar. El grosor de línea está en px del tamaño de salida de esta foto.","모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)":"Arrastrar bordes/esquinas: cambiar tamaño · Arrastrar el cuadro: mover · Arrastrar el círculo superior: girar (Shift: pasos de 15°) · Flechas: mover 1 px · Q/E: girar 0,1° (Shift: 1°)","부드럽게 확대: 화소수는 늘지만 원본에 없던 세부 구조가 생기지는 않음(보간). 저널의 해상도 요건을 맞추는 용도임. 스케일바와 글씨는 출력 해상도에서 새로 그려 선명함.":"Ampliación suave: aumenta el número de píxeles, pero no crea detalles que no existían (interpolación). Sirve para cumplir los requisitos de resolución de las revistas. La barra de escala y el texto se redibujan a la resolución de salida y quedan nítidos.","설치 파일을 받은 뒤 실행. 처음 실행할 때 보안 경고가 뜨면 “추가 정보 → 실행”(Windows) 또는 “확인 없이 열기”(macOS) 선택.":"Descarga y ejecuta el instalador. Si aparece un aviso de seguridad la primera vez, elige “Más información → Ejecutar de todas formas” (Windows) o “Abrir de todos modos” (macOS).","저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.":"Los valores de píxel cambian al guardar (difieren del original). Se aplica la misma transformación lineal a toda la foto. Usa los mismos valores en las fotos que compares.","클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.":"clic para seleccionar todas las fotos intermedias. Funciona en el panel de composición y en la lista de imágenes. Las fotos excluidas se vuelven a añadir desde la lista de imágenes.","이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.":"Aquí no se puede guardar directamente. Haz clic derecho en cada imagen y elige “Guardar imagen como”.","는 정수배가 아니라 픽셀이 고르지 않게 복제됨. “정수배로 맞춤”을 켜거나 “부드럽게” 사용 권장 (이 이미지는":" no es un factor entero, así que los píxeles se replican de forma desigual. Activa “Ajustar a factor entero” o usa “Suave” (esta imagen:","회전된 자르기 영역이 원본 밖으로 나감. 빈 곳은 검은색으로 채워지므로 자르기 크기를 줄이거나 각도 조정 필요.":"El recorte girado se sale de la imagen original. Las zonas vacías se rellenan de negro; reduce el tamaño del recorte o ajusta el ángulo.","사진 가장자리 안쪽에 그림 (출력 크기는 그대로). 두께는 4. 스케일바의 “출력 크기에 비례” 설정을 따름.":"Se dibuja dentro del borde de la foto (el tamaño de salida no cambia). El grosor sigue la opción “proporcional al tamaño de salida” de 4. Barra de escala.","드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"Arrastrar: mover imagen · Rueda: zoom en el cursor · Arrastrar bordes/esquinas del recorte: cambiar tamaño","임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.":"Giro con ángulo libre: los valores de píxel se recalculan por interpolación. nm/px no cambia, así que la barra de escala sigue siendo exacta.","사진 위에 화살표·네모·타원을 그림. 이 사진에만 들어가고, 저장 파일과 레이아웃에도 들어감.":"Dibuja flechas, rectángulos y elipses sobre la foto. Solo afectan a esta foto y se incluyen en los archivos guardados y en la composición.","손실 압축이라 저장할 때 화질이 떨어짐. 데이터 분석·투고용으로는 PNG나 TIFF 권장.":"La compresión con pérdida reduce la calidad al guardar. Para análisis y envío a revistas se recomienda PNG o TIFF.","스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동":"Arrastra la barra de escala para colocarla (clic en una zona vacía: moverla allí) · Flechas: mover 1 px","이 탭에서는 사진 위의 스케일바를 드래그해 위치를 옮길 수 있음 (방향키: 1 px).":"En esta pestaña puedes arrastrar la barra de escala sobre la foto para moverla (flechas: 1 px).","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 · Delete: 삭제":"Arrastra para dibujar formas · Herramienta Seleccionar: clic para elegir, arrastrar para mover · Supr: eliminar","자르기 크기는 같은 그룹의 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"El tamaño del recorte es común a las fotos del mismo grupo; la posición y el giro se guardan por foto.","기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정":"Arrastra de un extremo a otro de la escala existente · Las flechas ajustan el extremo 1 px","굵기·글씨·여백을 출력 크기에 비례 (배율이 달라도 같은 비율로 보임)":"Grosor, texto y márgenes proporcionales al tamaño de salida (se ve igual con cualquier tamaño)","보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.":"No hay fotos calibradas. Añade fotos y completa 1. Calibrar para verlas aquí.","원본보다 작게 축소되어 세부 정보가 줄어듦. 원본이나 더 큰 값 권장.":"Es más pequeña que el original y se pierden detalles. Se recomienda el original o un valor mayor.","이 사진에만 적용됨. 비교할 사진에 같은 값을 쓰려면 아래 버튼 사용.":"Solo se aplica a esta foto. Usa el botón de abajo para aplicar los mismos valores a las fotos que compares.","이 화면에서는 ZIP 저장이 꺼져 있음. 이미지를 하나씩 저장해야 함.":"Aquí el guardado en ZIP está desactivado. Guarda las imágenes una a una.","지금 작업이 닫힘. 저장하지 않은 내용은 사라짐. 계속하려면 다시 누름":"El trabajo actual se cerrará y se perderán los cambios no guardados. Vuelve a hacer clic para continuar","가 아래쪽. 흐림 0이면 선명한 그림자. 배경 박스에는 적용 안 됨.":" es hacia abajo. Con desenfoque 0 la sombra es nítida. No se aplica al cuadro de fondo.","무손실 압축. 화질 손실이 없고 대부분의 프로그램에서 열림 (권장).":"Compresión sin pérdida. No pierde calidad y se abre en casi todos los programas (recomendado).","사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.":"Añadir fotos” o arrastra varias fotos a la ventana.","스케일바 글씨의 숫자는 읽지 못함. 기존 스케일 값 직접 확인 필요.":"No se pudo leer el número de la barra de escala. Comprueba el valor de escala manualmente.","이 화면에서는 TIFF를 직접 받을 수 없어 ZIP으로 묶어 저장됨.":"Aquí no se puede descargar TIFF directamente, así que se guarda dentro de un ZIP.","자동 감지 실패. “드래그로 직접 측정”으로 스케일 양끝 지정 필요.":"Falló la detección automática. Usa “Medir arrastrando” para marcar los dos extremos de la escala.","지금 편집 상태와 원본 사진을 작업 파일(.mgproj) 하나로 저장":"Guarda la edición actual y las fotos originales en un solo archivo de proyecto (.mgproj)","스케일바를 자동으로 찾지 못함. 스케일 양끝을 드래그해 측정 필요.":"No se encontró la barra de escala automáticamente. Arrastra entre los dos extremos de la escala para medirla.","가장 가까운 정수배로 맞춤 (픽셀 복제와 함께 쓰면 무손실 확대)":"Ajustar al factor entero más cercano (ampliación sin pérdida con réplica de píxeles)","글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.":"No hay textos. Haz clic en “Añadir texto” o escribe abajo.","옮김 (설정은 지금 사진의 그룹에서 복사). 그룹 이름 입력 가능":"movidas (ajustes copiados del grupo de la foto actual). Puedes escribir un nombre de grupo","기준임. 출력 크기가 다른 이미지에는 같은 비율로 자동 조정됨.":"como referencia. Las imágenes con otro tamaño de salida se ajustan en la misma proporción.","다름. 사진 크기가 바뀌었을 수 있어 스케일바 측정값을 유지함.":"de diferencia. Puede que la foto se haya redimensionado, así que se mantiene la medida de la barra de escala.","원본 해상도: 원본 픽셀을 그대로 사용 (보간 없음, 무손실).":"Resolución original: se usan los píxeles originales tal cual (sin interpolación, sin pérdida).","장을 “사진 추가”로 선택하거나 끌어다 놓으면 설정이 복원됨:":" foto(s) con “Añadir fotos” o arrástralas para restaurar los ajustes:","그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"fotos del grupo; la posición y el giro se guardan por foto.","무압축 무손실. 회색조 이미지는 8-bit 회색조로 저장됨.":"Sin compresión ni pérdida. Las imágenes en escala de grises se guardan en 8 bits.","그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜":"grupo: el tamaño del recorte y la barra de escala siguen ahora los ajustes del grupo","다운로드 링크가 아직 설정되지 않음 (config.js).":"Los enlaces de descarga aún no están configurados (config.js).","를 읽어 기존 스케일 값 칸에 입력함. 맞는지 확인 필요.":" se leyó y se introdujo como valor de escala. Compruébalo.","단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).":": los píxeles se mueven tal cual, sin interpolación (sin pérdida).","를 적용함. 원본 해상도 그대로인 사진에서만 맞는 값임.":" aplicado. Solo es válido para fotos con la resolución original.","저장해 둔 작업 파일(.mgproj)을 열어 이어서 편집":"Abre un archivo de proyecto guardado (.mgproj) para seguir editando","홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨":"Descárgala desde “Descargar app” en la web e instálala para actualizar","단, 이 사진은 밝기·대비가 적용되어 픽셀값이 바뀜.":" Sin embargo, esta foto tiene brillo/contraste aplicado, así que los valores de píxel cambian.","도형 없음. 도구를 고르고 사진 위에서 끌어서 그림.":"No hay formas. Elige una herramienta y arrastra sobre la foto para dibujar.","선택한 사진이 레이아웃에 없어 사진 묶음 전체에 맞춤":"La foto seleccionada no está en la composición; se alineó a todo el grupo","이름은 저장 파일 이름에도 쓰임 · Enter: 저장":"El nombre también se usa en los archivos guardados · Enter: guardar","기존 스케일바의 px 길이와 값을 입력하면 계산됨.":"Introduce la longitud en px y el valor de la barra de escala existente para calcularlo.","레이아웃 미리보기 (사진을 누르면 그 사진을 편집)":"Vista previa de la composición (haz clic en una foto para editarla)","휠: 마우스 위치 기준 확대/축소 · 드래그: 이동":"Rueda: zoom en el cursor · Arrastrar: mover","간단한 메모 (예: 샘플 조건, 대표 사진 후보)":"Nota breve (p. ej., condiciones de la muestra, foto representativa)","로 늘려 원본 값이 바뀌지 않음 (무손실 확대).":", así que los valores originales no cambian (ampliación sin pérdida).","원본 스케일에 적힌 값을 확인하고, 다르면 수정.":"Comprueba el valor escrito en la escala original y corrígelo si es distinto.","쪽이 메타데이터와 더 잘 맞아 그 값을 사용함.":" coincide mejor con los metadatos, así que se usa ese valor.","확대/축소 · 0: 화면 맞춤 · Esc: 닫기":"zoom · 0: ajustar · Esc: cerrar","모든 이미지에 같은 px 값이 그대로 적용됨.":"Se aplican los mismos valores en px a todas las imágenes.","아래 px 값은 현재 이미지의 출력(짧은 변":"Los valores en px de abajo se basan en la salida de la imagen actual (lado corto","장: “사진 추가”로 선택하면 설정이 복원됨":" foto(s): selecciónalas con “Añadir fotos” para restaurar los ajustes","드래그 또는 휠 버튼 드래그: 이미지 이동":"arrastrar o arrastrar con la rueda: mover imagen","로 줄여 표시 (저장 파일은 원래 크기)":" para mostrarla (el archivo guardado mantiene el tamaño completo)","원본보다 커서 원본 크기로 제한됨 (최대":"Mayor que el original; limitado al tamaño original (máx.","스케일 한쪽 끝에서 다른 끝까지 드래그":"Arrastra de un extremo a otro de la escala","와 달라 저장된 설정을 적용하지 않음.":") es distinto, así que no se aplicaron los ajustes guardados.","작업 파일 읽음: 원본 사진 추가 필요":"Proyecto cargado: añade las fotos originales","장 있음. 다시 누르면 그대로 저장됨.":" foto(s). Vuelve a hacer clic para guardar igualmente.","저장할 작업 없음 (사진을 먼저 추가)":"No hay nada que guardar (añade fotos primero)","같은 그룹의 사진에 공통으로 적용됨.":"Se aplica a todas las fotos del mismo grupo.","배율이나 스케일 값이 다를 수 있음.":"Puede que el aumento o el valor de escala sean distintos.","자동 (숫자만 입력하면 단위가 붙음)":"Automático (se añade la unidad si escribes solo un número)","개 · 양 끝 눈금의 바깥쪽 끝~끝":" · del borde exterior al borde exterior de las marcas extremas","그룹 사진은 스케일바 없이 저장됨.":"fotos del grupo se guardan sin barra de escala.","다운로드 링크가 아직 설정되지 않음":"Los enlaces de descarga aún no están configurados","먼저 바깥 글씨 내용을 입력해야 함":"Escribe primero el texto","장: 여러 그룹 (옮길 그룹 선택)":" foto(s): varios grupos (elige el grupo de destino)","휠 또는 오른쪽 위 바: 확대/축소":"Rueda o barra superior derecha: zoom","내보내기에서 해상도를 낮춰야 함.":"Exportar y baja la resolución.","라벨 크기는 칸 가로 대비 %임.":"El tamaño de la etiqueta es un % del ancho de la celda.","이 브라우저에서는 저장할 수 없음":"Este navegador no permite guardar","이전 이미지와 스케일 길이가 다름":"La longitud de la escala difiere de la imagen anterior","메타데이터(PixelSize)를":"Metadatos (PixelSize) leídos de","스케일 값 확인 안 된 이미지가":"Escala sin confirmar en","스케일바가 출력 이미지보다 큼.":"La barra de escala es mayor que la imagen de salida.","이 프로그램의 작업 파일이 아님":"No es un archivo de proyecto de este programa","장은 레이아웃에 들어가지 않음.":" foto(s) no se incluyen en la composición.","해석 라이브러리를 불러오지 못함":"no se pudo cargar la biblioteca de lectura","라벨 표시 (a, b, c…)":"Mostrar etiquetas (a, b, c…)","모든 사진에 같은 테두리 적용":"Aplicar el mismo borde a todas las fotos","스케일 값 확인 안 된 이미지":"Imágenes con escala sin confirmar","여기에 놓기 (여러 장 가능)":"Suelta aquí (se admiten varias)","작업 파일을 읽음. 원본 사진":"Archivo de proyecto cargado. Fotos originales","클릭: 사이의 사진 모두 선택":"clic: seleccionar todas las intermedias","픽셀 복제: 각 픽셀을 그대로":"Réplica de píxeles: cada píxel se amplía tal cual","를 사용함 (눈금 중심~중심":" usado (de centro a centro de las marcas","보정값을 이 이미지에 적용함":"calibración aplicada a esta imagen","작업 저장 중… (원본 사진":"Guardando proyecto… (fotos originales","측정 중 (Esc: 끝내기)":"Midiendo (Esc: terminar)","픽셀 복제 (nearest)":"Réplica de píxeles (nearest)","그림자 사용 (막대·글씨)":"Sombra (barra y texto)","너무 커서 저장할 수 없음":"Demasiado grande para guardar","모든 사진에 같은 값 적용":"Aplicar los mismos valores a todas las fotos","부드럽게 (bicubic)":"Suave (bicubic)","아래 가운데 (사진 바깥)":"Abajo centro (fuera de la foto)","아래 오른쪽 (사진 바깥)":"Abajo derecha (fuera de la foto)","자르기 크기·스케일바 공유":"Comparte tamaño de recorte y barra de escala","작업 파일 다운로드 시작함":"Descarga del archivo de proyecto iniciada","작업 파일을 열 수 없음:":"No se puede abrir el archivo de proyecto:","작업 파일을 읽을 수 없음":"No se puede leer el archivo de proyecto","장에 같은 테두리를 적용함":" foto(s): mismo borde aplicado","저장 폴더를 선택하지 않음":"No se eligió carpeta de destino","정수 px 반올림 후 실제":"Tras redondear a px enteros, valor real","확대해서 끝점 확인 필요.":"Amplía para comprobar los extremos.","삭제할 보정값 선택 필요":"Elige una calibración para eliminar","선택 도구로 눌러서 고름":"haz clic con la herramienta Seleccionar para elegir","스케일바는 찾지 못했지만":"No se encontró barra de escala, pero","아래 왼쪽 (사진 바깥)":"Abajo izquierda (fuera de la foto)","용 다운로드 (.dmg)":": descargar (.dmg)","용 다운로드 (.exe)":": descargar (.exe)","위 가운데 (사진 바깥)":"Arriba centro (fuera de la foto)","위 오른쪽 (사진 바깥)":"Arriba derecha (fuera de la foto)","이 사진 도형 모두 삭제":"Eliminar todas las formas de esta foto","잠시 후 다시 시도 필요":"Inténtalo de nuevo en un momento","장)에 공통으로 적용됨.":").","줄바꿈 · Esc: 취소":"nueva línea · Esc: cancelar","직접 (끌기·정렬 버튼)":"Manual (arrastrar o botones de alinear)","클릭: 하나씩 추가 선택":"clic: añadir a la selección","다시 실행할 작업 없음":"Nada que rehacer","로 계산한 스케일바 값":") da un valor de barra de escala de","모든 이미지 확인 완료":"Todas las imágenes confirmadas","복사할 수 없는 환경임":"No se puede copiar aquí","와 일치해서 스케일 값":" coincide, así que el valor de escala","원래 위치에 없는 사진":"Fotos que no están en su ubicación original","위 왼쪽 (사진 바깥)":"Arriba izquierda (fuera de la foto)","이 이미지에만 적용됨.":"Solo se aplica a esta imagen.","자르기 사용을 켜야 함":"Activa primero el recorte","작업 파일 읽음 (사진":"Proyecto cargado (fotos","작업 파일의 사진 크기":"Tamaño de la foto en el archivo de proyecto","장에 같은 테두리 적용":" foto(s): aplicar el mismo borde","개 파일을 열지 못함":" archivo(s) no se pudieron abrir","눈금자형 감지: 눈금":"Regla detectada: marcas","메타데이터(.txt)":"metadatos (.txt)","보정 후 사용 가능.":"Disponible tras calibrar.","스케일바를 찾지 못함":"No se encontró la barra de escala","열 간격 / 행 간격":"Separación de columnas / filas","자르기 안 함: 전체":"Sin recorte: completa","작업 파일에서 복원)":"restauradas del archivo de proyecto)","장 다시 불러오는 중":" foto(s) recargando","장은 저장에서 빠짐.":" foto(s) quedan fuera del guardado.","전체 저장 (ZIP)":"Guardar todo (ZIP)","전체 저장 (폴더에)":"Guardar todo (en carpeta)","처음 저장할 때 선택":"Se elige al guardar por primera vez","확대 화면 만드는 중":"Generando vista ampliada","확인 → 다음 이미지":"Confirmar → siguiente imagen","회전 (이 이미지만)":"Giro (solo esta imagen)","굵기 / 눈금 높이":"Grosor / altura de marcas","그룹 삭제: 사진은":"grupo eliminado: fotos movidas a","다음 이미지 (])":"Imagen siguiente (])","드래그로 직접 측정":"Medir arrastrando","레이아웃 만드는 중":"Generando composición","레이아웃 확대 보기":"Vista ampliada de la composición","레이아웃이 너무 큼":"La composición es demasiado grande","를 눌러도 확인됨.":" también confirma.","막대 색 / 외곽선":"Color de barra / contorno","보정된 이미지 없음":"No hay imágenes calibradas","사진을 추가해 시작":"Añade fotos para empezar","여러 장 선택 해제":"Quitar selección múltiple","이미지 목록 펼치기":"Mostrar lista de imágenes","이전 이미지 ([)":"Imagen anterior ([)","작업 파일 여는 중":"Abriendo archivo de proyecto","측정 시 수평 고정":"Fijar horizontal al medir","현미경 사진 편집기":"Editor de micrografías","가 오른쪽, Y는":" es a la derecha, Y","가로 가운데 맞춤":"Centrar horizontalmente","개 파일 저장함:":" archivo(s) guardados:","되돌릴 작업 없음":"Nada que deshacer","뒤로 (남은 단계":"Deshacer (pasos restantes","레이아웃에서 빼기":"Quitar de la composición","를 자동 입력함.":" introducido automáticamente.","모든 이미지 공통":"Común a todas las imágenes","보정 후 계산됨.":"Se calcula tras calibrar.","보정된 사진 없음":"No hay fotos calibradas","새 그룹을 만들고":"Nuevo grupo creado y","색 / 안쪽 여백":"Color / relleno","세로 가운데 맞춤":"Centrar verticalmente","스케일 다시 감지":"Volver a detectar escala","열 간격 (가로)":"Separación de columnas (horizontal)","이 이미지만 저장":"Guardar esta imagen","이미지 목록 접기":"Ocultar lista de imágenes","이전/다음 이미지":"imagen anterior/siguiente","장 설정값 복사함":" foto(s): ajustes copiados","저장할 폴더 선택":"Elegir carpeta de destino","출력 이미지에서:":"En la imagen de salida:","해상도 (화소수)":"Resolución (píxeles)","행 간격 (세로)":"Separación de filas (vertical)","고른 글씨 삭제":"Eliminar texto seleccionado","고른 도형 삭제":"Eliminar forma seleccionada","기존 스케일 값":"Valor de escala existente","내장 메타데이터":"metadatos incrustados","눈금 중심~중심":"centro a centro de las marcas","다운로드 시작함":"Descarga iniciada","레이아웃에 넣기":"Añadir a la composición","먼저 보정 필요":"Calibra primero","배경 박스 사용":"Usar cuadro de fondo","사진 묶음 전체":"Todo el grupo de fotos","사진 이름·메모":"Nombre y nota de la foto","선 색 / 두께":"Color / grosor de línea","스케일바 없음:":"Sin barra de escala:","아직 없는 사진":"Fotos que aún faltan","원본 스케일 값":"Valor de escala original","이 사진의 그룹":"Grupo de esta foto","이 사진의 도형":"Formas de esta foto:","이 이미지 중심":"Centro de esta imagen","이름 입력 필요":"Escribe un nombre","작업 파일 열기":"Abrir archivo de proyecto","정사각형 (가로":"Cuadrado (ancho","준비 시간 초과":"se agotó el tiempo de preparación","클릭으로 하나씩":"clic para añadir de una en una","가장자리 여백":"Margen del borde","결과 미리보기":"Vista previa del resultado","그룹으로 옮김":"movidas al grupo","긴 변 기준)":"lado largo)","대비 슬라이더":"Control de contraste","레이아웃 닫기":"Cerrar composición","레이아웃 저장":"Guardar composición","레이아웃 제외":"Excluida de la composición","레이아웃 편집":"Editar composición","바깥 글씨 색":"Color del texto","밝기 슬라이더":"Control de brillo","설정창 펼치기":"Mostrar ajustes","스케일 감지:":"Escala detectada:","스케일 미지정":"Escala sin definir","스케일바 글씨":"Texto de la barra de escala","스케일바 넣기":"Añadir barra de escala","스케일바 없음":"Sin barra de escala","자르기 크기는":"El tamaño del recorte es común a las","작업 복원함:":"Proyecto restaurado:","장 · 보정됨":" foto(s) · calibradas","장 순서 바꿈":" foto(s) reordenadas","장을 레이아웃":" foto(s) a la composición","저장 준비 중":"Preparando para guardar","저장된 보정값":"Calibraciones guardadas","크기 / 간격":"Tamaño / separación","프로그램 다운":"Descargar app","프로그램 정보":"Acerca de","현재 값 저장":"Guardar valor actual","가 표준값과":" difiere del valor estándar en","고른 도형:":"Seleccionada:","그림자 거리":"Desplazamiento de sombra","글꼴 / 색":"Fuente / color","기본 크기로":"Restablecer tamaño","다음 이미지":"Imagen siguiente","두께 / 색":"Grosor / color","로 인쇄하면":" tamaño de impresión:","막대 감지:":"Barra detectada:","보간 없음)":"sin interpolación)","보정 안 된":"Sin calibrar","보정값 없음":"Sin calibración","사진과 간격":"Distancia a la foto","색 / 흐림":"Color / desenfoque","선택한 사진":"Foto seleccionada","설정값 복사":"Copiar ajustes","설정창 접기":"Ocultar ajustes","아래쪽 맞춤":"Alinear abajo","열린 화살표":"Flecha abierta","예시 이미지":"Imagen de ejemplo","오른쪽 맞춤":"Alinear a la derecha","외곽선 두께":"Grosor del contorno","이 이미지:":"Esta imagen:","이미지 목록":"Lista de imágenes","이미지 선택":"Elegir imágenes","이미지 저장":"Guardar imagen","이전 이미지":"Imagen anterior","자르기 사용":"Activar recorte","작업 저장함":"Proyecto guardado","장 처리 중":" foto(s) en proceso","장에서 읽음":" foto(s)","저장 취소됨":"Guardado cancelado","출력 해상도":"Resolución de salida","크기 / 색":"Tamaño / color","테두리 넣기":"Añadir borde","확대 화면은":"La vista ampliada se muestra a","거리 X는":"Desplazamiento X","그룹 사진":"fotos del grupo","그룹 삭제":"Eliminar grupo","그룹 이름":"Nombre del grupo","그림자 색":"Color de sombra","글씨 위치":"Posición del texto","글씨 추가":"Añadir texto","글씨 표시":"Mostrar texto","눈금 높이":"Altura de marcas","다이아몬드":"Rombo","를 적용함":" aplicado","만든 사람":"Autor","머리 크기":"Tamaño de punta","메모 내용":"Nota","바깥 글씨":"Textos","밝기·대비":"Ajuste","배경 박스":"Cuadro de fondo","보정 필요":"Requiere calibración","빈 글씨)":"texto vacío)","빠진 사진":"Fotos excluidas","사진 이름":"Nombre de la foto","사진 정보":"Información de la foto","사진 추가":"Añadir fotos","선형 변환":"estiramiento lineal","순서 바꿈":"Reordenado","시작 머리":"Punta inicial","실제 크기":"Tamaño real","안쪽 여백":"Relleno","양끝 눈금":"Marcas extremas","왼쪽 맞춤":"Alinear a la izquierda","위쪽 눈금":"Marcas superiores","위쪽 맞춤":"Alinear arriba","이 사진만":"solo esta foto","이 사진을":"esta foto","이름 없음":"Sin nombre","작업 열기":"Abrir proyecto","작업 저장":"Guardar proyecto","작업 파일":"Archivo de proyecto","장 포함)":" incluidas)","장에 밝기":" foto(s): brillo","장에 적용":" foto(s)","저장 폴더":"Carpeta de destino","정렬 기준":"Alinear a","최신 버전":"Última versión","측정 길이":"Longitud medida","크기·형태":"Tamaño y estilo","테두리 색":"Color del borde","파일 형식":"Formato de archivo","패널 라벨":"Etiquetas de panel","편집 화면":"Vista de edición","화면 맞춤":"Ajustar","화면 모드":"Tema","확대 방식":"Ampliación","확대 비율":"Zoom","회전 각도":"Ángulo de giro","흐림 정도":"Desenfoque","가운데로":"Centrar","값 확인":"Comprobar valor","글씨 색":"Color del texto","끝 머리":"Punta final","내보내기":"Exportar","라벨 색":"Color de etiqueta","레이아웃":"Composición","보정 전":"Sin calibrar","불러오기":"Cargar","불투명도":"Opacidad","새 그룹":"Nuevo grupo","새 버전":"Nueva versión","선 두께":"Grosor de línea","스케일바":"Barra de escala","시계방향":"en sentido horario","어두운색":"oscuro","에 넣음":" añadidas","에서 뺌":" quitadas","장 선택":" foto(s) seleccionadas","저장함:":"Guardado:","프로그램":"Programa","가운데":"Centro","그림자":"Sombra","기울임":"Cursiva","라이트":"Claro","메모:":"Nota:","밝은색":"claro","배경색":"Fondo","삼각형":"Triángulo","선 색":"Color de línea","선택한":"Seleccionadas","설정창":"Panel de ajustes","세로)":"alto)","스텔스":"Stealth","압축된":"Comprimido","앞으로":"Rehacer","열 수":"Columnas","오른쪽":"Derecha","이미지":"Imagen","자르기":"Recortar","저장소":"Repositorio","저장함":"Guardado","정수배":"Factor entero","지우기":"Borrar","초기화":"Restablecer","테두리":"Borde","펼치기":"Mostrar","화살표":"Flecha","확인됨":"Confirmado","회색값":"Gris","가로":"Ancho","간격":"Separación","거리":"Desplazamiento","굵게":"Negrita","그룹":"Grupo","글꼴":"Fuente","글씨":"Texto","기본":"Predeterminado","기준":"Referencia","길이":"Longitud","내용":"Texto","네모":"Rectángulo","다음":"Siguiente","다크":"Oscuro","단위":"Unidad","닫기":"Cerrar","대비":"Contraste","도구":"Herramienta","도형":"Formas","두께":"Grosor","뒤로":"Deshacer","또는":"o","막대":"Barra","메모":"Nota","밝기":"Brillo","버전":"Versión","보정":"Calibrar","보통":"Mediano","삭제":"Eliminar","선택":"Seleccionar","설정":"Ajustes","세로":"Alto","손상":"dañado","실제":"real","아님":"no","아래":"Abajo","언어":"Idioma","없음":"Ninguno","여백":"Margen","예:":"p. ej.","오차":"error","왼쪽":"Izquierda","우상":"Arriba derecha","우하":"Abajo derecha","원본":"Original","위치":"Posición","이름":"Nombre","이전":"Anterior","있음":"existe","자동":"Automático","작게":"Pequeño","작업":"Proyecto","장)":" foto(s))","장:":" foto(s):","장을":" foto(s)","저장":"Guardar","적용":"Aplicar","전체":"Todo","접기":"Ocultar","정렬":"Alinear","정보":"Información","좌상":"Arriba izquierda","좌하":"Abajo izquierda","중심":"centro","직접":"Manual","추천":"recomendado","축소":"Alejar","출력":"Salida","취소":"Cancelar","커서":"Cursor","크게":"Grande","타원":"Elipse","품질":"Calidad","형식":"Estilo","형태":"Forma","확대":"Acercar","회전":"Girar","개":"","로":"","열":"columnas","원":"Círculo","위":"Arriba","의":"","장":" foto(s)","_rules":[["(\\d+)\\s*장","$1 foto(s)"],["(\\d+)\\s*개","$1"],["([A-Za-z0-9)%\\]])\\s?(의|를|을|가|는|은|로|으로|와|과|에|에서)(?=[\\s.,:)]|$)","$1"],["Nueva versión (\\S+) existe","Nueva versión $1 disponible"],[" a la composición añadidas"," añadidas a la composición"],["\\(fotos (\\d+) incluidas\\)","($1 fotos incluidas)"]],"DPI 정보":"DPI","자르기 상자 안 드래그: 자르기 위치 이동 · 바깥 드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"Arrastrar dentro del recorte: mover recorte · Arrastrar fuera: mover imagen · Rueda: zoom en el cursor · Arrastrar bordes/esquinas del recorte: cambiar tamaño","스케일바를 직접 끌어 위치 조정 (자르기 영역 안) · 자르기 상자 안 드래그: 자르기 위치 이동 · 방향키 1 px 이동":"Arrastra la propia barra de escala para colocarla (dentro del recorte) · Arrastrar dentro del recorte: mover recorte · Flechas: mover 1 px","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 (빈 곳을 끌면 자르기 위치 이동) · Delete: 삭제":"Arrastra para dibujar formas · Herramienta Seleccionar: clic para elegir, arrastrar para mover (arrastrar en vacío mueve el recorte) · Supr: eliminar","실선":"Continua","파선":"Discontinua","점선":"Punteada","선 모양":"Estilo de línea","머리 폭":"Ancho de punta","반시계 방향 90° 회전":"Girar 90° a la izquierda","시계 방향 90° 회전":"Girar 90° a la derecha","회전 0°로 되돌림":"Restablecer giro a 0°","길이 ":"longitud "},"ja":{"레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.":"レイアウト画面で文字をドラッグすると手動位置になり、写真の端・中央・間隔の位置に近づくと自動で揃います（Altを押しながらドラッグで自由に移動）。整列ボタンは基準（写真全体または選択した写真）の内側に「写真との間隔」だけ離して揃えます。サイズはセル幅に対する%です。","끌어서 그림 (Shift: 화살표는 45° 단위, 네모·타원은 정사각형·원). 선택 도구로 도형을 누르면 고르고, 끌면 이동, 끝점·모서리 점을 끌면 크기 조절. Delete: 삭제, Esc: 선택 해제. 선 두께는 이 사진의 출력 크기 기준 px임.":"ドラッグで描画（Shift：矢印は45°刻み、四角・楕円は正方形・円）。選択ツールで図形をクリックして選択、ドラッグで移動、端点・角の点をドラッグでサイズ変更。Delete：削除、Esc：選択解除。線の太さはこの写真の出力サイズ基準のpxです。","모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)":"辺・角をドラッグ：サイズ変更 · 枠をドラッグ：移動 · 上の丸をドラッグ：回転（Shift：15°刻み）· 矢印キー：1 px移動 · Q/E：0.1°回転（Shift：1°）","부드럽게 확대: 화소수는 늘지만 원본에 없던 세부 구조가 생기지는 않음(보간). 저널의 해상도 요건을 맞추는 용도임. 스케일바와 글씨는 출력 해상도에서 새로 그려 선명함.":"スムーズ拡大：画素数は増えますが、元にない細部は生まれません（補間）。ジャーナルの解像度要件を満たすための機能です。スケールバーと文字は出力解像度で描き直すため鮮明です。","설치 파일을 받은 뒤 실행. 처음 실행할 때 보안 경고가 뜨면 “추가 정보 → 실행”(Windows) 또는 “확인 없이 열기”(macOS) 선택.":"インストーラーをダウンロードして実行。初回起動時にセキュリティ警告が出たら「詳細情報 → 実行」（Windows）または「このまま開く」（macOS）を選択。","저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.":"保存時にピクセル値が変わります（元画像と異なる）。写真全体に同じ線形変換を適用します。比較する写真には同じ値の使用を推奨。","클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.":"クリックで間の写真をすべて選択。レイアウト画面と画像リストの両方で可能。外した写真は画像リストから選んで戻します。","이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.":"この画面では直接保存できません。各画像を右クリックして「名前を付けて画像を保存」を選択。","는 정수배가 아니라 픽셀이 고르지 않게 복제됨. “정수배로 맞춤”을 켜거나 “부드럽게” 사용 권장 (이 이미지는":"は整数倍ではないため、ピクセルが不均一に複製されます。「整数倍に合わせる」をオンにするか「スムーズ」を推奨（この画像は","회전된 자르기 영역이 원본 밖으로 나감. 빈 곳은 검은색으로 채워지므로 자르기 크기를 줄이거나 각도 조정 필요.":"回転した切り抜き範囲が元画像の外に出ています。空白は黒で埋まるため、切り抜きサイズを小さくするか角度を調整してください。","사진 가장자리 안쪽에 그림 (출력 크기는 그대로). 두께는 4. 스케일바의 “출력 크기에 비례” 설정을 따름.":"写真の端の内側に描画（出力サイズはそのまま）。太さは「4. スケールバー」の「出力サイズに比例」設定に従います。","드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"ドラッグ：画像移動 · ホイール：マウス位置で拡大/縮小 · 切り抜き枠の辺・角をドラッグ：サイズ変更","임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.":"任意角度の回転：ピクセル値を補間で再計算します。回転してもnm/pxは変わらないため、スケールバーは正確です。","사진 위에 화살표·네모·타원을 그림. 이 사진에만 들어가고, 저장 파일과 레이아웃에도 들어감.":"写真の上に矢印・四角・楕円を描きます。この写真のみに入り、保存ファイルとレイアウトにも含まれます。","손실 압축이라 저장할 때 화질이 떨어짐. 데이터 분석·투고용으로는 PNG나 TIFF 권장.":"非可逆圧縮のため保存時に画質が落ちます。データ解析・投稿用にはPNGかTIFFを推奨。","스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동":"スケールバーをドラッグして位置指定（空白をクリック：その位置へ移動）· 矢印キーで1 px移動","이 탭에서는 사진 위의 스케일바를 드래그해 위치를 옮길 수 있음 (방향키: 1 px).":"このタブでは写真上のスケールバーをドラッグして移動できます（矢印キー：1 px）。","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 · Delete: 삭제":"ドラッグで図形を描画 · 選択ツール：クリックで選択、ドラッグで移動 · Delete：削除","자르기 크기는 같은 그룹의 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"切り抜きサイズは同じグループの写真で共通、位置と回転は写真ごとに保存されます。","기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정":"既存スケールの一端からもう一端までドラッグ · 矢印キーで端点を1 px調整","굵기·글씨·여백을 출력 크기에 비례 (배율이 달라도 같은 비율로 보임)":"太さ・文字・余白を出力サイズに比例（サイズが違っても同じ比率で表示）","보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.":"校正済みの写真がありません。写真を追加して「1. 校正」を終えるとここに並びます。","원본보다 작게 축소되어 세부 정보가 줄어듦. 원본이나 더 큰 값 권장.":"元より小さく縮小され、細部が失われます。元サイズかより大きい値を推奨。","이 사진에만 적용됨. 비교할 사진에 같은 값을 쓰려면 아래 버튼 사용.":"この写真のみに適用。比較する写真に同じ値を使うには下のボタンを使用。","이 화면에서는 ZIP 저장이 꺼져 있음. 이미지를 하나씩 저장해야 함.":"この画面ではZIP保存がオフです。画像を1枚ずつ保存してください。","지금 작업이 닫힘. 저장하지 않은 내용은 사라짐. 계속하려면 다시 누름":"現在の作業が閉じられ、保存していない内容は失われます。続けるにはもう一度クリック","가 아래쪽. 흐림 0이면 선명한 그림자. 배경 박스에는 적용 안 됨.":"は下方向。ぼかし0でくっきりした影。背景ボックスには適用されません。","무손실 압축. 화질 손실이 없고 대부분의 프로그램에서 열림 (권장).":"可逆圧縮。画質の劣化がなく、ほとんどのソフトで開けます（推奨）。","사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.":"写真を追加」をクリックするか、写真を画面にドラッグ＆ドロップすると追加されます。","스케일바 글씨의 숫자는 읽지 못함. 기존 스케일 값 직접 확인 필요.":"スケールバーの数字を読み取れませんでした。既存スケール値を手動で確認してください。","이 화면에서는 TIFF를 직접 받을 수 없어 ZIP으로 묶어 저장됨.":"この画面ではTIFFを直接ダウンロードできないため、ZIPにまとめて保存されます。","자동 감지 실패. “드래그로 직접 측정”으로 스케일 양끝 지정 필요.":"自動検出に失敗。「ドラッグで手動測定」でスケールの両端を指定してください。","지금 편집 상태와 원본 사진을 작업 파일(.mgproj) 하나로 저장":"現在の編集状態と元の写真を1つの作業ファイル（.mgproj）に保存","스케일바를 자동으로 찾지 못함. 스케일 양끝을 드래그해 측정 필요.":"スケールバーを自動で検出できませんでした。スケールの両端をドラッグして測定してください。","가장 가까운 정수배로 맞춤 (픽셀 복제와 함께 쓰면 무손실 확대)":"最も近い整数倍に合わせる（ピクセル複製と併用で可逆拡大）","글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.":"文字なし。「文字を追加」をクリックするか、下に内容を入力すると作成されます。","옮김 (설정은 지금 사진의 그룹에서 복사). 그룹 이름 입력 가능":"移動（設定は現在の写真のグループからコピー）。グループ名を入力できます","기준임. 출력 크기가 다른 이미지에는 같은 비율로 자동 조정됨.":"基準です。出力サイズが異なる画像には同じ比率で自動調整されます。","다름. 사진 크기가 바뀌었을 수 있어 스케일바 측정값을 유지함.":"異なります。写真サイズが変更された可能性があるため、スケールバーの測定値を維持します。","원본 해상도: 원본 픽셀을 그대로 사용 (보간 없음, 무손실).":"元の解像度：元のピクセルをそのまま使用（補間なし、可逆）。","장을 “사진 추가”로 선택하거나 끌어다 놓으면 설정이 복원됨:":"枚を「写真を追加」で選ぶかドラッグすると設定が復元されます：","그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"グループの写真で共通、位置と回転は写真ごとに保存されます。","무압축 무손실. 회색조 이미지는 8-bit 회색조로 저장됨.":"無圧縮・可逆。グレースケール画像は8-bitグレースケールで保存されます。","그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜":"グループへ移動：切り抜きサイズ・スケールバーがグループ設定になります","다운로드 링크가 아직 설정되지 않음 (config.js).":"ダウンロードリンクがまだ設定されていません（config.js）。","를 읽어 기존 스케일 값 칸에 입력함. 맞는지 확인 필요.":"を読み取り、既存スケール値に入力しました。正しいか確認してください。","단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).":"単位の回転：ピクセルをそのまま移動するため補間なし（可逆）。","를 적용함. 원본 해상도 그대로인 사진에서만 맞는 값임.":"を適用。元の解像度の写真でのみ正しい値です。","저장해 둔 작업 파일(.mgproj)을 열어 이어서 편집":"保存した作業ファイル（.mgproj）を開いて編集を続ける","홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨":"ホームページの「アプリをダウンロード」から入手してインストールすると更新されます","단, 이 사진은 밝기·대비가 적용되어 픽셀값이 바뀜.":"ただし、この写真は明るさ・コントラストが適用されピクセル値が変わります。","도형 없음. 도구를 고르고 사진 위에서 끌어서 그림.":"図形なし。ツールを選んで写真の上でドラッグして描画。","선택한 사진이 레이아웃에 없어 사진 묶음 전체에 맞춤":"選択した写真がレイアウトにないため、写真全体に揃えました","이름은 저장 파일 이름에도 쓰임 · Enter: 저장":"名前は保存ファイル名にも使われます · Enter：保存","기존 스케일바의 px 길이와 값을 입력하면 계산됨.":"既存スケールバーのpx長さと値を入力すると計算されます。","레이아웃 미리보기 (사진을 누르면 그 사진을 편집)":"レイアウトのプレビュー（写真をクリックで編集）","휠: 마우스 위치 기준 확대/축소 · 드래그: 이동":"ホイール：マウス位置で拡大/縮小 · ドラッグ：移動","간단한 메모 (예: 샘플 조건, 대표 사진 후보)":"簡単なメモ（例：サンプル条件、代表写真の候補）","로 늘려 원본 값이 바뀌지 않음 (무손실 확대).":"に拡大するため元の値は変わりません（可逆拡大）。","원본 스케일에 적힌 값을 확인하고, 다르면 수정.":"元のスケールに書かれた値を確認し、異なれば修正。","쪽이 메타데이터와 더 잘 맞아 그 값을 사용함.":"の方がメタデータとよく一致するため、その値を使用します。","확대/축소 · 0: 화면 맞춤 · Esc: 닫기":"拡大/縮小 · 0：画面に合わせる · Esc：閉じる","모든 이미지에 같은 px 값이 그대로 적용됨.":"すべての画像に同じpx値がそのまま適用されます。","아래 px 값은 현재 이미지의 출력(짧은 변":"下のpx値は現在の画像の出力（短辺","장: “사진 추가”로 선택하면 설정이 복원됨":"枚：「写真を追加」で選ぶと設定が復元されます","드래그 또는 휠 버튼 드래그: 이미지 이동":"ドラッグまたはホイールボタンドラッグ：画像移動","로 줄여 표시 (저장 파일은 원래 크기)":"に縮小して表示（保存ファイルは元のサイズ）","원본보다 커서 원본 크기로 제한됨 (최대":"元より大きいため元サイズに制限（最大","스케일 한쪽 끝에서 다른 끝까지 드래그":"スケールの一端からもう一端までドラッグ","와 달라 저장된 설정을 적용하지 않음.":"）と異なるため、保存された設定を適用しませんでした。","작업 파일 읽음: 원본 사진 추가 필요":"作業ファイルを読み込み：元の写真を追加してください","장 있음. 다시 누르면 그대로 저장됨.":"枚あります。もう一度クリックするとそのまま保存されます。","저장할 작업 없음 (사진을 먼저 추가)":"保存する作業がありません（先に写真を追加）","같은 그룹의 사진에 공통으로 적용됨.":"同じグループの写真に共通で適用されます。","배율이나 스케일 값이 다를 수 있음.":"倍率やスケール値が異なる可能性があります。","자동 (숫자만 입력하면 단위가 붙음)":"自動（数字だけ入力すると単位が付きます）","개 · 양 끝 눈금의 바깥쪽 끝~끝":"本 · 両端の目盛りの外側端〜端","그룹 사진은 스케일바 없이 저장됨.":"グループの写真はスケールバーなしで保存されます。","다운로드 링크가 아직 설정되지 않음":"ダウンロードリンクがまだ設定されていません","먼저 바깥 글씨 내용을 입력해야 함":"先に外側の文字の内容を入力してください","장: 여러 그룹 (옮길 그룹 선택)":"枚：複数のグループ（移動先のグループを選択）","휠 또는 오른쪽 위 바: 확대/축소":"ホイールまたは右上のバー：拡大/縮小","내보내기에서 해상도를 낮춰야 함.":"書き出しで解像度を下げてください。","라벨 크기는 칸 가로 대비 %임.":"ラベルサイズはセル幅に対する%です。","이 브라우저에서는 저장할 수 없음":"このブラウザでは保存できません","이전 이미지와 스케일 길이가 다름":"前の画像とスケールの長さが異なります","메타데이터(PixelSize)를":"メタデータ（PixelSize）を","스케일 값 확인 안 된 이미지가":"スケール値が未確認の画像が","스케일바가 출력 이미지보다 큼.":"スケールバーが出力画像より大きいです。","이 프로그램의 작업 파일이 아님":"このプログラムの作業ファイルではありません","장은 레이아웃에 들어가지 않음.":"枚はレイアウトに含まれません。","해석 라이브러리를 불러오지 못함":"解析ライブラリを読み込めませんでした","라벨 표시 (a, b, c…)":"ラベル表示（a, b, c…）","모든 사진에 같은 테두리 적용":"すべての写真に同じ枠を適用","스케일 값 확인 안 된 이미지":"スケール値が未確認の画像","여기에 놓기 (여러 장 가능)":"ここにドロップ（複数可）","작업 파일을 읽음. 원본 사진":"作業ファイルを読み込みました。元の写真","클릭: 사이의 사진 모두 선택":"クリック：間の写真をすべて選択","픽셀 복제: 각 픽셀을 그대로":"ピクセル複製：各ピクセルをそのまま","를 사용함 (눈금 중심~중심":"を使用（目盛り中心〜中心","보정값을 이 이미지에 적용함":"校正値をこの画像に適用しました","작업 저장 중… (원본 사진":"作業を保存中…（元の写真","측정 중 (Esc: 끝내기)":"測定中（Esc：終了）","픽셀 복제 (nearest)":"ピクセル複製（nearest）","그림자 사용 (막대·글씨)":"影を使用（バー・文字）","너무 커서 저장할 수 없음":"大きすぎて保存できません","모든 사진에 같은 값 적용":"すべての写真に同じ値を適用","부드럽게 (bicubic)":"スムーズ（bicubic）","아래 가운데 (사진 바깥)":"下中央（写真の外）","아래 오른쪽 (사진 바깥)":"右下（写真の外）","자르기 크기·스케일바 공유":"切り抜きサイズ・スケールバーを共有","작업 파일 다운로드 시작함":"作業ファイルのダウンロードを開始しました","작업 파일을 열 수 없음:":"作業ファイルを開けません：","작업 파일을 읽을 수 없음":"作業ファイルを読み込めません","장에 같은 테두리를 적용함":"枚に同じ枠を適用しました","저장 폴더를 선택하지 않음":"保存フォルダーが選択されていません","정수 px 반올림 후 실제":"整数pxに丸めた後の実際の値","확대해서 끝점 확인 필요.":"拡大して端点を確認してください。","삭제할 보정값 선택 필요":"削除する校正値を選択してください","선택 도구로 눌러서 고름":"選択ツールでクリックして選択","스케일바는 찾지 못했지만":"スケールバーは見つかりませんでしたが","아래 왼쪽 (사진 바깥)":"左下（写真の外）","용 다운로드 (.dmg)":"版ダウンロード（.dmg）","용 다운로드 (.exe)":"版ダウンロード（.exe）","위 가운데 (사진 바깥)":"上中央（写真の外）","위 오른쪽 (사진 바깥)":"右上（写真の外）","이 사진 도형 모두 삭제":"この写真の図形をすべて削除","잠시 후 다시 시도 필요":"しばらくしてから再試行してください","장)에 공통으로 적용됨.":"枚）に共通で適用されます。","줄바꿈 · Esc: 취소":"改行 · Esc：キャンセル","직접 (끌기·정렬 버튼)":"手動（ドラッグ・整列ボタン）","클릭: 하나씩 추가 선택":"クリック：1枚ずつ追加選択","다시 실행할 작업 없음":"やり直す操作がありません","로 계산한 스케일바 값":"）で計算したスケールバーの値","모든 이미지 확인 완료":"すべての画像を確認しました","복사할 수 없는 환경임":"コピーできない環境です","와 일치해서 스케일 값":"と一致するためスケール値","원래 위치에 없는 사진":"元の場所にない写真","위 왼쪽 (사진 바깥)":"左上（写真の外）","이 이미지에만 적용됨.":"この画像のみに適用されます。","자르기 사용을 켜야 함":"切り抜きをオンにしてください","작업 파일 읽음 (사진":"作業ファイルを読み込み（写真","작업 파일의 사진 크기":"作業ファイルの写真サイズ","장에 같은 테두리 적용":"枚に同じ枠を適用","개 파일을 열지 못함":"個のファイルを開けませんでした","눈금자형 감지: 눈금":"目盛り型を検出：目盛り","메타데이터(.txt)":"メタデータ（.txt）","보정 후 사용 가능.":"校正後に使用できます。","스케일바를 찾지 못함":"スケールバーが見つかりません","열 간격 / 행 간격":"列の間隔 / 行の間隔","자르기 안 함: 전체":"切り抜きなし：全体","작업 파일에서 복원)":"作業ファイルから復元）","장 다시 불러오는 중":"枚を再読み込み中","장은 저장에서 빠짐.":"枚は保存から除外されます。","전체 저장 (ZIP)":"すべて保存（ZIP）","전체 저장 (폴더에)":"すべて保存（フォルダーへ）","처음 저장할 때 선택":"最初の保存時に選択","확대 화면 만드는 중":"拡大画面を作成中","확인 → 다음 이미지":"確認 → 次の画像","회전 (이 이미지만)":"回転（この画像のみ）","굵기 / 눈금 높이":"太さ / 目盛りの高さ","그룹 삭제: 사진은":"グループを削除：写真は","다음 이미지 (])":"次の画像（]）","드래그로 직접 측정":"ドラッグで手動測定","레이아웃 만드는 중":"レイアウトを作成中","레이아웃 확대 보기":"レイアウト拡大表示","레이아웃이 너무 큼":"レイアウトが大きすぎます","를 눌러도 확인됨.":"を押しても確認されます。","막대 색 / 외곽선":"バーの色 / 輪郭","보정된 이미지 없음":"校正済みの画像がありません","사진을 추가해 시작":"写真を追加して開始","여러 장 선택 해제":"複数選択を解除","이미지 목록 펼치기":"画像リストを開く","이전 이미지 ([)":"前の画像（[）","작업 파일 여는 중":"作業ファイルを開いています","측정 시 수평 고정":"測定時に水平固定","현미경 사진 편집기":"顕微鏡写真エディター","가 오른쪽, Y는":"は右、Yは","가로 가운데 맞춤":"左右中央揃え","개 파일 저장함:":"個のファイルを保存：","되돌릴 작업 없음":"元に戻す操作がありません","뒤로 (남은 단계":"元に戻す（残り","레이아웃에서 빼기":"レイアウトから外す","를 자동 입력함.":"を自動入力しました。","모든 이미지 공통":"すべての画像で共通","보정 후 계산됨.":"校正後に計算されます。","보정된 사진 없음":"校正済みの写真がありません","새 그룹을 만들고":"新しいグループを作成し","색 / 안쪽 여백":"色 / 内側の余白","세로 가운데 맞춤":"上下中央揃え","스케일 다시 감지":"スケールを再検出","열 간격 (가로)":"列の間隔（横）","이 이미지만 저장":"この画像のみ保存","이미지 목록 접기":"画像リストを閉じる","이전/다음 이미지":"前/次の画像","장 설정값 복사함":"枚の設定値をコピーしました","저장할 폴더 선택":"保存フォルダーを選択","출력 이미지에서:":"出力画像で：","해상도 (화소수)":"解像度（画素数）","행 간격 (세로)":"行の間隔（縦）","고른 글씨 삭제":"選んだ文字を削除","고른 도형 삭제":"選んだ図形を削除","기존 스케일 값":"既存のスケール値","내장 메타데이터":"埋め込みメタデータ","눈금 중심~중심":"目盛り中心〜中心","다운로드 시작함":"ダウンロードを開始しました","레이아웃에 넣기":"レイアウトに入れる","먼저 보정 필요":"先に校正が必要です","배경 박스 사용":"背景ボックスを使用","사진 묶음 전체":"写真全体","사진 이름·메모":"写真の名前・メモ","선 색 / 두께":"線の色 / 太さ","스케일바 없음:":"スケールバーなし：","아직 없는 사진":"まだない写真","원본 스케일 값":"元のスケール値","이 사진의 그룹":"この写真のグループ","이 사진의 도형":"この写真の図形","이 이미지 중심":"この画像の中心","이름 입력 필요":"名前を入力してください","작업 파일 열기":"作業ファイルを開く","정사각형 (가로":"正方形（横","준비 시간 초과":"準備がタイムアウトしました","클릭으로 하나씩":"クリックで1枚ずつ","가장자리 여백":"端の余白","결과 미리보기":"結果プレビュー","그룹으로 옮김":"グループへ移動","긴 변 기준)":"長辺基準）","대비 슬라이더":"コントラストスライダー","레이아웃 닫기":"レイアウトを閉じる","레이아웃 저장":"レイアウトを保存","레이아웃 제외":"レイアウトから除外","레이아웃 편집":"レイアウト編集","바깥 글씨 색":"外側の文字の色","밝기 슬라이더":"明るさスライダー","설정창 펼치기":"設定パネルを開く","스케일 감지:":"スケール検出：","스케일 미지정":"スケール未設定","스케일바 글씨":"スケールバーの文字","스케일바 넣기":"スケールバーを入れる","스케일바 없음":"スケールバーなし","자르기 크기는":"切り抜きサイズは","작업 복원함:":"作業を復元：","장 · 보정됨":"枚 · 校正済み","장 순서 바꿈":"枚の順序を変更","장을 레이아웃":"枚をレイアウト","저장 준비 중":"保存の準備中","저장된 보정값":"保存された校正値","크기 / 간격":"サイズ / 間隔","프로그램 다운":"アプリをダウンロード","프로그램 정보":"プログラム情報","현재 값 저장":"現在の値を保存","가 표준값과":"が標準値と","고른 도형:":"選んだ図形：","그림자 거리":"影の距離","글꼴 / 색":"フォント / 色","기본 크기로":"標準サイズに戻す","다음 이미지":"次の画像","두께 / 색":"太さ / 色","로 인쇄하면":"で印刷すると","막대 감지:":"バーを検出：","보간 없음)":"補間なし）","보정 안 된":"未校正の","보정값 없음":"校正値なし","사진과 간격":"写真との間隔","색 / 흐림":"色 / ぼかし","선택한 사진":"選択した写真","설정값 복사":"設定値をコピー","설정창 접기":"設定パネルを閉じる","아래쪽 맞춤":"下揃え","열린 화살표":"開いた矢印","예시 이미지":"サンプル画像","오른쪽 맞춤":"右揃え","외곽선 두께":"輪郭の太さ","이 이미지:":"この画像：","이미지 목록":"画像リスト","이미지 선택":"画像を選択","이미지 저장":"画像を保存","이전 이미지":"前の画像","자르기 사용":"切り抜きを使用","작업 저장함":"作業を保存しました","장 처리 중":"枚を処理中","장에서 읽음":"枚から読み込み","저장 취소됨":"保存をキャンセルしました","출력 해상도":"出力解像度","크기 / 색":"サイズ / 色","테두리 넣기":"枠を入れる","확대 화면은":"拡大画面は","거리 X는":"距離Xは","그룹 사진":"グループの写真","그룹 삭제":"グループを削除","그룹 이름":"グループ名","그림자 색":"影の色","글씨 위치":"文字の位置","글씨 추가":"文字を追加","글씨 표시":"文字を表示","눈금 높이":"目盛りの高さ","다이아몬드":"ひし形","를 적용함":"を適用","만든 사람":"作成者","머리 크기":"矢じりのサイズ","메모 내용":"メモ内容","바깥 글씨":"外側の文字","밝기·대비":"明るさ調整","배경 박스":"背景ボックス","보정 필요":"校正が必要","빈 글씨)":"空の文字）","빠진 사진":"外した写真","사진 이름":"写真の名前","사진 정보":"写真情報","사진 추가":"写真を追加","선형 변환":"線形変換","순서 바꿈":"順序を変更","시작 머리":"始点の矢じり","실제 크기":"実際のサイズ","안쪽 여백":"内側の余白","양끝 눈금":"両端の目盛り","왼쪽 맞춤":"左揃え","위쪽 눈금":"上の目盛り","위쪽 맞춤":"上揃え","이 사진만":"この写真のみ","이 사진을":"この写真を","이름 없음":"名前なし","작업 열기":"作業を開く","작업 저장":"作業を保存","작업 파일":"作業ファイル","장 포함)":"枚を含む）","장에 밝기":"枚に明るさ","장에 적용":"枚に適用","저장 폴더":"保存フォルダー","정렬 기준":"整列の基準","최신 버전":"最新バージョン","측정 길이":"測定長さ","크기·형태":"サイズ・形","테두리 색":"枠の色","파일 형식":"ファイル形式","패널 라벨":"パネルラベル","편집 화면":"編集画面","화면 맞춤":"画面に合わせる","화면 모드":"画面モード","확대 방식":"拡大方式","확대 비율":"拡大率","회전 각도":"回転角度","흐림 정도":"ぼかしの強さ","가운데로":"中央へ","값 확인":"値を確認","글씨 색":"文字の色","끝 머리":"終点の矢じり","내보내기":"書き出し","라벨 색":"ラベルの色","레이아웃":"レイアウト","보정 전":"校正前","불러오기":"読み込み","불투명도":"不透明度","새 그룹":"新しいグループ","새 버전":"新しいバージョン","선 두께":"線の太さ","스케일바":"スケールバー","시계방향":"時計回り","어두운색":"暗い色","에 넣음":"に追加","에서 뺌":"から除外","장 선택":"枚を選択","저장함:":"保存：","프로그램":"プログラム","가운데":"中央","그림자":"影","기울임":"斜体","라이트":"ライト","메모:":"メモ：","밝은색":"明るい色","배경색":"背景色","삼각형":"三角形","선 색":"線の色","선택한":"選択した","설정창":"設定パネル","세로)":"縦）","스텔스":"ステルス","압축된":"圧縮された","앞으로":"やり直す","열 수":"列数","오른쪽":"右","이미지":"画像","자르기":"切り抜き","저장소":"リポジトリ","저장함":"保存しました","정수배":"整数倍","지우기":"消去","초기화":"リセット","테두리":"枠","펼치기":"開く","화살표":"矢印","확인됨":"確認済み","회색값":"グレー値","가로":"横","간격":"間隔","거리":"距離","굵게":"太字","그룹":"グループ","글꼴":"フォント","글씨":"文字","기본":"基本","기준":"基準","길이":"長さ","내용":"内容","네모":"四角","다음":"次へ","다크":"ダーク","단위":"単位","닫기":"閉じる","대비":"コントラスト","도구":"ツール","도형":"図形","두께":"太さ","뒤로":"元に戻す","또는":"または","막대":"バー","메모":"メモ","밝기":"明るさ","버전":"バージョン","보정":"校正","보통":"標準","삭제":"削除","선택":"選択","설정":"設定","세로":"縦","손상":"破損","실제":"実際","아님":"ではありません","아래":"下","언어":"言語","없음":"なし","여백":"余白","예:":"例：","오차":"誤差","왼쪽":"左","우상":"右上","우하":"右下","원본":"元画像","위치":"位置","이름":"名前","이전":"前へ","있음":"あり","자동":"自動","작게":"小","작업":"作業","장)":"枚）","장:":"枚：","장을":"枚を","저장":"保存","적용":"適用","전체":"全体","접기":"閉じる","정렬":"整列","정보":"情報","좌상":"左上","좌하":"左下","중심":"中心","직접":"手動","추천":"推奨","축소":"縮小","출력":"出力","취소":"キャンセル","커서":"カーソル","크게":"大","타원":"楕円","품질":"品質","형식":"形式","형태":"形","확대":"拡大","회전":"回転","개":"個","로":"","열":"列","원":"円","위":"上","의":"の","장":"枚","_rules":[["(\\d+)\\s*장","$1枚"],["(\\d+)\\s*개","$1個"],["([A-Za-z0-9)%\\]])\\s?(를|을|가|는|은|와|과)(?=[\\s.,:)]|$)","$1"],["([A-Za-z0-9)%\\]])\\s?(의)(?=[\\s.,:)]|$)","$1の"],["([A-Za-z0-9)%\\]])\\s?(로|으로)(?=[\\s.,:)]|$)","$1に"],["([A-Za-z0-9)%\\]])\\s?(에서)(?=[\\s.,:)]|$)","$1で"],["([A-Za-z0-9)%\\]])\\s?(에)(?=[\\s.,:)]|$)","$1に"],["新しいバージョン (\\S+) あり","新しいバージョン $1 があります"]],"DPI 정보":"DPI","자르기 상자 안 드래그: 자르기 위치 이동 · 바깥 드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"切り抜き枠の内側をドラッグ：切り抜き位置を移動 · 外側をドラッグ：画像移動 · ホイール：マウス位置で拡大/縮小 · 切り抜き枠の辺・角をドラッグ：サイズ変更","스케일바를 직접 끌어 위치 조정 (자르기 영역 안) · 자르기 상자 안 드래그: 자르기 위치 이동 · 방향키 1 px 이동":"スケールバーを直接ドラッグして位置調整（切り抜き範囲内）· 切り抜き枠の内側をドラッグ：切り抜き位置を移動 · 矢印キーで1 px移動","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 (빈 곳을 끌면 자르기 위치 이동) · Delete: 삭제":"ドラッグで図形を描画 · 選択ツール：クリックで選択、ドラッグで移動（空白をドラッグすると切り抜き位置を移動）· Delete：削除","실선":"実線","파선":"破線","점선":"点線","선 모양":"線の種類","머리 폭":"矢じりの幅","반시계 방향 90° 회전":"反時計回りに90°回転","시계 방향 90° 회전":"時計回りに90°回転","회전 0°로 되돌림":"回転を0°に戻す","길이 ":"長さ "},"zh":{"레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.":"在布局窗口拖动文字会改为手动位置，靠近照片边缘、中心或间距位置时自动对齐（按住 Alt 拖动可自由移动）。对齐按钮会将文字放在基准（全部照片或所选照片）内侧，并留出“与照片的间距”。大小为格子宽度的百分比。","끌어서 그림 (Shift: 화살표는 45° 단위, 네모·타원은 정사각형·원). 선택 도구로 도형을 누르면 고르고, 끌면 이동, 끝점·모서리 점을 끌면 크기 조절. Delete: 삭제, Esc: 선택 해제. 선 두께는 이 사진의 출력 크기 기준 px임.":"拖动即可绘制（Shift：箭头按 45° 步进，矩形/椭圆为正方形/圆）。用选择工具点击图形即可选中，拖动可移动，拖动端点或角点可调整大小。Delete：删除，Esc：取消选择。线宽以此照片输出尺寸的 px 为准。","모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)":"拖动边/角：调整大小 · 拖动框：移动 · 拖动上方圆点：旋转（Shift：15° 步进）· 方向键：移动 1 px · Q/E：旋转 0.1°（Shift：1°）","부드럽게 확대: 화소수는 늘지만 원본에 없던 세부 구조가 생기지는 않음(보간). 저널의 해상도 요건을 맞추는 용도임. 스케일바와 글씨는 출력 해상도에서 새로 그려 선명함.":"平滑放大：像素数增加，但不会产生原图没有的细节（插值）。用于满足期刊的分辨率要求。比例尺和文字按输出分辨率重新绘制，保持清晰。","설치 파일을 받은 뒤 실행. 처음 실행할 때 보안 경고가 뜨면 “추가 정보 → 실행”(Windows) 또는 “확인 없이 열기”(macOS) 선택.":"下载安装程序后运行。首次运行出现安全警告时，选择“更多信息 → 仍要运行”（Windows）或“仍要打开”（macOS）。","저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.":"保存时像素值会改变（与原图不同）。对整张照片应用相同的线性变换。建议对比的照片使用相同数值。","클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.":"点击可选中之间的所有照片。布局窗口和图像列表都可使用。已排除的照片可从图像列表中重新加入。","이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.":"此界面无法直接保存。请右键点击每张图像，选择“图片另存为”。","는 정수배가 아니라 픽셀이 고르지 않게 복제됨. “정수배로 맞춤”을 켜거나 “부드럽게” 사용 권장 (이 이미지는":"不是整数倍，像素会被不均匀地复制。建议开启“对齐到整数倍”或使用“平滑”（此图像为","회전된 자르기 영역이 원본 밖으로 나감. 빈 곳은 검은색으로 채워지므로 자르기 크기를 줄이거나 각도 조정 필요.":"旋转后的裁剪区域超出原图。空白处将填充为黑色，请缩小裁剪尺寸或调整角度。","사진 가장자리 안쪽에 그림 (출력 크기는 그대로). 두께는 4. 스케일바의 “출력 크기에 비례” 설정을 따름.":"绘制在照片边缘内侧（输出尺寸不变）。粗细遵循“4. 比例尺”中的“与输出尺寸成比例”设置。","드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"拖动：移动图像 · 滚轮：以鼠标位置缩放 · 拖动裁剪框边/角：调整大小","임의 각도 회전: 픽셀값을 보간으로 다시 계산함. 회전해도 nm/px는 그대로라 스케일바는 정확함.":"任意角度旋转：像素值通过插值重新计算。旋转后 nm/px 不变，比例尺依然准确。","사진 위에 화살표·네모·타원을 그림. 이 사진에만 들어가고, 저장 파일과 레이아웃에도 들어감.":"在照片上绘制箭头、矩形和椭圆。仅应用于此照片，并包含在保存文件和布局中。","손실 압축이라 저장할 때 화질이 떨어짐. 데이터 분석·투고용으로는 PNG나 TIFF 권장.":"有损压缩，保存时画质会下降。用于数据分析和投稿时建议使用 PNG 或 TIFF。","스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동":"拖动比例尺指定位置（点击空白处：移到该位置）· 方向键移动 1 px","이 탭에서는 사진 위의 스케일바를 드래그해 위치를 옮길 수 있음 (방향키: 1 px).":"在此标签页中可拖动照片上的比例尺来移动（方向键：1 px）。","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 · Delete: 삭제":"拖动绘制图形 · 选择工具：点击选中，拖动移动 · Delete：删除","자르기 크기는 같은 그룹의 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"裁剪尺寸在同组照片中共用，位置和旋转按每张照片单独保存。","기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정":"从原比例尺一端拖到另一端 · 方向键将端点调整 1 px","굵기·글씨·여백을 출력 크기에 비례 (배율이 달라도 같은 비율로 보임)":"粗细、文字和边距与输出尺寸成比例（尺寸不同也显示相同比例）","보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.":"没有已校准的照片。添加照片并完成“1. 校准”后会显示在这里。","원본보다 작게 축소되어 세부 정보가 줄어듦. 원본이나 더 큰 값 권장.":"比原图小，细节会丢失。建议使用原图或更大的值。","이 사진에만 적용됨. 비교할 사진에 같은 값을 쓰려면 아래 버튼 사용.":"仅应用于此照片。如需对比照片使用相同数值，请用下方按钮。","이 화면에서는 ZIP 저장이 꺼져 있음. 이미지를 하나씩 저장해야 함.":"此界面已关闭 ZIP 保存。请逐张保存图像。","지금 작업이 닫힘. 저장하지 않은 내용은 사라짐. 계속하려면 다시 누름":"当前工作将被关闭，未保存的内容会丢失。再次点击以继续","가 아래쪽. 흐림 0이면 선명한 그림자. 배경 박스에는 적용 안 됨.":"为向下。模糊为 0 时阴影清晰。不应用于背景框。","무손실 압축. 화질 손실이 없고 대부분의 프로그램에서 열림 (권장).":"无损压缩。画质无损，大多数程序都能打开（推荐）。","사진 추가”를 누르거나 사진 여러 장을 화면에 끌어다 놓으면 추가됨.":"添加照片”，或将多张照片拖到窗口中即可添加。","스케일바 글씨의 숫자는 읽지 못함. 기존 스케일 값 직접 확인 필요.":"无法读取比例尺上的数字。请手动确认原比例尺数值。","이 화면에서는 TIFF를 직접 받을 수 없어 ZIP으로 묶어 저장됨.":"此界面无法直接下载 TIFF，将打包为 ZIP 保存。","자동 감지 실패. “드래그로 직접 측정”으로 스케일 양끝 지정 필요.":"自动检测失败。请用“拖动手动测量”标出比例尺两端。","지금 편집 상태와 원본 사진을 작업 파일(.mgproj) 하나로 저장":"将当前编辑状态和原始照片保存为一个工作文件（.mgproj）","스케일바를 자동으로 찾지 못함. 스케일 양끝을 드래그해 측정 필요.":"未能自动找到比例尺。请拖动比例尺两端进行测量。","가장 가까운 정수배로 맞춤 (픽셀 복제와 함께 쓰면 무손실 확대)":"对齐到最接近的整数倍（与像素复制一起使用可无损放大）","글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.":"没有文字。点击“添加文字”或在下方输入内容即可创建。","옮김 (설정은 지금 사진의 그룹에서 복사). 그룹 이름 입력 가능":"已移动（设置从当前照片的组复制）。可输入组名","기준임. 출력 크기가 다른 이미지에는 같은 비율로 자동 조정됨.":"为基准。输出尺寸不同的图像会按相同比例自动调整。","다름. 사진 크기가 바뀌었을 수 있어 스케일바 측정값을 유지함.":"不同。照片尺寸可能已改变，因此保留比例尺测量值。","원본 해상도: 원본 픽셀을 그대로 사용 (보간 없음, 무손실).":"原始分辨率：直接使用原始像素（无插值，无损）。","장을 “사진 추가”로 선택하거나 끌어다 놓으면 설정이 복원됨:":"张，用“添加照片”选择或拖入即可恢复设置：","그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.":"组照片共用，位置和旋转按每张照片单独保存。","무압축 무손실. 회색조 이미지는 8-bit 회색조로 저장됨.":"无压缩、无损。灰度图像保存为 8-bit 灰度。","그룹으로 옮김: 자르기 크기·스케일바가 그룹 설정으로 바뀜":"组：裁剪尺寸和比例尺改为组设置","다운로드 링크가 아직 설정되지 않음 (config.js).":"下载链接尚未设置（config.js）。","를 읽어 기존 스케일 값 칸에 입력함. 맞는지 확인 필요.":"已读取并填入原比例尺数值。请确认是否正确。","단위 회전: 픽셀을 그대로 옮기므로 보간 없음(무손실).":"单位旋转：直接移动像素，无插值（无损）。","를 적용함. 원본 해상도 그대로인 사진에서만 맞는 값임.":"已应用。仅对原始分辨率的照片有效。","저장해 둔 작업 파일(.mgproj)을 열어 이어서 편집":"打开已保存的工作文件（.mgproj）继续编辑","홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨":"从网站的“下载程序”获取并安装即可更新","단, 이 사진은 밝기·대비가 적용되어 픽셀값이 바뀜.":"但此照片应用了亮度/对比度，像素值会改变。","도형 없음. 도구를 고르고 사진 위에서 끌어서 그림.":"没有图形。选择工具后在照片上拖动绘制。","선택한 사진이 레이아웃에 없어 사진 묶음 전체에 맞춤":"所选照片不在布局中，已对齐到全部照片","이름은 저장 파일 이름에도 쓰임 · Enter: 저장":"名称也用于保存的文件名 · Enter：保存","기존 스케일바의 px 길이와 값을 입력하면 계산됨.":"输入原比例尺的 px 长度和数值即可计算。","레이아웃 미리보기 (사진을 누르면 그 사진을 편집)":"布局预览（点击照片即可编辑）","휠: 마우스 위치 기준 확대/축소 · 드래그: 이동":"滚轮：以鼠标位置缩放 · 拖动：移动","간단한 메모 (예: 샘플 조건, 대표 사진 후보)":"简短备注（例：样品条件、代表照片候选）","로 늘려 원본 값이 바뀌지 않음 (무손실 확대).":"放大，原始值不变（无损放大）。","원본 스케일에 적힌 값을 확인하고, 다르면 수정.":"确认原比例尺上标注的数值，如不同请修改。","쪽이 메타데이터와 더 잘 맞아 그 값을 사용함.":"与元数据更吻合，因此使用该值。","확대/축소 · 0: 화면 맞춤 · Esc: 닫기":"缩放 · 0：适应窗口 · Esc：关闭","모든 이미지에 같은 px 값이 그대로 적용됨.":"所有图像使用相同的 px 值。","아래 px 값은 현재 이미지의 출력(짧은 변":"下方 px 值以当前图像的输出（短边","장: “사진 추가”로 선택하면 설정이 복원됨":"张：用“添加照片”选择即可恢复设置","드래그 또는 휠 버튼 드래그: 이미지 이동":"拖动或按住滚轮拖动：移动图像","로 줄여 표시 (저장 파일은 원래 크기)":"缩小显示（保存文件为原始大小）","원본보다 커서 원본 크기로 제한됨 (최대":"大于原图，已限制为原图大小（最大","스케일 한쪽 끝에서 다른 끝까지 드래그":"从比例尺一端拖到另一端","와 달라 저장된 설정을 적용하지 않음.":"）不同，未应用已保存的设置。","작업 파일 읽음: 원본 사진 추가 필요":"已读取工作文件：需要添加原始照片","장 있음. 다시 누르면 그대로 저장됨.":"张。再次点击将直接保存。","저장할 작업 없음 (사진을 먼저 추가)":"没有可保存的工作（请先添加照片）","같은 그룹의 사진에 공통으로 적용됨.":"应用于同组的所有照片。","배율이나 스케일 값이 다를 수 있음.":"放大倍率或比例尺数值可能不同。","자동 (숫자만 입력하면 단위가 붙음)":"自动（只输入数字时会自动加单位）","개 · 양 끝 눈금의 바깥쪽 끝~끝":"个 · 两端刻度外侧端到端","그룹 사진은 스케일바 없이 저장됨.":"组照片将不带比例尺保存。","다운로드 링크가 아직 설정되지 않음":"下载链接尚未设置","먼저 바깥 글씨 내용을 입력해야 함":"请先输入外部文字内容","장: 여러 그룹 (옮길 그룹 선택)":"张：多个组（选择要移入的组）","휠 또는 오른쪽 위 바: 확대/축소":"滚轮或右上滑块：缩放","내보내기에서 해상도를 낮춰야 함.":"导出中降低分辨率。","라벨 크기는 칸 가로 대비 %임.":"标签大小为格子宽度的百分比。","이 브라우저에서는 저장할 수 없음":"此浏览器不支持保存","이전 이미지와 스케일 길이가 다름":"比例尺长度与上一张图像不同","메타데이터(PixelSize)를":"元数据（PixelSize）已从","스케일 값 확인 안 된 이미지가":"比例尺未确认的图像有","스케일바가 출력 이미지보다 큼.":"比例尺大于输出图像。","이 프로그램의 작업 파일이 아님":"不是本程序的工作文件","장은 레이아웃에 들어가지 않음.":"张不包含在布局中。","해석 라이브러리를 불러오지 못함":"解析库加载失败","라벨 표시 (a, b, c…)":"显示标签（a, b, c…）","모든 사진에 같은 테두리 적용":"为所有照片应用相同边框","스케일 값 확인 안 된 이미지":"比例尺未确认的图像","여기에 놓기 (여러 장 가능)":"拖放到这里（可多张）","작업 파일을 읽음. 원본 사진":"已读取工作文件。原始照片","클릭: 사이의 사진 모두 선택":"点击：选中之间的所有照片","픽셀 복제: 각 픽셀을 그대로":"像素复制：每个像素原样","를 사용함 (눈금 중심~중심":"已使用（刻度中心到中心","보정값을 이 이미지에 적용함":"已将校准值应用到此图像","작업 저장 중… (원본 사진":"正在保存工作…（原始照片","측정 중 (Esc: 끝내기)":"测量中（Esc：结束）","픽셀 복제 (nearest)":"像素复制（nearest）","그림자 사용 (막대·글씨)":"使用阴影（比例尺·文字）","너무 커서 저장할 수 없음":"太大，无法保存","모든 사진에 같은 값 적용":"为所有照片应用相同数值","부드럽게 (bicubic)":"平滑（bicubic）","아래 가운데 (사진 바깥)":"下方居中（照片外）","아래 오른쪽 (사진 바깥)":"右下（照片外）","자르기 크기·스케일바 공유":"共用裁剪尺寸和比例尺","작업 파일 다운로드 시작함":"已开始下载工作文件","작업 파일을 열 수 없음:":"无法打开工作文件：","작업 파일을 읽을 수 없음":"无法读取工作文件","장에 같은 테두리를 적용함":"张已应用相同边框","저장 폴더를 선택하지 않음":"未选择保存文件夹","정수 px 반올림 후 실제":"取整为整数 px 后实际为","확대해서 끝점 확인 필요.":"请放大确认端点。","삭제할 보정값 선택 필요":"请选择要删除的校准值","선택 도구로 눌러서 고름":"用选择工具点击选中","스케일바는 찾지 못했지만":"未找到比例尺，但","아래 왼쪽 (사진 바깥)":"左下（照片外）","용 다운로드 (.dmg)":"版下载（.dmg）","용 다운로드 (.exe)":"版下载（.exe）","위 가운데 (사진 바깥)":"上方居中（照片外）","위 오른쪽 (사진 바깥)":"右上（照片外）","이 사진 도형 모두 삭제":"删除此照片的所有图形","잠시 후 다시 시도 필요":"请稍后重试","장)에 공통으로 적용됨.":"张）共用。","줄바꿈 · Esc: 취소":"换行 · Esc：取消","직접 (끌기·정렬 버튼)":"手动（拖动·对齐按钮）","클릭: 하나씩 추가 선택":"点击：逐张加选","다시 실행할 작업 없음":"没有可重做的操作","로 계산한 스케일바 값":"）计算的比例尺数值","모든 이미지 확인 완료":"所有图像已确认","복사할 수 없는 환경임":"当前环境无法复制","와 일치해서 스케일 값":"一致，比例尺数值","원래 위치에 없는 사진":"不在原位置的照片","위 왼쪽 (사진 바깥)":"左上（照片外）","이 이미지에만 적용됨.":"仅应用于此图像。","자르기 사용을 켜야 함":"请先开启裁剪","작업 파일 읽음 (사진":"已读取工作文件（照片","작업 파일의 사진 크기":"工作文件中的照片尺寸","장에 같은 테두리 적용":"张应用相同边框","개 파일을 열지 못함":"个文件无法打开","눈금자형 감지: 눈금":"检测到刻度尺：刻度","메타데이터(.txt)":"元数据（.txt）","보정 후 사용 가능.":"校准后可用。","스케일바를 찾지 못함":"未找到比例尺","열 간격 / 행 간격":"列间距 / 行间距","자르기 안 함: 전체":"不裁剪：全部","작업 파일에서 복원)":"从工作文件恢复）","장 다시 불러오는 중":"张正在重新加载","장은 저장에서 빠짐.":"张不参与保存。","전체 저장 (ZIP)":"全部保存（ZIP）","전체 저장 (폴더에)":"全部保存（到文件夹）","처음 저장할 때 선택":"首次保存时选择","확대 화면 만드는 중":"正在生成放大视图","확인 → 다음 이미지":"确认 → 下一张","회전 (이 이미지만)":"旋转（仅此图像）","굵기 / 눈금 높이":"粗细 / 刻度高度","그룹 삭제: 사진은":"已删除组：照片已移至","다음 이미지 (])":"下一张（]）","드래그로 직접 측정":"拖动手动测量","레이아웃 만드는 중":"正在生成布局","레이아웃 확대 보기":"布局放大查看","레이아웃이 너무 큼":"布局过大","를 눌러도 확인됨.":"也可确认。","막대 색 / 외곽선":"比例尺颜色 / 轮廓","보정된 이미지 없음":"没有已校准的图像","사진을 추가해 시작":"添加照片开始","여러 장 선택 해제":"取消多选","이미지 목록 펼치기":"展开图像列表","이전 이미지 ([)":"上一张（[）","작업 파일 여는 중":"正在打开工作文件","측정 시 수평 고정":"测量时锁定水平","현미경 사진 편집기":"显微照片编辑器","가 오른쪽, Y는":"为向右，Y","가로 가운데 맞춤":"水平居中","개 파일 저장함:":"个文件已保存：","되돌릴 작업 없음":"没有可撤销的操作","뒤로 (남은 단계":"撤销（剩余步数","레이아웃에서 빼기":"从布局中移除","를 자동 입력함.":"已自动填入。","모든 이미지 공통":"所有图像共用","보정 후 계산됨.":"校准后计算。","보정된 사진 없음":"没有已校准的照片","새 그룹을 만들고":"已新建组并","색 / 안쪽 여백":"颜色 / 内边距","세로 가운데 맞춤":"垂直居中","스케일 다시 감지":"重新检测比例尺","열 간격 (가로)":"列间距（水平）","이 이미지만 저장":"仅保存此图像","이미지 목록 접기":"收起图像列表","이전/다음 이미지":"上一张/下一张","장 설정값 복사함":"张的设置已复制","저장할 폴더 선택":"选择保存文件夹","출력 이미지에서:":"在输出图像中：","해상도 (화소수)":"分辨率（像素数）","행 간격 (세로)":"行间距（垂直）","고른 글씨 삭제":"删除所选文字","고른 도형 삭제":"删除所选图形","기존 스케일 값":"原比例尺数值","내장 메타데이터":"内嵌元数据","눈금 중심~중심":"刻度中心到中心","다운로드 시작함":"已开始下载","레이아웃에 넣기":"加入布局","먼저 보정 필요":"请先校准","배경 박스 사용":"使用背景框","사진 묶음 전체":"全部照片","사진 이름·메모":"照片名称·备注","선 색 / 두께":"线条颜色 / 粗细","스케일바 없음:":"无比例尺：","아직 없는 사진":"尚未添加的照片","원본 스케일 값":"原始比例尺数值","이 사진의 그룹":"此照片的组","이 사진의 도형":"此照片的图形","이 이미지 중심":"此图像中心","이름 입력 필요":"请输入名称","작업 파일 열기":"打开工作文件","정사각형 (가로":"正方形（宽","준비 시간 초과":"准备超时","클릭으로 하나씩":"点击逐张","가장자리 여백":"边缘边距","결과 미리보기":"结果预览","그룹으로 옮김":"已移至组","긴 변 기준)":"按长边）","대비 슬라이더":"对比度滑块","레이아웃 닫기":"关闭布局","레이아웃 저장":"保存布局","레이아웃 제외":"已排除出布局","레이아웃 편집":"编辑布局","바깥 글씨 색":"外部文字颜色","밝기 슬라이더":"亮度滑块","설정창 펼치기":"展开设置面板","스케일 감지:":"检测到比例尺：","스케일 미지정":"未设置比例尺","스케일바 글씨":"比例尺文字","스케일바 넣기":"添加比例尺","스케일바 없음":"无比例尺","자르기 크기는":"裁剪尺寸由","작업 복원함:":"工作已恢复：","장 · 보정됨":"张 · 已校准","장 순서 바꿈":"张已调整顺序","장을 레이아웃":"张加入布局","저장 준비 중":"正在准备保存","저장된 보정값":"已保存的校准值","크기 / 간격":"大小 / 间距","프로그램 다운":"下载程序","프로그램 정보":"程序信息","현재 값 저장":"保存当前值","가 표준값과":"与标准值相差","고른 도형:":"所选图形：","그림자 거리":"阴影距离","글꼴 / 색":"字体 / 颜色","기본 크기로":"恢复默认大小","다음 이미지":"下一张","두께 / 색":"粗细 / 颜色","로 인쇄하면":"打印尺寸：","막대 감지:":"检测到比例尺条：","보간 없음)":"无插值）","보정 안 된":"未校准的","보정값 없음":"无校准值","사진과 간격":"与照片的间距","색 / 흐림":"颜色 / 模糊","선택한 사진":"所选照片","설정값 복사":"复制设置","설정창 접기":"收起设置面板","아래쪽 맞춤":"底部对齐","열린 화살표":"开放箭头","예시 이미지":"示例图像","오른쪽 맞춤":"右对齐","외곽선 두께":"轮廓粗细","이 이미지:":"此图像：","이미지 목록":"图像列表","이미지 선택":"选择图像","이미지 저장":"保存图像","이전 이미지":"上一张","자르기 사용":"启用裁剪","작업 저장함":"工作已保存","장 처리 중":"张处理中","장에서 읽음":"张中读取","저장 취소됨":"已取消保存","출력 해상도":"输出分辨率","크기 / 색":"大小 / 颜色","테두리 넣기":"添加边框","확대 화면은":"放大视图为","거리 X는":"距离 X","그룹 사진":"组照片","그룹 삭제":"删除组","그룹 이름":"组名","그림자 색":"阴影颜色","글씨 위치":"文字位置","글씨 추가":"添加文字","글씨 표시":"显示文字","눈금 높이":"刻度高度","다이아몬드":"菱形","를 적용함":"已应用","만든 사람":"作者","머리 크기":"箭头大小","메모 내용":"备注内容","바깥 글씨":"外部文字","밝기·대비":"亮度对比度","배경 박스":"背景框","보정 필요":"需要校准","빈 글씨)":"空文字）","빠진 사진":"已排除的照片","사진 이름":"照片名称","사진 정보":"照片信息","사진 추가":"添加照片","선형 변환":"线性变换","순서 바꿈":"调整顺序","시작 머리":"起点箭头","실제 크기":"实际大小","안쪽 여백":"内边距","양끝 눈금":"两端刻度","왼쪽 맞춤":"左对齐","위쪽 눈금":"上方刻度","위쪽 맞춤":"顶部对齐","이 사진만":"仅此照片","이 사진을":"此照片","이름 없음":"未命名","작업 열기":"打开工作","작업 저장":"保存工作","작업 파일":"工作文件","장 포함)":"张）","장에 밝기":"张：亮度","장에 적용":"张已应用","저장 폴더":"保存文件夹","정렬 기준":"对齐基准","최신 버전":"最新版本","측정 길이":"测量长度","크기·형태":"大小·形状","테두리 색":"边框颜色","파일 형식":"文件格式","패널 라벨":"面板标签","편집 화면":"编辑视图","화면 맞춤":"适应窗口","화면 모드":"显示模式","확대 방식":"放大方式","확대 비율":"缩放比例","회전 각도":"旋转角度","흐림 정도":"模糊程度","가운데로":"居中","값 확인":"确认数值","글씨 색":"文字颜色","끝 머리":"终点箭头","내보내기":"导出","라벨 색":"标签颜色","레이아웃":"布局","보정 전":"未校准","불러오기":"加载","불투명도":"不透明度","새 그룹":"新建组","새 버전":"新版本","선 두께":"线条粗细","스케일바":"比例尺","시계방향":"顺时针","어두운색":"深色","에 넣음":"已加入","에서 뺌":"已移除","장 선택":"张已选","저장함:":"已保存：","프로그램":"程序","가운데":"居中","그림자":"阴影","기울임":"斜体","라이트":"浅色","메모:":"备注：","밝은색":"浅色","배경색":"背景色","삼각형":"三角形","선 색":"线条颜色","선택한":"所选","설정창":"设置面板","세로)":"高）","스텔스":"燕尾","압축된":"已压缩","앞으로":"重做","열 수":"列数","오른쪽":"右","이미지":"图像","자르기":"裁剪","저장소":"代码仓库","저장함":"已保存","정수배":"整数倍","지우기":"清除","초기화":"重置","테두리":"边框","펼치기":"展开","화살표":"箭头","확인됨":"已确认","회색값":"灰度值","가로":"宽","간격":"间距","거리":"距离","굵게":"粗体","그룹":"组","글꼴":"字体","글씨":"文字","기본":"默认","기준":"基准","길이":"长度","내용":"内容","네모":"矩形","다음":"下一张","다크":"深色","단위":"单位","닫기":"关闭","대비":"对比度","도구":"工具","도형":"图形","두께":"粗细","뒤로":"撤销","또는":"或","막대":"比例尺条","메모":"备注","밝기":"亮度","버전":"版本","보정":"校准","보통":"中","삭제":"删除","선택":"选择","설정":"设置","세로":"高","손상":"损坏","실제":"实际","아님":"不是","아래":"下","언어":"语言","없음":"无","여백":"边距","예:":"例：","오차":"误差","왼쪽":"左","우상":"右上","우하":"右下","원본":"原图","위치":"位置","이름":"名称","이전":"上一张","있음":"有","자동":"自动","작게":"小","작업":"工作","장)":"张）","장:":"张：","장을":"张","저장":"保存","적용":"应用","전체":"全部","접기":"收起","정렬":"对齐","정보":"信息","좌상":"左上","좌하":"左下","중심":"中心","직접":"手动","추천":"推荐","축소":"缩小","출력":"输出","취소":"取消","커서":"光标","크게":"大","타원":"椭圆","품질":"质量","형식":"格式","형태":"形状","확대":"放大","회전":"旋转","개":"个","로":"","열":"列","원":"圆","위":"上","의":"的","장":"张","_rules":[["(\\d+)\\s*장","$1张"],["(\\d+)\\s*개","$1个"],["([A-Za-z0-9)%\\]])\\s?(를|을|가|는|은|와|과|로|으로|에|에서)(?=[\\s.,:)]|$)","$1"],["([A-Za-z0-9)%\\]])\\s?(의)(?=[\\s.,:)]|$)","$1的"],["新版本 (\\S+) 有","有新版本 $1"],["加入布局已加入","已加入布局"]],"DPI 정보":"DPI","자르기 상자 안 드래그: 자르기 위치 이동 · 바깥 드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절":"在裁剪框内拖动：移动裁剪位置 · 在外部拖动：移动图像 · 滚轮：以鼠标位置缩放 · 拖动裁剪框边/角：调整大小","스케일바를 직접 끌어 위치 조정 (자르기 영역 안) · 자르기 상자 안 드래그: 자르기 위치 이동 · 방향키 1 px 이동":"直接拖动比例尺调整位置（裁剪区域内）· 在裁剪框内拖动：移动裁剪位置 · 方向键移动 1 px","끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 (빈 곳을 끌면 자르기 위치 이동) · Delete: 삭제":"拖动绘制图形 · 选择工具：点击选中，拖动移动（拖动空白处可移动裁剪位置）· Delete：删除","실선":"实线","파선":"虚线","점선":"点线","선 모양":"线型","머리 폭":"箭头宽度","반시계 방향 90° 회전":"逆时针旋转 90°","시계 방향 90° 회전":"顺时针旋转 90°","회전 0°로 되돌림":"旋转归零","길이 ":"长度 "}};</script>
 <style>
 /*
 VOICE: clinical, precise, quiet; a lab instrument, not a poster
@@ -18,7 +19,7 @@ COLOUR: neutral graphite stage, white/ink panel, one teal accent for measurement
 TYPE: IBM Plex Sans KR, 4 sizes; numbers tabular
 LAYOUT: viewer left (fills), control panel right 400px; stacks under 900px
 */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#121416);--panel:light-dark(#ffffff,#1b1e21);--ink:light-dark(#14181c,#e7eaed);--mute:light-dark(#5b646d,#9aa3ac);--line:light-dark(#dde2e6,#2d3237);--soft:light-dark(#f4f6f7,#23272b);--acc:light-dark(#0b6f7e,#58c3d3);--accink:light-dark(#ffffff,#05272d);--accsoft:light-dark(#dff2f4,#123a40);--warn:light-dark(#a3470b,#f0a061);--warnsoft:light-dark(#fdebdc,#3d2614);--stage:#1d2023}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#121416);--panel:light-dark(#ffffff,#1b1e21);--ink:light-dark(#14181c,#e7eaed);--mute:light-dark(#5b646d,#9aa3ac);--line:light-dark(#dde2e6,#2d3237);--soft:light-dark(#f4f6f7,#23272b);--acc:light-dark(#0b6f7e,#58c3d3);--accink:light-dark(#ffffff,#05272d);--accsoft:light-dark(#dff2f4,#123a40);--warn:light-dark(#a3470b,#f0a061);--warnsoft:light-dark(#fdebdc,#3d2614);--stage:light-dark(#dfe3e6,#1d2023);--stbar:light-dark(#f4f6f7,#16191b);--stline:light-dark(#d3d8dc,#2b2f33);--stbtn:light-dark(#ffffff,#202427);--stbl:light-dark(#cfd5da,#33383d);--stink:light-dark(#2b3137,#cdd3d8);--stink2:light-dark(#14181c,#e7eaed);--stmute:light-dark(#5b646d,#aeb6bd);--stacc:light-dark(#0b6f7e,#58c3d3);--staccink:light-dark(#ffffff,#05272d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -40,12 +41,12 @@ header .sp{flex:1}
 main{display:grid;--lw:clamp(240px,18vw,300px);--pw:400px;grid-template-columns:var(--lw) var(--pw) minmax(0,1fr);height:calc(100dvh - 56px)}
 .lst{order:1}.panel{order:2}.stage{order:3}.laypane{order:4}
 .stage{position:relative;background:var(--stage);display:flex;flex-direction:column;overflow:hidden}
-.tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#16191b;border-bottom:1px solid #2b2f33}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:var(--stbar);border-bottom:1px solid var(--stline);--icoc:var(--stmute)}
 .wrap{position:relative;flex:1;min-height:300px;touch-action:none}
 .wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wrap.drop::after{content:"여기에 놓기 (여러 장 가능)";position:absolute;inset:12px;border:2px dashed #58c3d3;border-radius:10px;display:grid;place-items:center;color:#cfeff4;font-size:18px;background:#0008}
-.status{display:flex;gap:16px;flex-wrap:wrap;padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33;font-variant-numeric:tabular-nums}
-.status b{color:#e7eaed;font-weight:500}
+.status{display:flex;gap:16px;flex-wrap:wrap;padding:6px 12px;font-size:13px;color:var(--stmute);background:var(--stbar);border-top:1px solid var(--stline);font-variant-numeric:tabular-nums}
+.status b{color:var(--stink2);font-weight:500}
 .panel{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .imgs{padding:12px 14px 10px}
 .lst{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -55,8 +56,9 @@ main{display:grid;--lw:clamp(240px,18vw,300px);--pw:400px;grid-template-columns:
 .grp{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.grp select{flex:1;min-width:90px}.grp input{flex:1}.grp .lab{flex:none;width:58px}.grp button{flex:none;padding:0 9px}
 main.lay .panel .confirm .pair{flex-wrap:wrap}main.lay .panel .confirm .pair button{flex:1 1 100%!important}
 .gtag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
-.tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:13px;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
+.tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:12.5px;padding:0 2px;white-space:normal;word-break:keep-all;line-height:1.15;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
+:root:not([lang=ko]) .tabs button,:root:not([lang=ko]) main.lay .panel .tabs button{white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:11.5px;line-height:1.1;padding:0 3px} /* 번역된 탭 이름이 길면 줄바꿈 */
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
 .tabs .dot{position:absolute;top:10px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
@@ -83,22 +85,37 @@ input:focus-visible,select:focus-visible,button:focus-visible,.item:focus-visibl
 button{font:inherit;font-size:14px;height:38px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;color:var(--icoc,var(--mute))}.ico .f{fill:currentColor;stroke:none}
+button .ico+span,button span+.ico{margin-left:4px}
+[aria-pressed=true]>.ico{color:inherit}
+[data-k="bar.anchor"] button[data-v=custom]{flex:2}
+button.ib{flex:none;min-width:40px;padding:0 10px;display:inline-grid;grid-auto-flow:column;place-items:center;gap:4px}
+.mhead h3 .ico,.mbox .ico.lab-i{width:17px;height:17px;margin-right:4px}
+.pick{position:relative;flex:1;min-width:0}
+.pickbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;background:var(--panel)}
+.pickbtn svg.pv{width:72px;height:22px;color:var(--mute)}
+.pickpop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;display:grid;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #0003}
+.pickpop button{height:34px;padding:0 6px;background:transparent;border-color:transparent;display:grid;place-items:center}
+.pickpop button:hover{border-color:var(--acc)}.pickpop button[aria-pressed=true]{background:var(--accsoft);border-color:var(--acc)}
+.pickpop svg{width:72px;height:22px;color:var(--ink)}
+.pickbtn svg.pv.hd,.pickpop svg.hd{width:40px}.pickpop button:has(svg.hd){padding:0 8px}
 button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .btns button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
 .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
 .seg button{flex:1;border:0;border-radius:0;background:transparent;height:36px;padding:0 8px;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
+:root:not([lang=ko]) .seg button{white-space:normal;line-height:1.1;height:auto;min-height:36px;padding:4px 6px;overflow-wrap:anywhere}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--accink);font-weight:600}
-.tools .seg{border-color:#33383d;background:#202427;flex:none}.tools .seg button{flex:none;padding:0 12px}
-.tools .seg button{color:#cdd3d8}
-.tools .seg button+button{border-color:#33383d}
-.tools .seg button[aria-pressed=true]{background:#58c3d3;color:#05272d}
-.tools>button{background:#202427;color:#cdd3d8;border-color:#33383d}
+.tools .seg{border-color:var(--stbl);background:var(--stbtn);flex:none}.tools .seg button{flex:none;padding:0 12px}
+.tools .seg button{color:var(--stink)}
+.tools .seg button+button{border-color:var(--stbl)}
+.tools .seg button[aria-pressed=true]{background:var(--stacc);color:var(--staccink)}
+.tools>button{background:var(--stbtn);color:var(--stink);border-color:var(--stbl)}
 .zoom{display:flex;align-items:center;gap:6px;margin-left:auto}
-.zoom button{width:34px;padding:0;background:#202427;color:#cdd3d8;border-color:#33383d;font-size:18px}
-.zoom input{width:150px;accent-color:#58c3d3}
-.zoom span{color:#e7eaed;font-size:13px;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.zoom button{width:34px;padding:0;background:var(--stbtn);color:var(--stink);border-color:var(--stbl);font-size:18px}
+.zoom input{width:150px;accent-color:var(--stacc)}
+.zoom span{color:var(--stink2);font-size:13px;width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .out{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;font-variant-numeric:tabular-nums;margin:8px 0}
 .out b{font-weight:600}
 .out .big{font-size:20px;font-weight:600;color:var(--acc)}
@@ -115,6 +132,12 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .item.dragging{opacity:.4}
 .list{position:relative}
 .dropline{position:absolute;left:2px;right:2px;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;z-index:3}
+.gear{width:34px;height:34px;padding:0;flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:8px;--icoc:var(--mute)}.gear .ico{width:22px;height:22px}.gear:hover{background:var(--soft);--icoc:var(--ink)}
+.modal{position:fixed;inset:0;z-index:40;background:#0008;display:grid;place-items:center}
+.mbox{width:min(440px,92vw);max-height:88vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0006;padding:16px 18px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead h3{margin:0;font-size:17px}.mhead button{width:34px;height:34px;padding:0}
+.mbox h4{margin:16px 0 6px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.about{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.about dt{color:var(--mute)}.about dd{margin:0;word-break:break-all}.about a{color:var(--acc)}
 .memobox{position:fixed;z-index:25;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0004;padding:10px 12px}
 .memobox h3{font-size:13px;font-weight:600;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memobox textarea{width:100%;height:86px;resize:vertical;font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
@@ -160,21 +183,22 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 .capchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.capchips button{height:30px;padding:0 10px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capchips button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}.capchips .empty{font-size:12.5px;color:var(--mute)}
 .alnbox{display:flex;flex-direction:column;gap:6px;flex:1}.btns.aln{margin:0}.btns.aln button{flex:1;height:32px;padding:0 6px;font-size:12.5px}
 .laybody{flex:1;overflow-y:auto;padding:4px 16px 28px}
-.lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:#202427e6;border-color:#3a4046;color:#e7eaed}
-.lzbtn:hover{border-color:#58c3d3;color:#58c3d3}
+.lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:var(--stbtn);border-color:var(--stbl);color:var(--stink2)}
+.lzbtn:hover{border-color:var(--stacc);color:var(--stacc)}
 .lzoom{position:fixed;inset:0;z-index:30;background:var(--stage);display:flex;flex-direction:column}
-.lztools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#16191b;border-bottom:1px solid #2b2f33;color:#e7eaed}
-.lztools strong{font-weight:600;font-size:15px}.lztools .inf{color:#aeb6bd;font-size:13px;font-variant-numeric:tabular-nums}
-.lztools button{background:#202427;color:#cdd3d8;border-color:#33383d}
+.lztools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--stbar);border-bottom:1px solid var(--stline);color:var(--stink2);--icoc:var(--stmute)}
+.lztools strong{font-weight:600;font-size:15px}.lztools .inf{color:var(--stmute);font-size:13px;font-variant-numeric:tabular-nums}
+.lztools button{background:var(--stbtn);color:var(--stink);border-color:var(--stbl)}
 .lztools .zoom input{width:180px}
 .lzwrap{position:relative;flex:1;touch-action:none;cursor:grab;overflow:hidden}
 .lzwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lzhint{padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33}
+.lzhint{padding:6px 12px;font-size:13px;color:var(--stmute);background:var(--stbar);border-top:1px solid var(--stline)}
 @media(max-width:900px){.edge{display:none}main{grid-template-columns:minmax(0,1fr);height:auto}main.lay{grid-template-columns:minmax(0,1fr)}.stage{order:0}.lst,.panel{border-right:0}.lst{overflow:visible}.lst .list{max-height:240px}.laypane{overflow:visible}.stage{height:68vh}.panel{border-left:0;overflow:visible}.tabbody{overflow:visible}.tabs{position:sticky;top:0;z-index:2}header .sub{display:none}}
 </style>
 </head>
 <body>
 <header>
+  <button class="gear" id="setBtn" title="설정" aria-label="설정"><i data-ico="gear"></i></button>
   <h1>현미경 사진 편집기 <span class="ver" id="verTag"></span></h1>
   <div class="dlwrap hide" id="dlWrap"><button id="dlBtn" aria-haspopup="true" aria-expanded="false">프로그램 다운</button>
     <div class="dlmenu hide" id="dlMenu" role="menu"><p class="dlver hide" id="dlVer"></p><a id="dlWin" role="menuitem">Windows용 다운로드 (.exe)</a><a id="dlMac" role="menuitem">macOS용 다운로드 (.dmg)</a><p id="dlNote"></p></div></div>
@@ -194,9 +218,9 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <button data-s="edit">편집 화면</button>
         <button data-s="result">결과 미리보기</button>
       </div>
-      <button id="undoBtn" title="뒤로 (Ctrl+Z)">↶ 뒤로</button>
-      <button id="redoBtn" title="앞으로 (Ctrl+Shift+Z 또는 Ctrl+Y)">↷ 앞으로</button>
-      <div class="zoom"><button id="fitBtn" style="width:auto;padding:0 12px;font-size:14px">화면 맞춤</button><button id="zOut" aria-label="축소">−</button><input type="range" id="zoomSl" min="10" max="400" step="1" aria-label="확대 비율"><button id="zIn" aria-label="확대">+</button><span id="zoomPct">100%</span></div>
+      <button id="undoBtn" class="ib" title="뒤로 (Ctrl+Z)" aria-label="뒤로"><i data-ico="undo"></i></button>
+      <button id="redoBtn" class="ib" title="앞으로 (Ctrl+Shift+Z 또는 Ctrl+Y)" aria-label="앞으로"><i data-ico="redo"></i></button>
+      <div class="zoom"><button id="fitBtn" title="화면 맞춤" aria-label="화면 맞춤"><i data-ico="fit"></i></button><button id="zOut" aria-label="축소">−</button><input type="range" id="zoomSl" min="10" max="400" step="1" aria-label="확대 비율"><button id="zIn" aria-label="확대">+</button><span id="zoomPct">100%</span></div>
     </div>
     <div class="wrap" id="wrap"><canvas id="view"></canvas></div>
     <div class="status">
@@ -210,13 +234,13 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
   <button class="edge" id="pnlTog" aria-label="설정창 접기" title="설정창 접기">‹</button>
   <div class="imgs lst" id="lst">
     <div class="mini" id="lstMini" title="이미지 목록 펼치기"><span class="vt">이미지 목록</span></div>
-    <h2 title="Ctrl(Mac: Cmd)+클릭: 하나씩 추가 선택 · Shift+클릭: 사이의 사진 모두 선택">이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
+    <h2 title="Ctrl(Mac: Cmd)+클릭: 하나씩 추가 선택 · Shift+클릭: 사이의 사진 모두 선택">이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)"><i data-ico="prev"></i></button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])"><i data-ico="next"></i></button></h2>
     <div class="list" id="list"></div>
     <div class="grpbox">
       <h2>그룹 <small id="grpHint">자르기 크기·스케일바 공유</small></h2>
-      <select id="grpSel" aria-label="이 사진의 그룹"></select>
+      <select id="grpSel" aria-label="이 사진의 그룹" data-noi18n></select>
       <input type="text" id="grpName" placeholder="그룹 이름" aria-label="그룹 이름">
-      <div class="btns"><button id="grpNew">새 그룹</button><button id="grpDel">그룹 삭제</button></div>
+      <div class="btns"><button id="grpNew" class="ib" title="새 그룹" aria-label="새 그룹"><i data-ico="plus"></i></button><button id="grpDel" class="ib" title="그룹 삭제" aria-label="그룹 삭제"><i data-ico="trash"></i></button></div>
     </div>
   </div>
 
@@ -227,7 +251,8 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <button role="tab" data-tab="crop">2. 자르기</button>
       <button role="tab" data-tab="adj">3. 밝기·대비</button>
       <button role="tab" data-tab="bar">4. 스케일바</button>
-      <button role="tab" data-tab="exp">5. 내보내기</button>
+      <button role="tab" data-tab="shp">5. 도형</button>
+      <button role="tab" data-tab="exp">6. 내보내기</button>
     </div>
     <div class="tabbody">
       <div class="pane" data-pane="cal" role="tabpanel">
@@ -246,8 +271,6 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="row"><label for="calNm">기존 스케일 값</label><div class="pair"><input type="number" id="calNm" data-k="cal.nm" step="any" min="0"><select data-k="cal.unit" style="flex:none;width:76px"><option>nm</option><option value="um">µm</option></select></div></div>
         <div class="out" id="calOut">보정 전</div>
         <label class="chk"><input type="checkbox" data-k="opt.hlock">측정 시 수평 고정</label>
-        <div class="row"><label for="presetName">현재 값 저장</label><div class="pair"><input type="text" id="presetName" placeholder="예: x60.0k"><button id="presetSave" style="flex:none">저장</button></div></div>
-        <div class="row"><label for="presetSel">저장된 보정값</label><div class="pair"><select id="presetSel"><option value="">불러오기…</option></select><button id="presetDel" style="flex:none">삭제</button></div></div>
       </div>
 
       <div class="pane" data-pane="crop" role="tabpanel">
@@ -260,9 +283,9 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="row"><label for="cropX">이 이미지 중심 X, Y</label><div class="pair"><input type="number" id="cropX" data-k="pos.x" step="1"><input type="number" id="cropY" data-k="pos.y" step="1" aria-label="중심 Y"><span class="u">px</span></div></div>
         <div class="row"><label for="rotDeg">회전 (이 이미지만)</label><div class="pair"><input type="number" id="rotDeg" data-k="rot.deg" step="0.1"><span class="u">° 시계방향</span></div></div>
         <input type="range" data-k="rot.deg" min="-180" max="180" step="0.1" aria-label="회전 각도">
-        <div class="btns"><button id="rotM90">−90°</button><button id="rotP90">+90°</button><button id="rot0">0°로</button></div>
+        <div class="btns"><button id="rotM90" title="반시계 방향 90° 회전"><i data-ico="rotl"></i><span>90°</span></button><button id="rotP90" title="시계 방향 90° 회전"><i data-ico="rotr"></i><span>90°</span></button><button id="rot0" title="회전 0°로 되돌림"><i data-ico="zero"></i><span>0°</span></button></div>
         <p class="note" id="rotNote"></p>
-        <div class="btns"><button id="cropCenter">가운데로</button></div>
+        <div class="btns"><button id="cropCenter" class="ib" title="가운데로" aria-label="가운데로"><i data-ico="center"></i></button></div>
         <h2 style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">테두리 <small>이 사진만</small></h2>
         <label class="chk"><input type="checkbox" data-k="bd.on">테두리 넣기</label>
         <div class="row"><label for="bdW">두께 / 색</label><div class="pair"><input type="number" id="bdW" data-k="bd.w" min="0" step="1"><span class="u">px</span><input type="color" data-k="bd.color" aria-label="테두리 색"></div></div>
@@ -283,13 +306,13 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <label class="chk"><input type="checkbox" data-k="bar.show">스케일바 넣기</label>
         <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button><button data-sub="sh">그림자</button></div>
         <div class="subpane" data-subpane="pos">
-          <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl">좌하</button><button data-v="br">우하</button><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="custom">직접</button></div></div>
+          <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl" title="좌하" aria-label="좌하"><i data-ico="cbl"></i></button><button data-v="br" title="우하" aria-label="우하"><i data-ico="cbr"></i></button><button data-v="tl" title="좌상" aria-label="좌상"><i data-ico="ctl"></i></button><button data-v="tr" title="우상" aria-label="우상"><i data-ico="ctr"></i></button><button data-v="custom">직접</button></div></div>
           <div class="row"><label for="barMx">가장자리 여백 X, Y</label><div class="pair"><input type="number" id="barMx" data-k="bar.mx" step="1" min="0"><input type="number" data-k="bar.my" step="1" min="0" aria-label="여백 Y"><span class="u">px</span></div></div>
           <p class="note">이 탭에서는 사진 위의 스케일바를 드래그해 위치를 옮길 수 있음 (방향키: 1 px).</p>
         </div>
         <div class="subpane" data-subpane="label">
           <label class="chk"><input type="checkbox" data-k="label.show">글씨 표시</label>
-          <div class="row"><span class="lab">글씨 위치</span><div class="seg" data-k="label.pos"><button data-v="above">위</button><button data-v="below">아래</button><button data-v="left">왼쪽</button><button data-v="right">오른쪽</button></div></div>
+          <div class="row"><span class="lab">글씨 위치</span><div class="seg" data-k="label.pos"><button data-v="above" title="위" aria-label="위"><i data-ico="up"></i></button><button data-v="below" title="아래" aria-label="아래"><i data-ico="down"></i></button><button data-v="left" title="왼쪽" aria-label="왼쪽"><i data-ico="left"></i></button><button data-v="right" title="오른쪽" aria-label="오른쪽"><i data-ico="right"></i></button></div></div>
           <div class="row"><label for="lblText">내용</label><div class="pair"><input type="text" id="lblText" data-k="label.text" placeholder="자동 (숫자만 입력하면 단위가 붙음)"><select data-k="label.unit" style="flex:none;width:80px" aria-label="단위"><option>nm</option><option value="um">µm</option><option value="none">없음</option></select></div></div>
           <div class="row"><label for="lblSize">크기 / 간격</label><div class="pair"><input type="number" id="lblSize" data-k="label.size" min="1" step="1"><input type="number" data-k="label.gap" step="1" aria-label="간격"><span class="u">px</span></div></div>
           <div class="row"><label for="lblFont">글꼴 / 색</label><div class="pair"><select id="lblFont" data-k="label.font"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select><input type="color" data-k="label.color" aria-label="글씨 색"></div></div>
@@ -321,6 +344,21 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         </div>
       </div>
 
+      <div class="pane" data-pane="shp" role="tabpanel">
+        <p class="note">사진 위에 화살표·네모·타원을 그림. 이 사진에만 들어가고, 저장 파일과 레이아웃에도 들어감.</p>
+        <div class="row"><span class="lab">도구</span><div class="seg" id="shpTool"><button data-v="select" title="선택" aria-label="선택"><i data-ico="cursor"></i></button><button data-v="arrow" title="화살표" aria-label="화살표"><i data-ico="arrow"></i></button><button data-v="rect" title="네모" aria-label="네모"><i data-ico="rect"></i></button><button data-v="ellipse" title="타원" aria-label="타원"><i data-ico="ellipse"></i></button></div></div>
+        <div class="row"><label for="shpColor">선 색 / 두께</label><div class="pair"><input type="color" id="shpColor" aria-label="선 색"><input type="number" id="shpW" min="0.5" max="200" step="0.5" aria-label="선 두께"><span class="u">px</span></div></div>
+        <div class="row"><span class="lab">선 모양</span><div class="pick" id="shpDs"></div></div>
+        <div id="shpArrowOpts">
+          <div class="row"><span class="lab">시작 머리</span><div class="pick" id="shpHs"></div></div>
+          <div class="row"><span class="lab">끝 머리</span><div class="pick" id="shpHe"></div></div>
+          <div class="row"><span class="lab">머리 크기</span><div class="pick" id="shpHz"></div></div>
+        </div>
+        <div class="btns"><button id="shpDel" class="ib" title="고른 도형 삭제" aria-label="고른 도형 삭제"><i data-ico="trash"></i></button><button id="shpClear">이 사진 도형 모두 삭제</button></div>
+        <div class="out" id="shpOut">-</div>
+        <p class="note">끌어서 그림 (Shift: 화살표는 45° 단위, 네모·타원은 정사각형·원). 선택 도구로 도형을 누르면 고르고, 끌면 이동, 끝점·모서리 점을 끌면 크기 조절. Delete: 삭제, Esc: 선택 해제. 선 두께는 이 사진의 출력 크기 기준 px임.</p>
+      </div>
+
       <div class="pane" data-pane="exp" role="tabpanel">
         <h2 style="margin-top:8px">해상도 (화소수) <small>모든 이미지 공통</small></h2>
         <input type="range" id="resSlider" min="0" max="9" step="1" aria-label="출력 해상도">
@@ -336,7 +374,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <p class="note" id="fmtNote"></p>
         <div class="row hide" id="outRow"><span class="lab">저장 폴더</span><div class="pair"><input type="text" id="outDir" readonly placeholder="처음 저장할 때 선택"><button id="outPick" style="flex:none">선택</button></div></div>
         <div class="out" id="expOut">-</div>
-        <div class="btns"><button class="pri" id="saveAll">전체 저장 (ZIP)</button><button id="saveBtn">이 이미지만 저장</button><button id="laySave">레이아웃 저장</button><button id="copyInfo">설정값 복사</button></div>
+        <div class="btns"><button id="saveAll">전체 저장 (ZIP)</button><button id="saveBtn">이 이미지만 저장</button><button id="laySave">레이아웃 저장</button></div>
       </div>
     </div>
   </div>
@@ -352,20 +390,20 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <h2 style="margin-top:14px">패널 라벨</h2>
       <label class="chk"><input type="checkbox" data-k="lay.label">라벨 표시 (a, b, c…)</label>
       <div class="row"><span class="lab">형식</span><div class="seg" data-k="lay.lstyle"><button data-v="a">a</button><button data-v="A">A</button><button data-v="(a)">(a)</button><button data-v="a)">a)</button></div></div>
-      <div class="row"><span class="lab">위치</span><div class="seg" data-k="lay.lpos"><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="bl">좌하</button></div></div>
+      <div class="row"><span class="lab">위치</span><div class="seg" data-k="lay.lpos"><button data-v="tl" title="좌상" aria-label="좌상"><i data-ico="ctl"></i></button><button data-v="tr" title="우상" aria-label="우상"><i data-ico="ctr"></i></button><button data-v="bl" title="좌하" aria-label="좌하"><i data-ico="cbl"></i></button></div></div>
       <div class="row"><label for="layLs">크기 / 색</label><div class="pair"><input type="number" id="layLs" data-k="lay.lsize" min="1" max="40" step="0.5"><span class="u">%</span><input type="color" data-k="lay.lcolor" aria-label="라벨 색"></div></div>
       <div class="row"><label for="layFont">글꼴</label><select id="layFont" data-k="lay.lfont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
       <label class="chk"><input type="checkbox" data-k="lay.lbold">굵게</label>
       <p class="note">라벨 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">바깥 글씨 <small id="capCount"></small></h2>
       <div class="capchips" id="capList"></div>
-      <div class="btns"><button id="capAdd">글씨 추가</button><button id="capDel">고른 글씨 삭제</button></div>
+      <div class="btns"><button id="capAdd" class="ib" title="글씨 추가" aria-label="글씨 추가"><i data-ico="plus"></i></button><button id="capDel" class="ib" title="고른 글씨 삭제" aria-label="고른 글씨 삭제"><i data-ico="trash"></i></button></div>
       <div class="row"><label for="capText">내용</label><input type="text" id="capText" data-k="cap.text" placeholder="예: Scale bars represent 100 nm"></div>
       <div class="row"><label for="capPos">위치</label><select id="capPos" data-k="cap.pos"><option value="br">아래 오른쪽 (사진 바깥)</option><option value="bc">아래 가운데 (사진 바깥)</option><option value="bl">아래 왼쪽 (사진 바깥)</option><option value="tl">위 왼쪽 (사진 바깥)</option><option value="tc">위 가운데 (사진 바깥)</option><option value="tr">위 오른쪽 (사진 바깥)</option><option value="xy">직접 (끌기·정렬 버튼)</option></select></div>
       <div class="row"><span class="lab">정렬 기준</span><div class="seg" id="capRef"><button data-v="grp" aria-pressed="true">사진 묶음 전체</button><button data-v="cell" aria-pressed="false">선택한 사진</button></div></div>
       <div class="row"><span class="lab">정렬</span><div class="alnbox">
-        <div class="btns aln"><button data-al="l" title="왼쪽 맞춤">⇤ 왼쪽</button><button data-al="c" title="가로 가운데 맞춤">↔ 가운데</button><button data-al="r" title="오른쪽 맞춤">오른쪽 ⇥</button></div>
-        <div class="btns aln"><button data-al="t" title="위쪽 맞춤">⤒ 위</button><button data-al="m" title="세로 가운데 맞춤">↕ 가운데</button><button data-al="b" title="아래쪽 맞춤">⤓ 아래</button></div></div></div>
+        <div class="btns aln"><button data-al="l" title="왼쪽 맞춤" aria-label="왼쪽 맞춤"><i data-ico="al"></i></button><button data-al="c" title="가로 가운데 맞춤" aria-label="가로 가운데 맞춤"><i data-ico="ac"></i></button><button data-al="r" title="오른쪽 맞춤" aria-label="오른쪽 맞춤"><i data-ico="ar"></i></button></div>
+        <div class="btns aln"><button data-al="t" title="위쪽 맞춤" aria-label="위쪽 맞춤"><i data-ico="at"></i></button><button data-al="m" title="세로 가운데 맞춤" aria-label="세로 가운데 맞춤"><i data-ico="am"></i></button><button data-al="b" title="아래쪽 맞춤" aria-label="아래쪽 맞춤"><i data-ico="ab"></i></button></div></div></div>
       <div class="row"><label for="capSize">크기 / 색</label><div class="pair"><input type="number" id="capSize" data-k="cap.size" min="0.5" max="30" step="0.5"><span class="u">%</span><input type="color" data-k="cap.color" aria-label="바깥 글씨 색"></div></div>
       <div class="row"><label for="capGap">사진과 간격</label><div class="pair"><input type="number" id="capGap" data-k="cap.gap" min="0" step="1"><span class="u">px</span></div></div>
       <div class="row"><label for="capFont">글꼴</label><select id="capFont" data-k="cap.font"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
@@ -373,7 +411,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <label class="chk"><input type="checkbox" data-k="cap.ital">기울임</label>
       <p class="note" id="capNote">레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">선택한 사진 <small id="laySel"></small></h2>
-      <div class="btns"><button id="layRm">레이아웃에서 빼기</button><button id="layAdd">레이아웃에 넣기</button></div>
+      <div class="btns"><button id="layRm" class="ib" title="레이아웃에서 빼기" aria-label="레이아웃에서 빼기"><i data-ico="minus"></i></button><button id="layAdd" class="ib" title="레이아웃에 넣기" aria-label="레이아웃에 넣기"><i data-ico="plus"></i></button></div>
       <p class="note">Ctrl(Mac: Cmd)+클릭으로 하나씩, Shift+클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.</p>
     </div>
   </div>
@@ -381,17 +419,62 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 <div class="modal hide" id="modal"><div class="box"><h2>이미지 저장</h2><p class="note" id="modalNote">이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.</p><div class="grid" id="modalGrid"></div><button id="modalClose">닫기</button></div></div>
 <div class="lzoom hide" id="lzoom" role="dialog" aria-modal="true" aria-label="레이아웃 확대 보기">
   <div class="lztools"><strong>레이아웃 확대 보기</strong><span class="inf" id="lzInfo"></span>
-    <div class="zoom"><button id="lzFit" style="width:auto;padding:0 12px;font-size:14px">화면 맞춤</button><button id="lzReal" style="width:auto;padding:0 12px;font-size:14px">실제 크기</button><button id="lzOut" aria-label="축소">−</button><input type="range" id="lzSl" min="50" max="400" step="1" aria-label="확대 비율"><button id="lzIn" aria-label="확대">+</button><span id="lzPct">100%</span></div>
-    <button id="lzClose">닫기 ✕</button></div>
+    <div class="zoom"><button id="lzFit" title="화면 맞춤" aria-label="화면 맞춤"><i data-ico="fit"></i></button><button id="lzReal" title="실제 크기" aria-label="실제 크기" style="width:auto;padding:0 10px;font-size:13px">1:1</button><button id="lzOut" aria-label="축소">−</button><input type="range" id="lzSl" min="50" max="400" step="1" aria-label="확대 비율"><button id="lzIn" aria-label="확대">+</button><span id="lzPct">100%</span></div>
+    <button id="lzClose" class="ib" title="닫기" aria-label="닫기"><i data-ico="x"></i></button></div>
   <div class="lzwrap" id="lzwrap"><canvas id="lzCv"></canvas></div>
   <div class="lzhint">휠: 마우스 위치 기준 확대/축소 · 드래그: 이동 · +/−: 확대/축소 · 0: 화면 맞춤 · Esc: 닫기</div>
 </div>
 <div class="memobox hide" id="memoBox" role="dialog" aria-label="사진 이름·메모"><h3 id="memoTitle">사진 정보</h3><label class="mlab" for="nameIn">이름</label><input type="text" id="nameIn" aria-label="사진 이름"><label class="mlab" for="memoTa">메모</label><textarea id="memoTa" placeholder="간단한 메모 (예: 샘플 조건, 대표 사진 후보)" aria-label="메모 내용"></textarea><div class="btns"><button class="pri" id="memoOk">저장</button><button id="memoDel">지우기</button><span class="sp"></span><button id="memoNo">취소</button></div><p>이름은 저장 파일 이름에도 쓰임 · Enter: 저장 · Shift+Enter: 줄바꿈 · Esc: 취소</p></div>
+<div class="modal hide" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="mbox">
+    <div class="mhead"><h3 id="setTitle"><i data-ico="gear"></i>설정</h3><button id="setClose" aria-label="닫기">✕</button></div>
+    <div class="row"><label for="langSel"><i data-ico="globe" class="lab-i"></i>언어</label><select id="langSel" data-noi18n><option value="ko">한국어</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="zh">中文</option></select></div>
+    <div class="row"><span class="lab"><i data-ico="half" class="lab-i"></i>화면 모드</span><div class="seg" id="themeSeg"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
+    <h4><i data-ico="info" class="lab-i"></i>프로그램 정보</h4>
+    <dl class="about">
+      <dt>프로그램</dt><dd>현미경 사진 편집기 <span data-noi18n>(Micrograph Editor)</span></dd>
+      <dt>버전</dt><dd id="aboutVer" data-noi18n>-</dd>
+      <dt>만든 사람</dt><dd data-noi18n>Yoo Donghyeon</dd>
+      <dt>저장소</dt><dd data-noi18n><a href="https://github.com/gkdl990618/micrograph-editor" target="_blank" rel="noopener">github.com/gkdl990618/micrograph-editor</a></dd>
+    </dl>
+    <p class="note" data-noi18n>© 2026 Yoo Donghyeon</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 {
 const BUILD = 'web', T = window.__TAURI__ || null, DESK = BUILD === 'desktop' && !!T;
 const $ = s => document.querySelector(s);
+
+/* ---------- 아이콘 (회색 선 아이콘, 글씨 대신 사용; 이름은 title·aria-label로 남김) ---------- */
+const ICO = {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  fit: '<rect x="8.5" y="8.5" width="7" height="7" rx="1"/><path d="M3 8V3h5M3 3l4.5 4.5M21 8V3h-5M21 3l-4.5 4.5M3 16v5h5M3 21l4.5-4.5M21 16v5h-5M21 21l-4.5-4.5"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  prev: '<path class="f" d="M16 5v14L6 12z"/>', next: '<path class="f" d="M8 5v14l10-7z"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  rotl: '<path d="M2.5 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.9-8.3L2.5 10"/>', rotr: '<path d="M21.5 4v6h-6"/><path d="M19.5 15a8 8 0 1 1-1.9-8.3l3.9 3.3"/>',
+  zero: '<path d="M3 15h18"/><path d="M8 15a4 4 0 0 1 8 0" stroke-dasharray="2 2.5"/>',
+  center: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="f" cx="12" cy="12" r="1.6"/>',
+  ctl: '<path d="M17 17 7 7M7 15V7h8"/>', ctr: '<path d="M7 17 17 7M9 7h8v8"/>', cbl: '<path d="M17 7 7 17M7 9v8h8"/>', cbr: '<path d="m7 7 10 10M17 9v8H9"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M19 12l-7 7-7-7"/>', left: '<path d="M19 12H5M12 19l-7-7 7-7"/>', right: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  al: '<path d="M4 3v18"/><rect x="7.5" y="6" width="12.5" height="4" rx="1"/><rect x="7.5" y="14" width="7.5" height="4" rx="1"/>',
+  ac: '<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',
+  ar: '<path d="M20 3v18"/><rect x="4" y="6" width="12.5" height="4" rx="1"/><rect x="9" y="14" width="7.5" height="4" rx="1"/>',
+  at: '<path d="M3 4h18"/><rect x="6" y="7.5" width="4" height="12.5" rx="1"/><rect x="14" y="7.5" width="4" height="7.5" rx="1"/>',
+  am: '<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',
+  ab: '<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12.5" rx="1"/><rect x="14" y="9" width="4" height="7.5" rx="1"/>',
+  cursor: '<path d="M6 3v15l4-4 2.8 6.2 2.6-1.2-2.8-6.1H18z"/>', arrow: '<path d="M5 19 19 5M10 5h9v9"/>',
+  rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>', ellipse: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path class="f" d="M12 3a9 9 0 0 0 0 18z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  car: '<path d="m6 9 6 6 6-6"/>'
+};
+const ico = (n, c) => '<svg class="ico' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
+for (const el of document.querySelectorAll('i[data-ico]')) el.outerHTML = ico(el.dataset.ico, el.className);
 const view = $('#view'), wrap = $('#wrap'), vctx = view.getContext('2d');
 const scratch = document.createElement('canvas').getContext('2d');
 const SZ = ['bar.thick', 'bar.tick', 'bar.outline', 'bar.mx', 'bar.my', 'label.size', 'label.gap', 'bg.pad', 'bar.shBlur', 'bar.shDx', 'bar.shDy', 'bd.w'];   // bd.w: 사진마다 따로 (테두리 두께)
@@ -402,6 +485,7 @@ const D = {
   label:{show:true, text:'', unit:'nm', size:40, font:'Arial', bold:true, pos:'above', gap:10, color:'#ffffff'},
   bg:{on:false, color:'#000000', alpha:0.6, pad:15},
   exp:{target:0, interp:'smooth', snap:false, dpi:300, fmt:'png', jpgQ:0.95},
+  shp:{color:'#ff3b30', w:6, hs:'none', he:'tri', hz:'mm', ds:'solid'},
   lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial', caps:[]}
 };
 const STOPS = [0, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 6000], REC = 2000;
@@ -564,6 +648,10 @@ function buildOut0(it, forceW, noBar) {
     x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); x.drawImage(it.canvas, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
   }
   const L = lutFor(it.adj); if (L) applyLut(x, 0, 0, o.W, o.H, L);
+  if (it.shapes && it.shapes.length) {   // 도형: 사진과 같은 변환으로 그림 (사진 특징에 붙어 있음)
+    if (o.f === 1 && r.deg === 0) x.setTransform(1, 0, 0, 1, -r.x, -r.y); else { x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); }
+    drawShapes(x, it); x.setTransform(1, 0, 0, 1, 0, 0);
+  }
   drawBorder(x, o.W, o.H, it);
   if (!noBar) drawBar(x, 0, 0, o.W, o.H, o.q); return c;
 }
@@ -594,7 +682,7 @@ function addImage(canvas, name, note, sample, meta) {
   for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
   const tc = document.createElement('canvas'), ts = 120 / Math.max(w, h); tc.width = Math.max(1, Math.round(w * ts)); tc.height = Math.max(1, Math.round(h * ts));
   tc.getContext('2d').drawImage(canvas, 0, 0, tc.width, tc.height);
-  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
+  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, shapes: [], bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
   detect(it, false); applyMeta(it, meta);
   const r = cropRect(it); if (r && !r.full) { const top = it.M ? Math.max(r.h, Math.floor(Math.min(it.M.y1, it.M.y2)) - 60) : h; it.pos.x = w / 2; it.pos.y = Math.max(0, (top - r.h) / 2) + r.h / 2; cropRect(it); }
   it.id = ++uid; REG.set(it.id, it); items.push(it); return it;
@@ -650,6 +738,14 @@ async function loadFiles(list, metaFor) {
   if (fails) toast(fails + '개 파일을 열지 못함');
   if (restored) { finishProj(restored); return; }
   renderList(); if (items.length > first) select(first);
+}
+let delCtx = null;
+document.addEventListener('pointerdown', e => { const t = e.target; delCtx = t.closest('#layCv') ? 'lay' : t.closest('.lst .list') && !t.closest('[data-rm]') ? 'list' : t.closest('#view') ? 'view' : t.closest('input,select,textarea,.memobox') ? delCtx : null; }, true);
+function removeImages(L) {   // 여러 장 한 번에 지움 (Delete·Backspace)
+  if (!L.length) return; const i0 = Math.min(...L.map(x => items.indexOf(x)));
+  for (const x of L) { const i = items.indexOf(x); if (i >= 0) items.splice(i, 1); selIds.delete(x.id); }
+  if (!items.length) { ci = -1; renderList(); sync(); update(); render(); } else { renderList(); select(clamp(i0, 0, items.length - 1)); }
+  toast(L.length + '장 삭제함');
 }
 function removeImage(i) {
   const gone = items.splice(i, 1)[0]; if (gone) selIds.delete(gone.id);
@@ -1005,11 +1101,12 @@ function setZoom(rel, ax, ay) {
 }
 function fit() { const sz = srcSize(); if (!sz) return; V.scale = fitScale(); V.tx = (wrap.clientWidth - sz.w * V.scale) / 2; V.ty = (wrap.clientHeight - sz.h * V.scale) / 2; render(); }
 function zoomScale() { const it = cur(), M = it && it.M; if (!M) return fit(); const len = Math.max(20, Math.abs(M.x2 - M.x1)); fitRect(Math.min(M.x1, M.x2) - len * 0.35, M.y1 - len * 0.45, len * 1.7, len * 0.9); }
+let STG = null; const stageCol = () => STG || (STG = getComputedStyle($('.stage')).backgroundColor || '#1d2023');   /* 화면 모드에 맞춘 작업창 배경색 */
 function render() { if (!raf) raf = requestAnimationFrame(draw); }
 function draw() {
   raf = 0; const p = dpr(); const W = wrap.clientWidth, H = wrap.clientHeight;
   if (view.width !== Math.round(W * p) || view.height !== Math.round(H * p)) { view.width = Math.round(W * p); view.height = Math.round(H * p); }
-  vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.fillStyle = '#1d2023'; vctx.fillRect(0, 0, view.width, view.height);
+  vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.fillStyle = stageCol(); vctx.fillRect(0, 0, view.width, view.height);
   { const rel = Math.round(V.scale / fitScale() * 100); $('#zoomPct').textContent = rel + '%'; if (document.activeElement !== $('#zoomSl')) $('#zoomSl').value = rel; }
   const it = cur(); if (!it) return;
   const s = V.scale;
@@ -1020,6 +1117,7 @@ function draw() {
   }
   vctx.drawImage(it.canvas, 0, 0);
   { const L = lutFor(it.adj); if (L) { const x0 = Math.max(0, Math.floor(p * V.tx)), y0 = Math.max(0, Math.floor(p * V.ty)), x1 = Math.min(view.width, Math.ceil(p * (V.tx + it.w * s))), y1 = Math.min(view.height, Math.ceil(p * (V.ty + it.h * s))); applyLut(vctx, x0, y0, x1 - x0, y1 - y0, L); } }
+  if (it.shapes && it.shapes.length) drawShapes(vctx, it);
   const r = cropRect();
   if (!r.full) {
     const P = corners(r);
@@ -1041,6 +1139,7 @@ function draw() {
     for (const [u, v] of [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]]) { vctx.fillRect(u * r.w - hs / 2, v * r.h - hs / 2, hs, hs); vctx.strokeRect(u * r.w - hs / 2, v * r.h - hs / 2, hs, hs); }
   }
   vctx.restore();
+  if (mode === 'shp') drawShapeSel(vctx, it, s);   /* 사진 좌표에서 그림 (자르기 변환 밖) */
   if (!r.full && (mode === 'crop' || (drag && drag.t === 'resize'))) {
     const P = corners(r), q = nmpp(), tx = Math.min(...P.map(c => c[0])) * s + V.tx, ty = Math.min(...P.map(c => c[1])) * s + V.ty - 10;
     vctx.setTransform(p, 0, 0, p, 0, 0);
@@ -1081,7 +1180,7 @@ function sync() {
 }
 function update() {
   const it = cur(), q = nmpp();
-  const dis = !it; for (const id of ['#detectBtn', '#measureBtn', '#saveBtn', '#copyInfo', '#cropCenter', '#rotM90', '#rotP90', '#rot0']) $(id).disabled = dis;
+  const dis = !it; for (const id of ['#detectBtn', '#measureBtn', '#saveBtn', '#cropCenter', '#rotM90', '#rotP90', '#rot0']) $(id).disabled = dis;
   $('#saveAll').disabled = !items.length; $('#laySave').disabled = !layItems().length;
   if (!it) { $('#fname').textContent = pendingProj ? '작업 파일 읽음: 원본 사진 추가 필요' : '사진을 추가해 시작'; for (const id of ['#calOut', '#cropOut', '#barOut', '#expOut']) $(id).textContent = '-'; $('#detMsg').textContent = ''; $('#confirmBox').classList.add('hide'); render(); return; }
   { const fn = $('#fname'), b = document.createElement('span'); b.className = 'fnm'; b.textContent = it.name; fn.textContent = ''; fn.append((ci + 1) + '/' + items.length + ' · ', b, ' · ' + it.w + ' × ' + it.h + ' px' + (it.note ? ' · ' + it.note : '')); }
@@ -1109,13 +1208,13 @@ function update() {
   const nOk = items.filter(x => nmpp(x) && x.ok).length, nCal = items.filter(x => nmpp(x)).length;
   $('#expOut').innerHTML = (q ? '이 이미지: <b>' + o.W + ' × ' + o.H + ' px</b> (' + S.exp.fmt.toUpperCase() + ') · ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm · ' + (S.bar.show === false ? '스케일바 없음' : '스케일바 ' + L + ' px') + '<br>' : '') + '전체 ' + items.length + '장 · 보정됨 ' + nCal + ' · 확인됨 ' + nOk + (nCal < items.length ? '<br><span class="warn">보정 안 된 ' + (items.length - nCal) + '장은 저장에서 빠짐.</span>' : '') + (nOk < nCal ? '<br><span class="warn">스케일 값 확인 안 된 이미지 ' + (nCal - nOk) + '장</span>' : '');
   { const a = it.adj, an = $('#adjNote'), on = a.b || a.c; an.className = 'note' + (on ? ' warn' : ''); an.classList.toggle('hide', !on); an.textContent = on ? '저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.' : ''; }
-  renderGroups(); updateList(); render(); scheduleCommit();
+  renderGroups(); if (tab === 'shp') shpUI(); updateList(); render(); scheduleCommit();
   if (layOn) scheduleLayout();
   clearTimeout(saveT); saveT = setTimeout(() => { try { const o = {}; for (const k in D) o[k] = S[k]; localStorage.setItem('temsb.settings2', JSON.stringify(o)); } catch (e) {} }, 400);
 }
 
 /* ---------- undo / redo ---------- */
-function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd, it.name])}); }
+function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd, it.name, it.shapes])}); }
 function histUI() { $('#undoBtn').disabled = !hist.u.length; $('#redoBtn').disabled = !hist.r.length; }
 function scheduleCommit() { clearTimeout(commitT); commitT = setTimeout(commit, 450); }
 function commit() {
@@ -1129,7 +1228,7 @@ function restore(str, idx) {
   for (const k in D) if (!PER.includes(k) && o.s[k]) Object.assign(S[k], o.s[k]);
   if (o.g) { groups = o.g.map(g => { const e = groups.find(x => x.id === g.id); if (!e) return g; for (const k of PER) Object.assign(e[k], g[k]); e.name = g.name; return e; }); }
   items = o.l.map(id => REG.get(id));
-  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); if (v[12]) it.name = v[12]; });
+  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); if (v[12]) it.name = v[12]; it.shapes = JSON.parse(JSON.stringify(v[13] || [])); }); shpSel = -1;
   ci = items.length ? clamp(idx, 0, items.length - 1) : -1;
   if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; S.bd = it.bd; useGroup(it); }
   renderList(); sync(); update(); hist.last = snap(); clearTimeout(commitT);
@@ -1177,11 +1276,11 @@ function setTab(t, sb) {
   for (const el of document.querySelectorAll('.pane')) el.classList.toggle('on', el.dataset.pane === tab);
   for (const b of $('#subSeg').children) b.setAttribute('aria-pressed', String(b.dataset.sub === sub));
   for (const el of document.querySelectorAll('.subpane')) el.classList.toggle('on', el.dataset.subpane === sub);
-  applyMode(t === 'crop' ? 'crop' : t === 'bar' ? 'bar' : t === 'cal' && mode === 'measure' ? 'measure' : 'pan');
+  applyMode(t === 'crop' ? 'crop' : t === 'bar' ? 'bar' : t === 'shp' ? 'shp' : t === 'cal' && mode === 'measure' ? 'measure' : 'pan');
 }
 function applyMode(m) {
-  mode = m; if (show === 'result' && (m === 'crop' || m === 'bar' || m === 'measure')) show = 'edit';
-  sync(); render(); const tips = {pan: '드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절', measure: '기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정', crop: '모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)', bar: '스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동'}; $('#hint').textContent = tips[m] + (m === 'pan' ? '' : ' · Space+드래그 또는 휠 버튼 드래그: 이미지 이동') + ' · [ ]: 이전/다음 이미지';
+  mode = m; if (show === 'result' && (m === 'crop' || m === 'bar' || m === 'measure' || m === 'shp')) show = 'edit'; if (m !== 'shp') shpSel = -1;
+  sync(); render(); const tips = {pan: '자르기 상자 안 드래그: 자르기 위치 이동 · 바깥 드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절', measure: '기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정', crop: '모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)', bar: '스케일바를 직접 끌어 위치 조정 (자르기 영역 안) · 자르기 상자 안 드래그: 자르기 위치 이동 · 방향키 1 px 이동', shp: '끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 (빈 곳을 끌면 자르기 위치 이동) · Delete: 삭제'}; $('#hint').textContent = tips[m] + (m === 'pan' || m === 'bar' ? '' : ' · Space+드래그 또는 휠 버튼 드래그: 이미지 이동') + ' · [ ]: 이전/다음 이미지';
 }
 function setMode(m) { if (m === 'crop' || m === 'bar') return setTab(m); if (m === 'measure') { if (tab !== 'cal') setTab('cal'); return applyMode('measure'); } applyMode('pan'); }
 function confirmCur(next) {
@@ -1219,43 +1318,44 @@ function hitCrop(p, r) {
   return {t: 'inside'};
 }
 function cursorFor(h, r) {
-  if (!h) return mode === 'pan' ? 'grab' : mode === 'crop' ? 'crosshair' : mode === 'measure' ? 'crosshair' : 'default';
+  if (!h) return mode === 'crop' ? 'crosshair' : mode === 'measure' ? 'crosshair' : 'grab';
   if (h.t === 'rot') return 'grab';
-  if (h.t === 'inside') return mode === 'crop' ? 'move' : 'default';
+  if (h.t === 'inside') return 'move';
   const d = ((Math.atan2(h.sy, h.sx) + r.a) * 180 / Math.PI % 180 + 180) % 180;
   return d < 22.5 || d >= 157.5 ? 'ew-resize' : d < 67.5 ? 'nwse-resize' : d < 112.5 ? 'ns-resize' : 'nesw-resize';
 }
 const startPan = e => { drag = {t: 'pan', x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty}; view.style.cursor = 'grabbing'; };
+function barHit(p) {   // 스케일바(배경 박스 포함) 위를 눌렀는지
+  const o = outGeom(); if (!o) return null; const g = layoutBar(o.W, o.H, o.q); if (!g) return null;
+  const L = toLocal(p, o.r), lx = L.x * o.fx, ly = L.y * o.fy, t = 4 / (V.scale / o.fx);
+  return lx >= g.gx - t && ly >= g.gy - t && lx <= g.gx + g.gw + t && ly <= g.gy + g.gh + t ? {o, g, lx, ly} : null;
+}
 view.addEventListener('pointerdown', e => {
   view.setPointerCapture(e.pointerId); const p = toImg(e), it = cur();
   if (it && (e.button === 1 || (e.button === 0 && spaceDown))) { e.preventDefault(); return startPan(e); }   // 가운데 버튼 또는 Space+드래그: 어느 탭에서든 이미지 이동
-  if (it && show === 'edit' && e.button === 0 && (mode === 'pan' || mode === 'crop')) {
-    const r = cropRect(), h = !r.full && hitCrop(p, r);
+  if (!it || e.button !== 0) return;
+  if (show === 'result') return startPan(e);
+  if (mode === 'measure') { const x = Math.round(p.x), y = Math.floor(p.y) + 0.5; it.M = {x1: x, y1: y, x2: x, y2: y}; drag = {t: 'measure'}; sync(); update(); return; }
+  if (mode === 'shp' && (shpTool !== 'select' || shpHit(p, it).i >= 0)) { shpDown(p, e); return; }   // 도형: 그리기·고르기가 먼저
+  if (mode === 'shp') { shpSel = -1; shpUI(); }
+  if (mode === 'bar') { const B = barHit(p); if (B) { const {g, lx, ly} = B; S.bar.anchor = 'custom'; drag = {t: 'bar', dx: lx - g.gx, dy: ly - g.gy, fx: g.fx, fy: g.fy}; sync(); update(); return; } }   // 스케일바는 직접 눌렀을 때만 이동
+  let r = cropRect();
+  if (!r.full) {   // 자르기 상자: 어느 탭에서든 안쪽을 끌면 이동, 테두리를 끌면 크기 조절 (회전 손잡이는 자르기 탭에서만)
+    const h = hitCrop(p, r);
+    if (h && h.t === 'rot') { drag = {t: 'rot'}; sync(); update(); return; }
     if (h && h.t === 'resize') { drag = {t: 'resize', sx: h.sx, sy: h.sy, w0: r.w, h0: r.h, c0: {x: r.cx, y: r.cy}, a: r.a, q: nmpp()}; render(); return; }
-  }
-  if (it && e.button === 0 && (mode === 'pan' || show === 'result')) return startPan(e);   // 보정·내보내기 탭, 결과 미리보기: 그냥 드래그로 이동
-  if (e.button !== 0 || show === 'result' || !it) return;
-  if (mode === 'measure') { const x = Math.round(p.x), y = Math.floor(p.y) + 0.5; it.M = {x1: x, y1: y, x2: x, y2: y}; drag = {t: 'measure'}; }
-  else if (mode === 'crop') {
-    let r = cropRect(); if (r.full) { toast(nmpp() ? '자르기 사용을 켜야 함' : '먼저 보정 필요'); return; }
-    const L = toLocal(p, r), hy = -28 / V.scale;
-    if (Math.hypot(L.x - r.w / 2, L.y - hy) <= 14 / V.scale) drag = {t: 'rot'};
-    else { if (L.x < 0 || L.y < 0 || L.x > r.w || L.y > r.h) { it.pos.x = p.x; it.pos.y = p.y; r = cropRect(); } drag = {t: 'crop', dx: p.x - r.cx, dy: p.y - r.cy}; }
-  } else if (mode === 'bar') {
-    const o = outGeom(), r = o.r, g = layoutBar(o.W, o.H, o.q); if (!g) return;
-    const L = toLocal(p, r), lx = L.x * o.fx, ly = L.y * o.fy; let gx = g.gx, gy = g.gy;
-    if (lx < g.gx || ly < g.gy || lx > g.gx + g.gw || ly > g.gy + g.gh) { gx = lx - g.gw / 2; gy = ly - g.gh / 2; }
-    S.bar.anchor = 'custom'; S.bar.cx = g.fx ? clamp(gx / g.fx, 0, 1) : 0; S.bar.cy = g.fy ? clamp(gy / g.fy, 0, 1) : 0;
-    drag = {t: 'bar', dx: lx - gx, dy: ly - gy, fx: g.fx, fy: g.fy};
-  }
-  sync(); update();
+    if (h && h.t === 'inside') { drag = {t: 'crop', dx: p.x - r.cx, dy: p.y - r.cy}; sync(); update(); return; }
+    if (mode === 'crop') { it.pos.x = p.x; it.pos.y = p.y; r = cropRect(); drag = {t: 'crop', dx: p.x - r.cx, dy: p.y - r.cy}; sync(); update(); return; }   // 자르기 탭: 바깥을 누르면 그 위치로
+  } else if (mode === 'crop') { toast(nmpp() ? '자르기 사용을 켜야 함' : '먼저 보정 필요'); return; }
+  startPan(e);   // 그 밖: 이미지 이동
 });
 view.addEventListener('pointermove', e => {
   if (drag && drag.t === 'pan') { V.tx = drag.tx + e.clientX - drag.x; V.ty = drag.ty + e.clientY - drag.y; clampPan(); render(); return; }
   const p = toImg(e), it = cur();
   if (it && show === 'edit' && p.x >= 0 && p.y >= 0 && p.x < it.w && p.y < it.h) { const x = Math.floor(p.x), y = Math.floor(p.y); $('#curTxt').textContent = x + ', ' + y + ' px'; $('#grayTxt').textContent = it.gray[y * it.w + x]; }
   else { $('#curTxt').textContent = '-'; $('#grayTxt').textContent = '-'; }
-  if (!drag) { if (spaceDown) { view.style.cursor = 'grab'; return; } if (it && show === 'result') { view.style.cursor = 'grab'; return; } if (it && show === 'edit' && (mode === 'pan' || mode === 'crop')) { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
+  if (!drag) { if (spaceDown) { view.style.cursor = 'grab'; return; } if (it && show === 'result') { view.style.cursor = 'grab'; return; } if (it && show === 'edit' && mode === 'shp' && (shpTool !== 'select' || shpHit(p, it).i >= 0)) { view.style.cursor = shpTool !== 'select' ? 'crosshair' : shpHit(p, it).h ? 'grab' : 'move'; return; } if (it && show === 'edit' && mode === 'bar' && barHit(p)) { view.style.cursor = 'move'; return; } if (it && show === 'edit' && mode !== 'measure') { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
+  if (drag.t && drag.t.startsWith('shp')) { shpMove(p, e); render(); return; }
   if (drag.t === 'measure') { const M = it.M; M.x2 = Math.round(p.x); M.y2 = S.opt.hlock ? M.y1 : Math.floor(p.y) + 0.5; it.cal.px = Math.hypot(M.x2 - M.x1, M.y2 - M.y1); }
   else if (drag.t === 'crop') { it.pos.x = p.x - drag.dx; it.pos.y = p.y - drag.dy; }
   else if (drag.t === 'resize') {
@@ -1272,7 +1372,7 @@ view.addEventListener('pointermove', e => {
   else if (drag.t === 'bar') { const o = outGeom(), L = toLocal(p, o.r); S.bar.cx = drag.fx ? clamp((L.x * o.fx - drag.dx) / drag.fx, 0, 1) : 0; S.bar.cy = drag.fy ? clamp((L.y * o.fy - drag.dy) / drag.fy, 0, 1) : 0; }
   sync(); update();
 });
-const endDrag = () => { if (drag && drag.t === 'pan') { drag = null; view.style.cursor = spaceDown ? 'grab' : ''; return; } const it = cur(); const was = !!drag; if (drag && drag.t === 'measure' && it && it.cal.px < 2) { it.M = null; it.cal.px = 0; } drag = null; sync(); update(); if (was) commit(); };
+const endDrag = () => { if (drag && drag.t === 'shpNew') shpEnd(); if (drag && drag.t === 'pan') { drag = null; view.style.cursor = spaceDown ? 'grab' : ''; return; } const it = cur(); const was = !!drag; if (drag && drag.t === 'measure' && it && it.cal.px < 2) { it.M = null; it.cal.px = 0; } drag = null; sync(); update(); if (was) commit(); };
 view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
 document.addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; if (!drag) view.style.cursor = ''; } });
 window.addEventListener('blur', () => { spaceDown = false; });
@@ -1284,6 +1384,12 @@ document.addEventListener('keydown', e => {
     if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo(); return;
   }
   const tag = (document.activeElement || {}).tagName; if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.key === 'Delete' || e.key === 'Backspace') {   // 마지막으로 누른 곳(레이아웃·이미지 목록·편집 화면)에 따라 지움
+    if (delCtx === 'lay' && layOn) { const L = selList().filter(x => nmpp(x) && x.lay !== false); if (L.length) { e.preventDefault(); for (const x of L) x.lay = false; update(); toast(L.length + '장을 레이아웃에서 뺌'); return; } }
+    if (delCtx === 'list' && items.length) { e.preventDefault(); return removeImages(selList()); }
+    if (mode === 'shp' && shpSel >= 0) { e.preventDefault(); return shpDelete(); }
+  }
+  if (mode === 'shp' && e.key === 'Escape') { shpSel = -1; shpUI(); render(); return; }
   if (e.key === 'Escape' && mode === 'measure') return applyMode('pan');
   if (e.key === 'Escape' && selList().length > 1) { select(ci); return toast('여러 장 선택 해제'); }
   if (e.key === '[') return select(ci - 1);
@@ -1301,16 +1407,6 @@ for (const t of ['dragenter', 'dragover']) wrap.addEventListener(t, e => { e.pre
 for (const t of ['dragleave', 'drop']) wrap.addEventListener(t, e => { e.preventDefault(); wrap.classList.remove('drop'); });
 wrap.addEventListener('drop', e => loadFiles(e.dataTransfer.files));
 const ro = new ResizeObserver(() => { clampPan(); render(); }); ro.observe(wrap);
-
-/* ---------- presets ---------- */
-function presets() { try { return JSON.parse(localStorage.getItem('temsb.presets') || '[]'); } catch (e) { return []; } }
-function fillPresets() {
-  const sel = $('#presetSel'); sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '불러오기…'; sel.appendChild(o0);
-  presets().forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.name + ' (' + fmt(p.nm, 3) + (p.unit === 'um' ? ' µm' : ' nm') + ' = ' + fmt(p.px, 2) + ' px)'; sel.appendChild(o); });
-}
-$('#presetSel').onchange = e => { const p = presets()[e.target.value], it = cur(); if (!p || !it) return; Object.assign(it.cal, {px: p.px, nm: p.nm, unit: p.unit}); it.M = null; it.ok = true; it.msg = '저장된 보정값 “' + p.name + '” 적용'; it.msgWarn = false; e.target.value = ''; sync(); update(); toast(p.name + ' 보정값을 이 이미지에 적용함'); };
-$('#presetSave').onclick = () => { const n = $('#presetName').value.trim(), it = cur(); if (!nmpp()) return toast('보정값 없음'); if (!n) return toast('이름 입력 필요'); const l = presets().filter(p => p.name !== n); l.push({name: n, px: it.cal.px, nm: it.cal.nm, unit: it.cal.unit}); try { localStorage.setItem('temsb.presets', JSON.stringify(l)); fillPresets(); toast('저장함'); } catch (e) { toast('이 브라우저에서는 저장할 수 없음'); } };
-$('#presetDel').onclick = () => { const i = $('#presetSel').value; if (i === '') return toast('삭제할 보정값 선택 필요'); const l = presets(); l.splice(+i, 1); try { localStorage.setItem('temsb.presets', JSON.stringify(l)); } catch (e) {} fillPresets(); };
 
 /* ---------- export settings ---------- */
 const cm = (px, dpi) => fmt(px / dpi * 2.54, 1);
@@ -1446,19 +1542,13 @@ $('#saveAll').onclick = async () => {
   await deliver(files, 'micrograph_' + ready.length + 'images.zip', list);
 };
 $('#modalClose').onclick = () => $('#modal').classList.add('hide');
-$('#copyInfo').onclick = async () => {
-  const rows = items.filter(x => nmpp(x)).map(it => { const o = outGeom(it), r = o.r, q = nmpp(it); return it.name + ': ' + fmt(it.cal.px, 2) + ' px = ' + it.cal.nm + (it.cal.unit === 'um' ? ' µm' : ' nm') + ' (1 px = ' + fmt(q, 4) + ' nm), crop ' + r.w + '×' + r.h + ' px (' + fmt(r.w * q, 1) + '×' + fmt(r.h * q, 1) + ' nm) centered at (' + fmt(r.cx, 1) + ', ' + fmt(r.cy, 1) + ')' + (r.deg ? ', rotated ' + fmt(r.deg, 1) + '° (' + (r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'lossless') + ')' : '') + (o.f !== 1 ? ', resampled to ' + o.W + '×' + o.H + ' px (×' + fmt(o.f, 2) + ', ' + (S.exp.interp === 'smooth' ? 'bicubic' : 'nearest') + ', 1 px = ' + fmt(o.q, 4) + ' nm)' : '') + (grp(it).bar.show === false ? ', no scale bar' : ', scale bar ' + withSB(it, () => barPx(o.q)) + ' px = ' + grp(it).bar.nm + ' nm') + (lutFor(it.adj) ? ', brightness ' + it.adj.b + ' / contrast ' + it.adj.c + ' (linear, whole image)' : '') + ', ' + S.exp.fmt.toUpperCase(); });
-  if (!rows.length) return toast('보정된 이미지 없음');
-  try { await navigator.clipboard.writeText(rows.join('\n')); toast(rows.length + '장 설정값 복사함'); } catch (e) { toast('복사할 수 없는 환경임'); }
-};
-
 /* ---------- 레이아웃 편집 (여러 사진을 격자로 나열해 미리 보고 한 장으로 저장) ---------- */
 let layOn = false, layT = 0, layView = null, layDrag = null, layFreeze = null;
 const layCache = new Map();
 const layItems = () => items.filter(it => nmpp(it) && it.lay !== false);
 function layCell(cell) {   // 미리보기용: 칸 크기로 만든 결과를 최대 800 px로 줄여 보관 (설정이 바뀌면 다시 만듦)
   const it = cell.it, o = {}; for (const k in D) if (k !== 'lay' && !PER.includes(k)) o[k] = S[k]; o.g = grp(it);
-  cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj, cell.w]), c = layCache.get(it.id);
+  cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj, cell.w, it.shapes, it.bd]), c = layCache.get(it.id);
   if (c && c.key === key) return c.c;
   const full = buildOut(it, cell.w), sc = Math.min(1, 800 / full.width), t = document.createElement('canvas');
   t.width = Math.max(1, Math.round(full.width * sc)); t.height = Math.max(1, Math.round(full.height * sc));
@@ -1527,8 +1617,8 @@ function drawLayoutPreview() {
   $('#layCount').textContent = list.length + '장'; renderCaps();
   { const L = selList(), C = L.filter(x => nmpp(x)), nIn = C.filter(x => x.lay !== false).length, nOut = C.length - nIn, many = L.length > 1;
     $('#laySel').textContent = many ? L.length + '장 선택' : it ? it.name : '';
-    $('#layRm').textContent = '레이아웃에서 빼기' + (many && nIn ? ' (' + nIn + '장)' : ''); $('#layRm').disabled = !nIn;
-    $('#layAdd').textContent = '레이아웃에 넣기' + (many && nOut ? ' (' + nOut + '장)' : ''); $('#layAdd').disabled = !nOut; }
+    $('#layRm').innerHTML = ico('minus') + (many && nIn ? '<span>' + nIn + '장</span>' : ''); $('#layRm').disabled = !nIn;
+    $('#layAdd').innerHTML = ico('plus') + (many && nOut ? '<span>' + nOut + '장</span>' : ''); $('#layAdd').disabled = !nOut; }
   $('#laySave').disabled = !list.length;
   $('#lzBtn').classList.toggle('hide', !G);
   if (!G) { cv.width = cv.height = 0; layView = null; layFreeze = null; $('#layOut').classList.remove('hide'); $('#layOut').innerHTML = '<span class="warn">보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.</span>'; return; }
@@ -1537,7 +1627,7 @@ function drawLayoutPreview() {
   if (F) { s = F.s; dx = Math.round(F.gx - G.ox * s); dy = Math.round(F.gy - G.oy * s); }
   else { s = Math.min((bw - 16) / G.W, (bh - 16) / G.H); dx = Math.round((bw - G.W * s) / 2); dy = Math.round((bh - G.H * s) / 2); }
   cv.width = Math.round(bw * p); cv.height = Math.round(bh * p);
-  const x = cv.getContext('2d'); x.fillStyle = '#1d2023'; x.fillRect(0, 0, cv.width, cv.height);
+  const x = cv.getContext('2d'); x.fillStyle = stageCol(); x.fillRect(0, 0, cv.width, cv.height);
   x.save(); x.translate(dx * p, dy * p); drawLayout(x, G, layCell, s * p); x.restore();
   x.save(); x.translate(dx * p, dy * p); x.scale(s * p, s * p);
   if (D0) {   // 끌고 있는 사진: 놓일 자리는 점선, 사진은 마우스를 따라다님
@@ -1562,7 +1652,7 @@ function drawLayoutPreview() {
   const f0 = Math.min(...G.fs), f1 = Math.max(...G.fs), big = G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6;
   /* 맨 위 상자는 주의할 점이 있을 때만 표시 */
   const warns = [];
-  if (big) warns.push('<span class="warn">너무 커서 저장할 수 없음 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.</span>');
+  if (big) warns.push('<span class="warn">너무 커서 저장할 수 없음 (' + G.W + ' × ' + G.H + ' px). 6. 내보내기에서 해상도를 낮춰야 함.</span>');
   if (ex.length) warns.push('빠진 사진 ' + ex.length + '장: ' + ex.map(x => x.name).join(', '));
   if (nc) warns.push('<span class="warn">보정 안 된 ' + nc + '장은 레이아웃에 들어가지 않음.</span>');
   $('#layOut').innerHTML = warns.join('<br>'); $('#layOut').classList.toggle('hide', !warns.length);
@@ -1651,7 +1741,7 @@ function renderCaps() {
   const box = $('#capList'), cs = S.lay.caps || []; box.textContent = '';
   $('#capCount').textContent = cs.length ? cs.length + '개' : '';
   if (!cs.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = '글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.'; box.appendChild(e); }
-  cs.forEach((c, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + ((c.text || '').trim() || '(빈 글씨)'); b.title = c.text || ''; b.setAttribute('aria-pressed', String(k === capSel)); b.onclick = () => { capSel = k; sync(); drawLayoutPreview(); }; box.appendChild(b); });
+  cs.forEach((c, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + ((c.text || '').trim() || tr('(빈 글씨)')); b.title = c.text || ''; b.setAttribute('aria-pressed', String(k === capSel)); b.onclick = () => { capSel = k; sync(); drawLayoutPreview(); }; box.appendChild(b); });
   $('#capDel').disabled = !cs.length;
 }
 $('#capAdd').onclick = () => {
@@ -1663,7 +1753,7 @@ $('#capDel').onclick = () => { const L = S.lay; if (!L.caps.length) return; L.ca
 function renderGroups() {
   const sel = $('#grpSel'), it = cur(), g = grp(it), L = selList(), mixed = new Set(L.map(x => grp(x).id)).size > 1; sel.textContent = '';
   if (mixed) { const o = document.createElement('option'); o.value = ''; o.textContent = '선택한 ' + L.length + '장: 여러 그룹 (옮길 그룹 선택)'; sel.appendChild(o); }
-  for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + '장)'; sel.appendChild(o); }
+  for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + tr('장') + ')'; sel.appendChild(o); }   /* 그룹 이름은 번역하지 않음 */
   sel.value = mixed ? '' : g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name;
   $('#bdAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 테두리 적용' : '모든 사진에 같은 테두리 적용';
   $('#grpHint').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 적용' : '자르기 크기·스케일바 공유';
@@ -1687,7 +1777,7 @@ $('#adjReset').onclick = () => { const it = cur(); if (!it) return; it.adj.b = 0
 $('#adjAll').onclick = () => { const it = cur(); if (!it) return; for (const x of items) { x.adj.b = it.adj.b; x.adj.c = it.adj.c; } sync(); update(); toast(items.length + '장에 밝기 ' + it.adj.b + ', 대비 ' + it.adj.c + '를 적용함'); };
 $('#laySave').onclick = async () => {
   const list = layItems(), G = layGeom(list); if (!G) return toast('보정된 사진 없음');
-  if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.');
+  if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 6. 내보내기에서 해상도를 낮춰야 함.');
   toast('레이아웃 만드는 중…'); await new Promise(r => setTimeout(r, 30));
   const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; drawLayout(c.getContext('2d'), G, c => buildOut(c.it, c.w), 1);
   const name = 'layout_' + list.length + 'images_' + G.W + 'x' + G.H + 'px.' + extOf(), data = await encode(c);
@@ -1704,7 +1794,7 @@ function lzClamp() { const cw = lzWrap.clientWidth, ch = lzWrap.clientHeight, w 
 function lzDraw() {
   LZ.raf = 0; if (!LZ.open) return; const p = dpr(), W = lzWrap.clientWidth, H = lzWrap.clientHeight;
   if (lzCv.width !== Math.round(W * p) || lzCv.height !== Math.round(H * p)) { lzCv.width = Math.round(W * p); lzCv.height = Math.round(H * p); }
-  const x = lzCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#1d2023'; x.fillRect(0, 0, lzCv.width, lzCv.height);
+  const x = lzCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = stageCol(); x.fillRect(0, 0, lzCv.width, lzCv.height);
   if (!LZ.c) return;
   x.setTransform(p * LZ.s, 0, 0, p * LZ.s, p * LZ.tx, p * LZ.ty); x.imageSmoothingEnabled = LZ.s * LZ.k < 2; x.imageSmoothingQuality = 'high'; x.drawImage(LZ.c, 0, 0);
   const rel = Math.round(LZ.s / LZ.fit * 100), sl = $('#lzSl'); $('#lzPct').textContent = rel + '%'; sl.max = lzMax(); if (document.activeElement !== sl) sl.value = rel;
@@ -1754,7 +1844,7 @@ function projData() {
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
   const list = items.filter(it => !it.sample);
   return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
-    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd}))};
+    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd, shapes: it.shapes || []}))};
 }
 function openProject(text) {
   let P; try { P = JSON.parse(text); } catch (e) { toast('작업 파일을 읽을 수 없음'); return null; }
@@ -1776,7 +1866,7 @@ function applyProj(it) {
   x.done = true;
   if (x.w !== it.w || x.h !== it.h) { it.msg += ' 작업 파일의 사진 크기(' + x.w + ' × ' + x.h + ')와 달라 저장된 설정을 적용하지 않음.'; it.msgWarn = true; return false; }
   Object.assign(it.cal, x.cal); Object.assign(it.pos, x.pos); Object.assign(it.r, x.r); Object.assign(it.adj, x.adj || {b: 0, c: 0});
-  it.orig = it.name; it.name = x.name || it.name; it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
+  it.orig = it.name; it.name = x.name || it.name; it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.shapes = JSON.parse(JSON.stringify(x.shapes || [])); it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
   it.gid = groups.some(g => g.id === x.gid) ? x.gid : groups[0].id; it.restored = x.idx; return true;
 }
 function finishProj(n) {
@@ -1831,6 +1921,228 @@ $('#lstMini').onclick = () => { const c = colState(); setCols(false, c[1]); };
 $('#pnlMini').onclick = () => { const c = colState(); setCols(c[0], false); };
 try { const c = JSON.parse(localStorage.getItem('temsb.cols') || 'null'); if (c) setCols(!!c[0], !!c[1], false); } catch (e) {}
 
+/* ---------- 도형: 화살표·네모·타원 (사진 좌표로 저장, 선 두께는 출력 px 기준) ---------- */
+let shpTool = 'arrow', shpSel = -1;
+const HEADK = {s: 2.6, m: 3.6, l: 5};
+const hzW = h => (h || 'm')[0], hzL = h => (h || 'm')[1] || (h || 'm')[0];   // 머리 크기: [폭][길이] (예전 파일의 한 글자 값도 읽음)
+const DASH = (ds, lw) => ds === 'dash' ? [lw * 3, lw * 2] : ds === 'dot' ? [0.001, lw * 2] : [];
+function shpUnit(it) { const o = outGeom(it); return o ? 1 / o.fx : 1; }   // 출력 1 px = 사진 몇 px
+function arrowHead(ctx, type, tx, ty, ang, L, W, lw, col) {   // (tx,ty)=끝점, ang=선 방향(끝을 향함), L=머리 길이, W=머리 반폭. 반환: 선을 끝낼 위치까지의 거리
+  if (type === 'none') return 0;
+  const c = Math.cos(ang), s = Math.sin(ang), P = (a, b) => [tx - a * c + b * s, ty - a * s - b * c];
+  ctx.save(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'miter'; ctx.beginPath();
+  let back = 0;
+  if (type === 'tri') { const a = P(0, 0), b = P(L, W), d = P(L, -W); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...d); ctx.closePath(); ctx.fill(); back = L * 0.85; }
+  else if (type === 'stealth') { const a = P(0, 0), b = P(L, W), m = P(L * 0.6, 0), d = P(L, -W); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...m); ctx.lineTo(...d); ctx.closePath(); ctx.fill(); back = L * 0.55; }
+  else if (type === 'open') { ctx.lineCap = 'round'; const b = P(L, W), a = P(0, 0), d = P(L, -W); ctx.moveTo(...b); ctx.lineTo(...a); ctx.lineTo(...d); ctx.stroke(); back = 0; }
+  else if (type === 'diamond') { const h = L * 0.6, a = P(-h, 0), b = P(0, W * 0.8), d = P(h, 0), e = P(0, -W * 0.8); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...d); ctx.lineTo(...e); ctx.closePath(); ctx.fill(); back = h * 0.9; }
+  else if (type === 'oval') { const rx = L * 0.42, ry = W * 0.84; ctx.ellipse(tx, ty, rx, ry, ang, 0, 7); ctx.fill(); back = rx * 0.9; }
+  ctx.restore(); return back;
+}
+function drawShapes(ctx, it) {
+  const u = shpUnit(it);
+  for (const sh of it.shapes || []) {
+    const lw = Math.max(0.1, sh.w * u), col = sh.color, ds = sh.ds || 'solid'; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(DASH(ds, lw));
+    if (sh.t === 'arrow') {
+      const dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1, len = Math.hypot(dx, dy); if (len < 0.01) { ctx.restore(); continue; }
+      const ang = Math.atan2(dy, dx), L = lw * (HEADK[hzL(sh.hz)] || HEADK.m), W = lw * (HEADK[hzW(sh.hz)] || HEADK.m) / 2;
+      const be = arrowHead(ctx, sh.he || 'none', sh.x2, sh.y2, ang, L, W, lw, col), bs = arrowHead(ctx, sh.hs || 'none', sh.x1, sh.y1, ang + Math.PI, L, W, lw, col);
+      const ux = dx / len, uy = dy / len; ctx.lineCap = ds === 'dot' ? 'round' : (sh.hs && sh.hs !== 'none') || (sh.he && sh.he !== 'none') || ds === 'dash' ? 'butt' : 'round';
+      ctx.beginPath(); ctx.moveTo(sh.x1 + ux * Math.min(bs, len / 2), sh.y1 + uy * Math.min(bs, len / 2)); ctx.lineTo(sh.x2 - ux * Math.min(be, len / 2), sh.y2 - uy * Math.min(be, len / 2)); ctx.stroke();
+    } else {
+      const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2), w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
+      ctx.lineJoin = ds === 'dot' ? 'round' : 'miter'; ctx.lineCap = ds === 'dot' ? 'round' : 'butt'; ctx.beginPath();
+      if (sh.t === 'rect') ctx.rect(x, y, w, h); else ctx.ellipse(x + w / 2, y + h / 2, Math.max(0.01, w / 2), Math.max(0.01, h / 2), 0, 0, 7);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function shpHandles(sh) { return sh.t === 'arrow' ? [['p1', sh.x1, sh.y1], ['p2', sh.x2, sh.y2]] : [['tl', Math.min(sh.x1, sh.x2), Math.min(sh.y1, sh.y2)], ['tr', Math.max(sh.x1, sh.x2), Math.min(sh.y1, sh.y2)], ['bl', Math.min(sh.x1, sh.x2), Math.max(sh.y1, sh.y2)], ['br', Math.max(sh.x1, sh.x2), Math.max(sh.y1, sh.y2)]]; }
+function drawShapeSel(ctx, it, s) {
+  const sh = it.shapes && it.shapes[shpSel]; if (!sh) return;
+  ctx.save(); ctx.setLineDash([5 / s, 4 / s]); ctx.strokeStyle = '#58c3d3'; ctx.lineWidth = 1.2 / s;
+  if (sh.t !== 'arrow') { const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2); ctx.strokeRect(x, y, Math.abs(sh.x2 - sh.x1), Math.abs(sh.y2 - sh.y1)); }
+  ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#58c3d3'; ctx.lineWidth = 1.5 / s;
+  for (const [, x, y] of shpHandles(sh)) { ctx.beginPath(); ctx.rect(x - 5 / s, y - 5 / s, 10 / s, 10 / s); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function shpHit(p, it) {
+  const t = 8 / V.scale, sh0 = it.shapes && it.shapes[shpSel];
+  if (sh0) for (const [h, x, y] of shpHandles(sh0)) if (Math.abs(p.x - x) <= t && Math.abs(p.y - y) <= t) return {i: shpSel, h};
+  const u = shpUnit(it);
+  for (let i = (it.shapes || []).length - 1; i >= 0; i--) {
+    const sh = it.shapes[i], tol = t + sh.w * u / 2;
+    if (sh.t === 'arrow') { const dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1, l2 = dx * dx + dy * dy || 1, k = clamp(((p.x - sh.x1) * dx + (p.y - sh.y1) * dy) / l2, 0, 1); if (Math.hypot(p.x - sh.x1 - k * dx, p.y - sh.y1 - k * dy) <= tol) return {i}; }
+    else { const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2), w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
+      if (sh.t === 'rect' ? p.x >= x - tol && p.x <= x + w + tol && p.y >= y - tol && p.y <= y + h + tol : ((p.x - x - w / 2) / (w / 2 + tol)) ** 2 + ((p.y - y - h / 2) / (h / 2 + tol)) ** 2 <= 1) return {i}; }
+  }
+  return {i: -1};
+}
+function shpDown(p, e) {
+  const it = cur(); if (!it) return;
+  if (shpTool === 'select') {
+    const H = shpHit(p, it); shpSel = H.i;
+    if (H.i >= 0) { const sh = it.shapes[H.i]; drag = H.h ? {t: 'shpH', h: H.h} : {t: 'shpMove', x0: p.x, y0: p.y, o: {...sh}}; }
+    shpUI(); render(); return;
+  }
+  const d = S.shp, sh = {t: shpTool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: d.color, w: d.w, ds: d.ds || 'solid'};
+  if (shpTool === 'arrow') Object.assign(sh, {hs: d.hs, he: d.he, hz: d.hz});
+  it.shapes.push(sh); shpSel = it.shapes.length - 1; drag = {t: 'shpNew'}; shpUI(); render();
+}
+function shpConstrain(sh, e, ex, ey, ax, ay) {   // Shift: 화살표 45° 단위, 네모·타원 정사각형·원
+  if (!e.shiftKey) return [ex, ey];
+  const dx = ex - ax, dy = ey - ay;
+  if (sh.t === 'arrow') { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, l = Math.hypot(dx, dy); return [ax + l * Math.cos(a), ay + l * Math.sin(a)]; }
+  const m = Math.max(Math.abs(dx), Math.abs(dy)); return [ax + Math.sign(dx || 1) * m, ay + Math.sign(dy || 1) * m];
+}
+function shpMove(p, e) {
+  const it = cur(), sh = it && it.shapes[shpSel]; if (!sh) return;
+  if (drag.t === 'shpNew') { [sh.x2, sh.y2] = shpConstrain(sh, e, p.x, p.y, sh.x1, sh.y1); }
+  else if (drag.t === 'shpMove') { const dx = p.x - drag.x0, dy = p.y - drag.y0; sh.x1 = drag.o.x1 + dx; sh.y1 = drag.o.y1 + dy; sh.x2 = drag.o.x2 + dx; sh.y2 = drag.o.y2 + dy; }
+  else if (drag.t === 'shpH') {
+    const h = drag.h;
+    if (h === 'p1') [sh.x1, sh.y1] = shpConstrain(sh, e, p.x, p.y, sh.x2, sh.y2);
+    else if (h === 'p2') [sh.x2, sh.y2] = shpConstrain(sh, e, p.x, p.y, sh.x1, sh.y1);
+    else {   // 네모·타원 모서리: 반대쪽 모서리는 고정
+      const L = Math.min(sh.x1, sh.x2), R = Math.max(sh.x1, sh.x2), T = Math.min(sh.y1, sh.y2), B = Math.max(sh.y1, sh.y2);
+      const ax = h[1] === 'l' ? R : L, ay = h[0] === 't' ? B : T, [nx, ny] = shpConstrain(sh, e, p.x, p.y, ax, ay);
+      sh.x1 = ax; sh.y1 = ay; sh.x2 = nx; sh.y2 = ny; drag.h = (ny < ay ? 't' : 'b') + (nx < ax ? 'l' : 'r');
+    }
+  }
+}
+function shpEnd() {   // 너무 작게 그린 도형(사실상 클릭)은 지움
+  const it = cur(), sh = it && it.shapes[shpSel]; if (!sh) return;
+  if (Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1) * V.scale < 4) { it.shapes.splice(shpSel, 1); shpSel = -1; }
+  shpUI();
+}
+function shpDelete() { const it = cur(); if (!it || shpSel < 0) return; it.shapes.splice(shpSel, 1); shpSel = -1; shpUI(); update(); commit(); }
+/* 목록창 고르기 버튼: 누르면 그림 목록이 열리고 하나를 고름 */
+function closePicks() { for (const el of document.querySelectorAll('.pick')) { el.lastChild.classList.add('hide'); el.firstChild.setAttribute('aria-expanded', 'false'); } }
+function makePick(el, opts, cols, onPick) {
+  el._opts = opts; el.innerHTML = '<button type="button" class="pickbtn" aria-haspopup="listbox" aria-expanded="false"><span class="pvw"></span>' + ico('car') + '</button><div class="pickpop hide" role="listbox" style="grid-template-columns:repeat(' + cols + ',auto)"></div>';
+  const btn = el.firstChild, pop = el.lastChild;
+  for (const o of opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.v; b.title = o.t; b.setAttribute('aria-label', o.t); b.setAttribute('role', 'option'); b.innerHTML = o.svg; b.onclick = () => { closePicks(); onPick(o.v); }; pop.append(b); }
+  btn.onclick = () => { const op = pop.classList.contains('hide'); closePicks(); if (op) { pop.classList.remove('hide'); btn.setAttribute('aria-expanded', 'true'); } };
+}
+function setPick(el, v) { const o = el._opts.find(x => x.v === v) || el._opts[0]; el.querySelector('.pvw').innerHTML = o.svg; el.querySelector('.pvw svg').classList.add('pv'); el.firstChild.title = o.t; el.firstChild.setAttribute('aria-label', o.t); for (const b of el.lastChild.children) b.setAttribute('aria-pressed', String(b.dataset.v === o.v)); }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.pick')) closePicks(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.pickpop:not(.hide)')) { e.stopImmediatePropagation(); closePicks(); } }, true);
+function headSvg(type, tx, ty, ang, L, W) {   // arrowHead와 같은 모양을 SVG로 (목록 그림용)
+  if (type === 'none') return ['', 0];
+  const c = Math.cos(ang), s = Math.sin(ang), P = (a, b) => (tx - a * c + b * s).toFixed(2) + ',' + (ty - a * s - b * c).toFixed(2), poly = pts => '<polygon style="fill:currentColor;stroke:none" points="' + pts.join(' ') + '"/>';
+  if (type === 'tri') return [poly([P(0, 0), P(L, W), P(L, -W)]), L * 0.85];
+  if (type === 'stealth') return [poly([P(0, 0), P(L, W), P(L * 0.6, 0), P(L, -W)]), L * 0.55];
+  if (type === 'open') return ['<polyline points="' + [P(L, W), P(0, 0), P(L, -W)].join(' ') + '"/>', 0];
+  if (type === 'diamond') { const h = L * 0.6; return [poly([P(-h, 0), P(0, W * 0.8), P(h, 0), P(0, -W * 0.8)]), h * 0.9]; }
+  return ['<ellipse style="fill:currentColor;stroke:none" cx="' + tx + '" cy="' + ty + '" rx="' + (L * 0.42).toFixed(2) + '" ry="' + (W * 0.84).toFixed(2) + '"/>', L * 0.42 * 0.9];
+}
+function arrowSvg(hs, he, hz, ds) {
+  const lw = 2, x1 = 6, x2 = 66, y = 11, k = 1.55, L = lw * k * HEADK[hzL(hz)], W = lw * k * HEADK[hzW(hz)] / 2;   /* 목록 그림은 크기 차이가 잘 보이게 약간 크게 */
+  const [es, be] = headSvg(he, x2, y, 0, L, W), [ss, bs] = headSvg(hs, x1, y, Math.PI, L, W);
+  const dash = ds === 'dash' ? ' stroke-dasharray="6 4" stroke-linecap="butt"' : ds === 'dot' ? ' stroke-dasharray="0.01 4.5"' : '';
+  return '<svg viewBox="0 0 72 22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:' + lw + ';stroke-linecap:round;stroke-linejoin:round"><line x1="' + (x1 + bs) + '" y1="' + y + '" x2="' + (x2 - be) + '" y2="' + y + '"' + dash + '/>' + ss + es + '</svg>';
+}
+function headOnlySvg(type, dir, hz) {   // 선 없이 머리 모양만 (dir: 1=오른쪽을 향함, -1=왼쪽)
+  const k = 2.1, lw = 2, L = lw * k * HEADK[hzL(hz)], W = lw * k * HEADK[hzW(hz)] / 2, cx = 20, y = 11;
+  const open = '<svg class="hd" viewBox="0 0 40 22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:' + lw + ';stroke-linecap:round;stroke-linejoin:round">';
+  if (type === 'none') return open + '<circle cx="20" cy="11" r="6" style="stroke-width:1.6;opacity:.6"/><path d="M15.8 15.2 24.2 6.8" style="stroke-width:1.6;opacity:.6"/></svg>';
+  const tip = type === 'diamond' || type === 'oval' ? cx : cx + dir * L / 2;
+  return open + headSvg(type, tip, y, dir > 0 ? 0 : Math.PI, L, W)[0] + '</svg>';
+}
+const HEADS = [['none', '없음'], ['tri', '삼각형'], ['open', '열린 화살표'], ['stealth', '스텔스'], ['diamond', '다이아몬드'], ['oval', '원']];
+const SZN = {s: '작게', m: '보통', l: '크게'};
+makePick($('#shpDs'), [['solid', '실선'], ['dash', '파선'], ['dot', '점선']].map(([v, t]) => ({v, t, svg: arrowSvg('none', 'none', 'mm', v)})), 1, v => shpSet('ds', v));
+makePick($('#shpHs'), HEADS.map(([v, t]) => ({v, t, svg: headOnlySvg(v, -1, 'mm')})), 3, v => shpSet('hs', v));
+makePick($('#shpHe'), HEADS.map(([v, t]) => ({v, t, svg: headOnlySvg(v, 1, 'mm')})), 3, v => shpSet('he', v));
+makePick($('#shpHz'), ['s', 'm', 'l'].flatMap(w => ['s', 'm', 'l'].map(l => ({v: w + l, t: '머리 폭 ' + SZN[w] + ' · 길이 ' + SZN[l], svg: headOnlySvg('tri', 1, w + l)}))), 3, v => shpSet('hz', v));
+function shpUI() {
+  const it = cur(), sh = it && it.shapes[shpSel], src = sh || S.shp;
+  for (const b of $('#shpTool').children) b.setAttribute('aria-pressed', String(b.dataset.v === shpTool));
+  $('#shpColor').value = src.color; if (document.activeElement !== $('#shpW')) $('#shpW').value = src.w;
+  const isA = sh ? sh.t === 'arrow' : shpTool === 'arrow' || shpTool === 'select';
+  $('#shpArrowOpts').classList.toggle('hide', !isA);
+  const A = sh && sh.t === 'arrow' ? sh : S.shp;
+  setPick($('#shpHs'), A.hs || 'none'); setPick($('#shpHe'), A.he || 'none'); setPick($('#shpHz'), hzW(A.hz) + hzL(A.hz)); setPick($('#shpDs'), src.ds || 'solid');
+  $('#shpDel').disabled = !sh; $('#shpClear').disabled = !it || !it.shapes.length;
+  const n = it ? it.shapes.length : 0, nm = {arrow: '화살표', rect: '네모', ellipse: '타원'};
+  $('#shpOut').textContent = n ? '이 사진의 도형 ' + n + '개' + (sh ? ' · 고른 도형: ' + nm[sh.t] : ' · 선택 도구로 눌러서 고름') : '도형 없음. 도구를 고르고 사진 위에서 끌어서 그림.';
+}
+function shpSet(k, v) {   // 고른 도형이 있으면 그 도형에, 없으면 새로 그릴 도형의 기본값에 적용
+  const it = cur(), sh = it && it.shapes[shpSel];
+  if (sh && (sh.t === 'arrow' || !['hs', 'he', 'hz'].includes(k))) { sh[k] = v; update(); scheduleCommit(); }
+  S.shp[k] = v; scheduleCommit(); shpUI(); render();
+}
+for (const b of $('#shpTool').children) b.onclick = () => { shpTool = b.dataset.v; if (shpTool !== 'select') shpSel = -1; shpUI(); render(); };
+$('#shpColor').addEventListener('input', e => shpSet('color', e.target.value));
+$('#shpW').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) shpSet('w', v); });
+$('#shpDel').onclick = shpDelete;
+$('#shpClear').onclick = () => { const it = cur(); if (!it || !it.shapes.length) return; it.shapes = []; shpSel = -1; shpUI(); update(); commit(); };
+
+/* ---------- 설정: 언어 · 화면 모드 · 프로그램 정보 ---------- */
+const BUILD_DATE = '2026-12-10';
+const UI = (() => { try { return Object.assign({lang: 'ko', theme: 'auto'}, JSON.parse(localStorage.getItem('temsb.ui') || '{}')); } catch (e) { return {lang: 'ko', theme: 'auto'}; } })();
+const saveUI = () => { try { localStorage.setItem('temsb.ui', JSON.stringify(UI)); } catch (e) {} };
+function applyTheme() { const r = document.documentElement; if (UI.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = UI.theme; for (const b of $('#themeSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === UI.theme)); STG = null; try { render(); if (layOn) update(); if (LZ.c) lzDraw(); } catch (e) {} }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme()); } catch (e) {}
+for (const b of $('#themeSeg').children) b.onclick = () => { UI.theme = b.dataset.v; saveUI(); applyTheme(); };
+const openSet = () => { $('#setModal').classList.remove('hide'); $('#langSel').value = UI.lang; applyTheme(); $('#setClose').focus(); };
+const closeSet = () => { $('#setModal').classList.add('hide'); $('#setBtn').focus(); };
+$('#setBtn').onclick = openSet; $('#setClose').onclick = closeSet;
+$('#setModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#setModal').classList.contains('hide')) { e.preventDefault(); e.stopImmediatePropagation(); closeSet(); } }, true);
+function setAboutVer(v, d) { $('#aboutVer').textContent = (v ? (v[0] === 'v' ? v : 'v' + v) : '-') + ' (' + (d || BUILD_DATE) + ')'; }
+setAboutVer('', BUILD_DATE);
+
+/* 번역: 화면의 한국어 글씨를 고른 언어로 바꿈 (사진 이름·메모 등 사용자가 쓴 글씨는 그대로) */
+const I18N = window.I18N || {};
+let trMap = null, trRe = null, trRules = [];
+const T_ORIG = new WeakMap(), T_SET = new WeakMap(), A_ORIG = new WeakMap();
+const NOTR = '[data-noi18n],script,style,textarea,.item .nm,.item .memo,.fnm,.capchips';
+const NOTR_A = '[data-noi18n],.item .nm,.item .memo,.fnm,.capchips'; /* 속성(placeholder 등)은 입력칸에도 번역 */
+const esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function prepLang() {
+  const m = UI.lang !== 'ko' && I18N[UI.lang]; trMap = m || null; trRe = null; trRules = [];
+  if (!m) return;
+  const ks = Object.keys(m).filter(k => k[0] !== '_' && k.length > 1).sort((a, b) => b.length - a.length);
+  trRe = ks.length ? new RegExp(ks.map(esc).join('|'), 'g') : null;
+  trRules = (m._rules || []).map(([a, b]) => [new RegExp(a, 'g'), b]);
+}
+function tr(ko) {
+  if (!trMap || !ko || !/[가-힣]/.test(ko)) return ko;
+  const k = ko.trim(); if (trMap[k] != null) return ko.replace(k, trMap[k]);
+  let t = trRe ? ko.replace(trRe, x => trMap[x]) : ko;
+  for (const [re, b] of trRules) t = t.replace(re, b);
+  return t.replace(/[가-힣]+/g, w => w.length === 1 && trMap[w] != null ? trMap[w] : w); /* 한 글자 단어(예: ⤒ 위)는 따로 떨어져 있을 때만 */
+}
+function trText(n) {
+  const p = n.parentElement; if (!p || p.closest(NOTR)) return;
+  let o = T_ORIG.get(n); if (o === undefined || n.data !== T_SET.get(n)) { o = n.data; T_ORIG.set(n, o); }
+  if (!/[가-힣]/.test(o)) { T_SET.set(n, n.data); return; }
+  const t = tr(o); T_SET.set(n, t); if (n.data !== t) n.data = t;
+}
+function trAttr(el, a) {
+  if (!el.getAttribute || el.closest(NOTR_A)) return; const v = el.getAttribute(a); if (v == null) return;
+  let m = A_ORIG.get(el); if (!m) A_ORIG.set(el, m = {});
+  const r = m[a]; let o = r && v === r.set ? r.o : v; if (!/[가-힣]/.test(o)) return;
+  const t = tr(o); m[a] = {o, set: t}; if (v !== t) el.setAttribute(a, t);
+}
+function trTree(n) {
+  if (n.nodeType === 3) return trText(n); if (n.nodeType !== 1) return;
+  for (const a of ['title', 'placeholder', 'aria-label']) if (n.hasAttribute(a)) trAttr(n, a);
+  if (n.closest(NOTR)) return;
+  for (const c of n.childNodes) trTree(c);
+}
+const trMO = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') trText(m.target); else if (m.type === 'attributes') trAttr(m.target, m.attributeName); else m.addedNodes.forEach(trTree); } });
+function applyLang() {
+  prepLang(); trMO.disconnect(); trTree(document.body);
+  document.documentElement.lang = UI.lang; document.title = tr('현미경 사진 편집기') + (UI.lang === 'ko' ? '' : ' (Micrograph Editor)');
+  if (trMap) trMO.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label']});
+  if (typeof renderList === 'function') { renderList(); if (cur()) { sync(); update(); } }
+}
+$('#langSel').addEventListener('change', e => { UI.lang = e.target.value; saveUI(); applyLang(); });
+applyTheme(); applyLang(); shpUI();
+
 /* ---------- 버전 표시: 데스크톱은 설치된 앱 버전, 홈페이지는 최신 설치 파일(Releases) 버전 ---------- */
 const REPO = (() => { const u = (window.DOWNLOAD_LINKS || {}).windows || ''; const m = u.match(/github\.com\/([^/]+\/[^/]+)\/releases/); return m ? m[1] : 'gkdl990618/micrograph-editor'; })();
 const verNum = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -1840,12 +2152,12 @@ async function latestRelease() { try { const r = await fetch('https://api.github
   const tag = $('#verTag');
   if (DESK) {
     let mine = ''; try { mine = await T.app.getVersion(); } catch (e) {}
-    if (mine) tag.textContent = 'v' + mine;
+    if (mine) { tag.textContent = 'v' + mine; setAboutVer(mine, BUILD_DATE); }
     const L = await latestRelease();
     if (L && mine && verNewer(L.tag, mine)) { const n = document.createElement('span'); n.className = 'new'; n.textContent = '새 버전 ' + L.tag + ' 있음'; n.title = '홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨'; tag.append(n); }
   } else if (BUILD === 'web') {
     const L = await latestRelease(); if (!L) return;
-    tag.textContent = L.tag; tag.title = '최신 버전 (' + L.date + ')';
+    tag.textContent = L.tag; tag.title = '최신 버전 (' + L.date + ')'; setAboutVer(L.tag, L.date);
     const d = $('#dlVer'); d.textContent = '최신 버전 ' + L.tag; const sm = document.createElement('small'); sm.textContent = L.date; d.append(sm); d.classList.remove('hide');
   }
 })();
@@ -1882,7 +2194,7 @@ if (DESK) {
   };
   $('#openBtn').onclick = async () => { const r = await T.dialog.open({multiple: true, title: '이미지 선택', filters: [{name: '이미지', extensions: ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp']}]}); if (r) loadPaths(Array.isArray(r) ? r : [r]); };
 }
-renderTicks(); setTab('cal', 'len'); fillPresets(); sample(); histUI();
+renderTicks(); setTab('cal', 'len'); sample(); histUI();
 }
 </script>
 </body>

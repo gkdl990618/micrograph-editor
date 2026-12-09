@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <!--LIBS-->
+<!--I18N-->
 <style>
 /*
 VOICE: clinical, precise, quiet; a lab instrument, not a poster
@@ -16,7 +17,7 @@ COLOUR: neutral graphite stage, white/ink panel, one teal accent for measurement
 TYPE: IBM Plex Sans KR, 4 sizes; numbers tabular
 LAYOUT: viewer left (fills), control panel right 400px; stacks under 900px
 */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#121416);--panel:light-dark(#ffffff,#1b1e21);--ink:light-dark(#14181c,#e7eaed);--mute:light-dark(#5b646d,#9aa3ac);--line:light-dark(#dde2e6,#2d3237);--soft:light-dark(#f4f6f7,#23272b);--acc:light-dark(#0b6f7e,#58c3d3);--accink:light-dark(#ffffff,#05272d);--accsoft:light-dark(#dff2f4,#123a40);--warn:light-dark(#a3470b,#f0a061);--warnsoft:light-dark(#fdebdc,#3d2614);--stage:#1d2023}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#121416);--panel:light-dark(#ffffff,#1b1e21);--ink:light-dark(#14181c,#e7eaed);--mute:light-dark(#5b646d,#9aa3ac);--line:light-dark(#dde2e6,#2d3237);--soft:light-dark(#f4f6f7,#23272b);--acc:light-dark(#0b6f7e,#58c3d3);--accink:light-dark(#ffffff,#05272d);--accsoft:light-dark(#dff2f4,#123a40);--warn:light-dark(#a3470b,#f0a061);--warnsoft:light-dark(#fdebdc,#3d2614);--stage:light-dark(#dfe3e6,#1d2023);--stbar:light-dark(#f4f6f7,#16191b);--stline:light-dark(#d3d8dc,#2b2f33);--stbtn:light-dark(#ffffff,#202427);--stbl:light-dark(#cfd5da,#33383d);--stink:light-dark(#2b3137,#cdd3d8);--stink2:light-dark(#14181c,#e7eaed);--stmute:light-dark(#5b646d,#aeb6bd);--stacc:light-dark(#0b6f7e,#58c3d3);--staccink:light-dark(#ffffff,#05272d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -38,12 +39,12 @@ header .sp{flex:1}
 main{display:grid;--lw:clamp(240px,18vw,300px);--pw:400px;grid-template-columns:var(--lw) var(--pw) minmax(0,1fr);height:calc(100dvh - 56px)}
 .lst{order:1}.panel{order:2}.stage{order:3}.laypane{order:4}
 .stage{position:relative;background:var(--stage);display:flex;flex-direction:column;overflow:hidden}
-.tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#16191b;border-bottom:1px solid #2b2f33}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:var(--stbar);border-bottom:1px solid var(--stline);--icoc:var(--stmute)}
 .wrap{position:relative;flex:1;min-height:300px;touch-action:none}
 .wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wrap.drop::after{content:"여기에 놓기 (여러 장 가능)";position:absolute;inset:12px;border:2px dashed #58c3d3;border-radius:10px;display:grid;place-items:center;color:#cfeff4;font-size:18px;background:#0008}
-.status{display:flex;gap:16px;flex-wrap:wrap;padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33;font-variant-numeric:tabular-nums}
-.status b{color:#e7eaed;font-weight:500}
+.status{display:flex;gap:16px;flex-wrap:wrap;padding:6px 12px;font-size:13px;color:var(--stmute);background:var(--stbar);border-top:1px solid var(--stline);font-variant-numeric:tabular-nums}
+.status b{color:var(--stink2);font-weight:500}
 .panel{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .imgs{padding:12px 14px 10px}
 .lst{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -53,8 +54,9 @@ main{display:grid;--lw:clamp(240px,18vw,300px);--pw:400px;grid-template-columns:
 .grp{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.grp select{flex:1;min-width:90px}.grp input{flex:1}.grp .lab{flex:none;width:58px}.grp button{flex:none;padding:0 9px}
 main.lay .panel .confirm .pair{flex-wrap:wrap}main.lay .panel .confirm .pair button{flex:1 1 100%!important}
 .gtag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
-.tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:13px;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
+.tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:12.5px;padding:0 2px;white-space:normal;word-break:keep-all;line-height:1.15;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
+:root:not([lang=ko]) .tabs button,:root:not([lang=ko]) main.lay .panel .tabs button{white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:11.5px;line-height:1.1;padding:0 3px} /* 번역된 탭 이름이 길면 줄바꿈 */
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
 .tabs .dot{position:absolute;top:10px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
@@ -81,22 +83,37 @@ input:focus-visible,select:focus-visible,button:focus-visible,.item:focus-visibl
 button{font:inherit;font-size:14px;height:38px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;white-space:nowrap}
 button:hover{border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;color:var(--icoc,var(--mute))}.ico .f{fill:currentColor;stroke:none}
+button .ico+span,button span+.ico{margin-left:4px}
+[aria-pressed=true]>.ico{color:inherit}
+[data-k="bar.anchor"] button[data-v=custom]{flex:2}
+button.ib{flex:none;min-width:40px;padding:0 10px;display:inline-grid;grid-auto-flow:column;place-items:center;gap:4px}
+.mhead h3 .ico,.mbox .ico.lab-i{width:17px;height:17px;margin-right:4px}
+.pick{position:relative;flex:1;min-width:0}
+.pickbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 8px;background:var(--panel)}
+.pickbtn svg.pv{width:72px;height:22px;color:var(--mute)}
+.pickpop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;display:grid;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #0003}
+.pickpop button{height:34px;padding:0 6px;background:transparent;border-color:transparent;display:grid;place-items:center}
+.pickpop button:hover{border-color:var(--acc)}.pickpop button[aria-pressed=true]{background:var(--accsoft);border-color:var(--acc)}
+.pickpop svg{width:72px;height:22px;color:var(--ink)}
+.pickbtn svg.pv.hd,.pickpop svg.hd{width:40px}.pickpop button:has(svg.hd){padding:0 8px}
 button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .btns button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
 .seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
 .seg button{flex:1;border:0;border-radius:0;background:transparent;height:36px;padding:0 8px;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
+:root:not([lang=ko]) .seg button{white-space:normal;line-height:1.1;height:auto;min-height:36px;padding:4px 6px;overflow-wrap:anywhere}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--accink);font-weight:600}
-.tools .seg{border-color:#33383d;background:#202427;flex:none}.tools .seg button{flex:none;padding:0 12px}
-.tools .seg button{color:#cdd3d8}
-.tools .seg button+button{border-color:#33383d}
-.tools .seg button[aria-pressed=true]{background:#58c3d3;color:#05272d}
-.tools>button{background:#202427;color:#cdd3d8;border-color:#33383d}
+.tools .seg{border-color:var(--stbl);background:var(--stbtn);flex:none}.tools .seg button{flex:none;padding:0 12px}
+.tools .seg button{color:var(--stink)}
+.tools .seg button+button{border-color:var(--stbl)}
+.tools .seg button[aria-pressed=true]{background:var(--stacc);color:var(--staccink)}
+.tools>button{background:var(--stbtn);color:var(--stink);border-color:var(--stbl)}
 .zoom{display:flex;align-items:center;gap:6px;margin-left:auto}
-.zoom button{width:34px;padding:0;background:#202427;color:#cdd3d8;border-color:#33383d;font-size:18px}
-.zoom input{width:150px;accent-color:#58c3d3}
-.zoom span{color:#e7eaed;font-size:13px;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.zoom button{width:34px;padding:0;background:var(--stbtn);color:var(--stink);border-color:var(--stbl);font-size:18px}
+.zoom input{width:150px;accent-color:var(--stacc)}
+.zoom span{color:var(--stink2);font-size:13px;width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .out{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;font-variant-numeric:tabular-nums;margin:8px 0}
 .out b{font-weight:600}
 .out .big{font-size:20px;font-weight:600;color:var(--acc)}
@@ -113,6 +130,12 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .item.dragging{opacity:.4}
 .list{position:relative}
 .dropline{position:absolute;left:2px;right:2px;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;z-index:3}
+.gear{width:34px;height:34px;padding:0;flex:none;display:grid;place-items:center;background:transparent;border:0;border-radius:8px;--icoc:var(--mute)}.gear .ico{width:22px;height:22px}.gear:hover{background:var(--soft);--icoc:var(--ink)}
+.modal{position:fixed;inset:0;z-index:40;background:#0008;display:grid;place-items:center}
+.mbox{width:min(440px,92vw);max-height:88vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0006;padding:16px 18px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead h3{margin:0;font-size:17px}.mhead button{width:34px;height:34px;padding:0}
+.mbox h4{margin:16px 0 6px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.about{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.about dt{color:var(--mute)}.about dd{margin:0;word-break:break-all}.about a{color:var(--acc)}
 .memobox{position:fixed;z-index:25;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0004;padding:10px 12px}
 .memobox h3{font-size:13px;font-weight:600;margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memobox textarea{width:100%;height:86px;resize:vertical;font:inherit;font-size:14px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
@@ -158,21 +181,22 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 .capchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.capchips button{height:30px;padding:0 10px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capchips button[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}.capchips .empty{font-size:12.5px;color:var(--mute)}
 .alnbox{display:flex;flex-direction:column;gap:6px;flex:1}.btns.aln{margin:0}.btns.aln button{flex:1;height:32px;padding:0 6px;font-size:12.5px}
 .laybody{flex:1;overflow-y:auto;padding:4px 16px 28px}
-.lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:#202427e6;border-color:#3a4046;color:#e7eaed}
-.lzbtn:hover{border-color:#58c3d3;color:#58c3d3}
+.lzbtn{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;padding:0;display:grid;place-items:center;background:var(--stbtn);border-color:var(--stbl);color:var(--stink2)}
+.lzbtn:hover{border-color:var(--stacc);color:var(--stacc)}
 .lzoom{position:fixed;inset:0;z-index:30;background:var(--stage);display:flex;flex-direction:column}
-.lztools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#16191b;border-bottom:1px solid #2b2f33;color:#e7eaed}
-.lztools strong{font-weight:600;font-size:15px}.lztools .inf{color:#aeb6bd;font-size:13px;font-variant-numeric:tabular-nums}
-.lztools button{background:#202427;color:#cdd3d8;border-color:#33383d}
+.lztools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--stbar);border-bottom:1px solid var(--stline);color:var(--stink2);--icoc:var(--stmute)}
+.lztools strong{font-weight:600;font-size:15px}.lztools .inf{color:var(--stmute);font-size:13px;font-variant-numeric:tabular-nums}
+.lztools button{background:var(--stbtn);color:var(--stink);border-color:var(--stbl)}
 .lztools .zoom input{width:180px}
 .lzwrap{position:relative;flex:1;touch-action:none;cursor:grab;overflow:hidden}
 .lzwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lzhint{padding:6px 12px;font-size:13px;color:#aeb6bd;background:#16191b;border-top:1px solid #2b2f33}
+.lzhint{padding:6px 12px;font-size:13px;color:var(--stmute);background:var(--stbar);border-top:1px solid var(--stline)}
 @media(max-width:900px){.edge{display:none}main{grid-template-columns:minmax(0,1fr);height:auto}main.lay{grid-template-columns:minmax(0,1fr)}.stage{order:0}.lst,.panel{border-right:0}.lst{overflow:visible}.lst .list{max-height:240px}.laypane{overflow:visible}.stage{height:68vh}.panel{border-left:0;overflow:visible}.tabbody{overflow:visible}.tabs{position:sticky;top:0;z-index:2}header .sub{display:none}}
 </style>
 </head>
 <body>
 <header>
+  <button class="gear" id="setBtn" title="설정" aria-label="설정"><i data-ico="gear"></i></button>
   <h1>현미경 사진 편집기 <span class="ver" id="verTag"></span></h1>
   <div class="dlwrap hide" id="dlWrap"><button id="dlBtn" aria-haspopup="true" aria-expanded="false">프로그램 다운</button>
     <div class="dlmenu hide" id="dlMenu" role="menu"><p class="dlver hide" id="dlVer"></p><a id="dlWin" role="menuitem">Windows용 다운로드 (.exe)</a><a id="dlMac" role="menuitem">macOS용 다운로드 (.dmg)</a><p id="dlNote"></p></div></div>
@@ -192,9 +216,9 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <button data-s="edit">편집 화면</button>
         <button data-s="result">결과 미리보기</button>
       </div>
-      <button id="undoBtn" title="뒤로 (Ctrl+Z)">↶ 뒤로</button>
-      <button id="redoBtn" title="앞으로 (Ctrl+Shift+Z 또는 Ctrl+Y)">↷ 앞으로</button>
-      <div class="zoom"><button id="fitBtn" style="width:auto;padding:0 12px;font-size:14px">화면 맞춤</button><button id="zOut" aria-label="축소">−</button><input type="range" id="zoomSl" min="10" max="400" step="1" aria-label="확대 비율"><button id="zIn" aria-label="확대">+</button><span id="zoomPct">100%</span></div>
+      <button id="undoBtn" class="ib" title="뒤로 (Ctrl+Z)" aria-label="뒤로"><i data-ico="undo"></i></button>
+      <button id="redoBtn" class="ib" title="앞으로 (Ctrl+Shift+Z 또는 Ctrl+Y)" aria-label="앞으로"><i data-ico="redo"></i></button>
+      <div class="zoom"><button id="fitBtn" title="화면 맞춤" aria-label="화면 맞춤"><i data-ico="fit"></i></button><button id="zOut" aria-label="축소">−</button><input type="range" id="zoomSl" min="10" max="400" step="1" aria-label="확대 비율"><button id="zIn" aria-label="확대">+</button><span id="zoomPct">100%</span></div>
     </div>
     <div class="wrap" id="wrap"><canvas id="view"></canvas></div>
     <div class="status">
@@ -208,13 +232,13 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
   <button class="edge" id="pnlTog" aria-label="설정창 접기" title="설정창 접기">‹</button>
   <div class="imgs lst" id="lst">
     <div class="mini" id="lstMini" title="이미지 목록 펼치기"><span class="vt">이미지 목록</span></div>
-    <h2 title="Ctrl(Mac: Cmd)+클릭: 하나씩 추가 선택 · Shift+클릭: 사이의 사진 모두 선택">이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)">◀ 이전</button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])">다음 ▶</button></h2>
+    <h2 title="Ctrl(Mac: Cmd)+클릭: 하나씩 추가 선택 · Shift+클릭: 사이의 사진 모두 선택">이미지 <small id="listCount"></small><span style="flex:1"></span><button class="nav" id="prevBtn" aria-label="이전 이미지" title="이전 이미지 ([)"><i data-ico="prev"></i></button><button class="nav" id="nextBtn" aria-label="다음 이미지" title="다음 이미지 (])"><i data-ico="next"></i></button></h2>
     <div class="list" id="list"></div>
     <div class="grpbox">
       <h2>그룹 <small id="grpHint">자르기 크기·스케일바 공유</small></h2>
-      <select id="grpSel" aria-label="이 사진의 그룹"></select>
+      <select id="grpSel" aria-label="이 사진의 그룹" data-noi18n></select>
       <input type="text" id="grpName" placeholder="그룹 이름" aria-label="그룹 이름">
-      <div class="btns"><button id="grpNew">새 그룹</button><button id="grpDel">그룹 삭제</button></div>
+      <div class="btns"><button id="grpNew" class="ib" title="새 그룹" aria-label="새 그룹"><i data-ico="plus"></i></button><button id="grpDel" class="ib" title="그룹 삭제" aria-label="그룹 삭제"><i data-ico="trash"></i></button></div>
     </div>
   </div>
 
@@ -225,7 +249,8 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <button role="tab" data-tab="crop">2. 자르기</button>
       <button role="tab" data-tab="adj">3. 밝기·대비</button>
       <button role="tab" data-tab="bar">4. 스케일바</button>
-      <button role="tab" data-tab="exp">5. 내보내기</button>
+      <button role="tab" data-tab="shp">5. 도형</button>
+      <button role="tab" data-tab="exp">6. 내보내기</button>
     </div>
     <div class="tabbody">
       <div class="pane" data-pane="cal" role="tabpanel">
@@ -244,8 +269,6 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="row"><label for="calNm">기존 스케일 값</label><div class="pair"><input type="number" id="calNm" data-k="cal.nm" step="any" min="0"><select data-k="cal.unit" style="flex:none;width:76px"><option>nm</option><option value="um">µm</option></select></div></div>
         <div class="out" id="calOut">보정 전</div>
         <label class="chk"><input type="checkbox" data-k="opt.hlock">측정 시 수평 고정</label>
-        <div class="row"><label for="presetName">현재 값 저장</label><div class="pair"><input type="text" id="presetName" placeholder="예: x60.0k"><button id="presetSave" style="flex:none">저장</button></div></div>
-        <div class="row"><label for="presetSel">저장된 보정값</label><div class="pair"><select id="presetSel"><option value="">불러오기…</option></select><button id="presetDel" style="flex:none">삭제</button></div></div>
       </div>
 
       <div class="pane" data-pane="crop" role="tabpanel">
@@ -258,9 +281,9 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="row"><label for="cropX">이 이미지 중심 X, Y</label><div class="pair"><input type="number" id="cropX" data-k="pos.x" step="1"><input type="number" id="cropY" data-k="pos.y" step="1" aria-label="중심 Y"><span class="u">px</span></div></div>
         <div class="row"><label for="rotDeg">회전 (이 이미지만)</label><div class="pair"><input type="number" id="rotDeg" data-k="rot.deg" step="0.1"><span class="u">° 시계방향</span></div></div>
         <input type="range" data-k="rot.deg" min="-180" max="180" step="0.1" aria-label="회전 각도">
-        <div class="btns"><button id="rotM90">−90°</button><button id="rotP90">+90°</button><button id="rot0">0°로</button></div>
+        <div class="btns"><button id="rotM90" title="반시계 방향 90° 회전"><i data-ico="rotl"></i><span>90°</span></button><button id="rotP90" title="시계 방향 90° 회전"><i data-ico="rotr"></i><span>90°</span></button><button id="rot0" title="회전 0°로 되돌림"><i data-ico="zero"></i><span>0°</span></button></div>
         <p class="note" id="rotNote"></p>
-        <div class="btns"><button id="cropCenter">가운데로</button></div>
+        <div class="btns"><button id="cropCenter" class="ib" title="가운데로" aria-label="가운데로"><i data-ico="center"></i></button></div>
         <h2 style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">테두리 <small>이 사진만</small></h2>
         <label class="chk"><input type="checkbox" data-k="bd.on">테두리 넣기</label>
         <div class="row"><label for="bdW">두께 / 색</label><div class="pair"><input type="number" id="bdW" data-k="bd.w" min="0" step="1"><span class="u">px</span><input type="color" data-k="bd.color" aria-label="테두리 색"></div></div>
@@ -281,13 +304,13 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <label class="chk"><input type="checkbox" data-k="bar.show">스케일바 넣기</label>
         <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button><button data-sub="sh">그림자</button></div>
         <div class="subpane" data-subpane="pos">
-          <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl">좌하</button><button data-v="br">우하</button><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="custom">직접</button></div></div>
+          <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl" title="좌하" aria-label="좌하"><i data-ico="cbl"></i></button><button data-v="br" title="우하" aria-label="우하"><i data-ico="cbr"></i></button><button data-v="tl" title="좌상" aria-label="좌상"><i data-ico="ctl"></i></button><button data-v="tr" title="우상" aria-label="우상"><i data-ico="ctr"></i></button><button data-v="custom">직접</button></div></div>
           <div class="row"><label for="barMx">가장자리 여백 X, Y</label><div class="pair"><input type="number" id="barMx" data-k="bar.mx" step="1" min="0"><input type="number" data-k="bar.my" step="1" min="0" aria-label="여백 Y"><span class="u">px</span></div></div>
           <p class="note">이 탭에서는 사진 위의 스케일바를 드래그해 위치를 옮길 수 있음 (방향키: 1 px).</p>
         </div>
         <div class="subpane" data-subpane="label">
           <label class="chk"><input type="checkbox" data-k="label.show">글씨 표시</label>
-          <div class="row"><span class="lab">글씨 위치</span><div class="seg" data-k="label.pos"><button data-v="above">위</button><button data-v="below">아래</button><button data-v="left">왼쪽</button><button data-v="right">오른쪽</button></div></div>
+          <div class="row"><span class="lab">글씨 위치</span><div class="seg" data-k="label.pos"><button data-v="above" title="위" aria-label="위"><i data-ico="up"></i></button><button data-v="below" title="아래" aria-label="아래"><i data-ico="down"></i></button><button data-v="left" title="왼쪽" aria-label="왼쪽"><i data-ico="left"></i></button><button data-v="right" title="오른쪽" aria-label="오른쪽"><i data-ico="right"></i></button></div></div>
           <div class="row"><label for="lblText">내용</label><div class="pair"><input type="text" id="lblText" data-k="label.text" placeholder="자동 (숫자만 입력하면 단위가 붙음)"><select data-k="label.unit" style="flex:none;width:80px" aria-label="단위"><option>nm</option><option value="um">µm</option><option value="none">없음</option></select></div></div>
           <div class="row"><label for="lblSize">크기 / 간격</label><div class="pair"><input type="number" id="lblSize" data-k="label.size" min="1" step="1"><input type="number" data-k="label.gap" step="1" aria-label="간격"><span class="u">px</span></div></div>
           <div class="row"><label for="lblFont">글꼴 / 색</label><div class="pair"><select id="lblFont" data-k="label.font"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select><input type="color" data-k="label.color" aria-label="글씨 색"></div></div>
@@ -319,6 +342,21 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         </div>
       </div>
 
+      <div class="pane" data-pane="shp" role="tabpanel">
+        <p class="note">사진 위에 화살표·네모·타원을 그림. 이 사진에만 들어가고, 저장 파일과 레이아웃에도 들어감.</p>
+        <div class="row"><span class="lab">도구</span><div class="seg" id="shpTool"><button data-v="select" title="선택" aria-label="선택"><i data-ico="cursor"></i></button><button data-v="arrow" title="화살표" aria-label="화살표"><i data-ico="arrow"></i></button><button data-v="rect" title="네모" aria-label="네모"><i data-ico="rect"></i></button><button data-v="ellipse" title="타원" aria-label="타원"><i data-ico="ellipse"></i></button></div></div>
+        <div class="row"><label for="shpColor">선 색 / 두께</label><div class="pair"><input type="color" id="shpColor" aria-label="선 색"><input type="number" id="shpW" min="0.5" max="200" step="0.5" aria-label="선 두께"><span class="u">px</span></div></div>
+        <div class="row"><span class="lab">선 모양</span><div class="pick" id="shpDs"></div></div>
+        <div id="shpArrowOpts">
+          <div class="row"><span class="lab">시작 머리</span><div class="pick" id="shpHs"></div></div>
+          <div class="row"><span class="lab">끝 머리</span><div class="pick" id="shpHe"></div></div>
+          <div class="row"><span class="lab">머리 크기</span><div class="pick" id="shpHz"></div></div>
+        </div>
+        <div class="btns"><button id="shpDel" class="ib" title="고른 도형 삭제" aria-label="고른 도형 삭제"><i data-ico="trash"></i></button><button id="shpClear">이 사진 도형 모두 삭제</button></div>
+        <div class="out" id="shpOut">-</div>
+        <p class="note">끌어서 그림 (Shift: 화살표는 45° 단위, 네모·타원은 정사각형·원). 선택 도구로 도형을 누르면 고르고, 끌면 이동, 끝점·모서리 점을 끌면 크기 조절. Delete: 삭제, Esc: 선택 해제. 선 두께는 이 사진의 출력 크기 기준 px임.</p>
+      </div>
+
       <div class="pane" data-pane="exp" role="tabpanel">
         <h2 style="margin-top:8px">해상도 (화소수) <small>모든 이미지 공통</small></h2>
         <input type="range" id="resSlider" min="0" max="9" step="1" aria-label="출력 해상도">
@@ -334,7 +372,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <p class="note" id="fmtNote"></p>
         <div class="row hide" id="outRow"><span class="lab">저장 폴더</span><div class="pair"><input type="text" id="outDir" readonly placeholder="처음 저장할 때 선택"><button id="outPick" style="flex:none">선택</button></div></div>
         <div class="out" id="expOut">-</div>
-        <div class="btns"><button class="pri" id="saveAll">전체 저장 (ZIP)</button><button id="saveBtn">이 이미지만 저장</button><button id="laySave">레이아웃 저장</button><button id="copyInfo">설정값 복사</button></div>
+        <div class="btns"><button id="saveAll">전체 저장 (ZIP)</button><button id="saveBtn">이 이미지만 저장</button><button id="laySave">레이아웃 저장</button></div>
       </div>
     </div>
   </div>
@@ -350,20 +388,20 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <h2 style="margin-top:14px">패널 라벨</h2>
       <label class="chk"><input type="checkbox" data-k="lay.label">라벨 표시 (a, b, c…)</label>
       <div class="row"><span class="lab">형식</span><div class="seg" data-k="lay.lstyle"><button data-v="a">a</button><button data-v="A">A</button><button data-v="(a)">(a)</button><button data-v="a)">a)</button></div></div>
-      <div class="row"><span class="lab">위치</span><div class="seg" data-k="lay.lpos"><button data-v="tl">좌상</button><button data-v="tr">우상</button><button data-v="bl">좌하</button></div></div>
+      <div class="row"><span class="lab">위치</span><div class="seg" data-k="lay.lpos"><button data-v="tl" title="좌상" aria-label="좌상"><i data-ico="ctl"></i></button><button data-v="tr" title="우상" aria-label="우상"><i data-ico="ctr"></i></button><button data-v="bl" title="좌하" aria-label="좌하"><i data-ico="cbl"></i></button></div></div>
       <div class="row"><label for="layLs">크기 / 색</label><div class="pair"><input type="number" id="layLs" data-k="lay.lsize" min="1" max="40" step="0.5"><span class="u">%</span><input type="color" data-k="lay.lcolor" aria-label="라벨 색"></div></div>
       <div class="row"><label for="layFont">글꼴</label><select id="layFont" data-k="lay.lfont"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
       <label class="chk"><input type="checkbox" data-k="lay.lbold">굵게</label>
       <p class="note">라벨 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">바깥 글씨 <small id="capCount"></small></h2>
       <div class="capchips" id="capList"></div>
-      <div class="btns"><button id="capAdd">글씨 추가</button><button id="capDel">고른 글씨 삭제</button></div>
+      <div class="btns"><button id="capAdd" class="ib" title="글씨 추가" aria-label="글씨 추가"><i data-ico="plus"></i></button><button id="capDel" class="ib" title="고른 글씨 삭제" aria-label="고른 글씨 삭제"><i data-ico="trash"></i></button></div>
       <div class="row"><label for="capText">내용</label><input type="text" id="capText" data-k="cap.text" placeholder="예: Scale bars represent 100 nm"></div>
       <div class="row"><label for="capPos">위치</label><select id="capPos" data-k="cap.pos"><option value="br">아래 오른쪽 (사진 바깥)</option><option value="bc">아래 가운데 (사진 바깥)</option><option value="bl">아래 왼쪽 (사진 바깥)</option><option value="tl">위 왼쪽 (사진 바깥)</option><option value="tc">위 가운데 (사진 바깥)</option><option value="tr">위 오른쪽 (사진 바깥)</option><option value="xy">직접 (끌기·정렬 버튼)</option></select></div>
       <div class="row"><span class="lab">정렬 기준</span><div class="seg" id="capRef"><button data-v="grp" aria-pressed="true">사진 묶음 전체</button><button data-v="cell" aria-pressed="false">선택한 사진</button></div></div>
       <div class="row"><span class="lab">정렬</span><div class="alnbox">
-        <div class="btns aln"><button data-al="l" title="왼쪽 맞춤">⇤ 왼쪽</button><button data-al="c" title="가로 가운데 맞춤">↔ 가운데</button><button data-al="r" title="오른쪽 맞춤">오른쪽 ⇥</button></div>
-        <div class="btns aln"><button data-al="t" title="위쪽 맞춤">⤒ 위</button><button data-al="m" title="세로 가운데 맞춤">↕ 가운데</button><button data-al="b" title="아래쪽 맞춤">⤓ 아래</button></div></div></div>
+        <div class="btns aln"><button data-al="l" title="왼쪽 맞춤" aria-label="왼쪽 맞춤"><i data-ico="al"></i></button><button data-al="c" title="가로 가운데 맞춤" aria-label="가로 가운데 맞춤"><i data-ico="ac"></i></button><button data-al="r" title="오른쪽 맞춤" aria-label="오른쪽 맞춤"><i data-ico="ar"></i></button></div>
+        <div class="btns aln"><button data-al="t" title="위쪽 맞춤" aria-label="위쪽 맞춤"><i data-ico="at"></i></button><button data-al="m" title="세로 가운데 맞춤" aria-label="세로 가운데 맞춤"><i data-ico="am"></i></button><button data-al="b" title="아래쪽 맞춤" aria-label="아래쪽 맞춤"><i data-ico="ab"></i></button></div></div></div>
       <div class="row"><label for="capSize">크기 / 색</label><div class="pair"><input type="number" id="capSize" data-k="cap.size" min="0.5" max="30" step="0.5"><span class="u">%</span><input type="color" data-k="cap.color" aria-label="바깥 글씨 색"></div></div>
       <div class="row"><label for="capGap">사진과 간격</label><div class="pair"><input type="number" id="capGap" data-k="cap.gap" min="0" step="1"><span class="u">px</span></div></div>
       <div class="row"><label for="capFont">글꼴</label><select id="capFont" data-k="cap.font"><option>Arial</option><option>Helvetica</option><option>Calibri</option><option value="Times New Roman">Times New Roman</option><option>Verdana</option></select></div>
@@ -371,7 +409,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <label class="chk"><input type="checkbox" data-k="cap.ital">기울임</label>
       <p class="note" id="capNote">레이아웃 창에서 글씨를 끌면 직접 위치로 바뀌고, 사진 가장자리·가운데·간격 위치에 가까이 가면 자동으로 맞춰짐 (Alt를 누른 채 끌면 자유롭게). 정렬 버튼은 기준(사진 묶음 전체 또는 선택한 사진) 안쪽에 “사진과 간격”만큼 띄워 맞춤. 크기는 칸 가로 대비 %임.</p>
       <h2 style="margin-top:14px">선택한 사진 <small id="laySel"></small></h2>
-      <div class="btns"><button id="layRm">레이아웃에서 빼기</button><button id="layAdd">레이아웃에 넣기</button></div>
+      <div class="btns"><button id="layRm" class="ib" title="레이아웃에서 빼기" aria-label="레이아웃에서 빼기"><i data-ico="minus"></i></button><button id="layAdd" class="ib" title="레이아웃에 넣기" aria-label="레이아웃에 넣기"><i data-ico="plus"></i></button></div>
       <p class="note">Ctrl(Mac: Cmd)+클릭으로 하나씩, Shift+클릭으로 사이의 사진을 모두 선택. 레이아웃 창과 이미지 목록 모두 가능. 빠진 사진은 이미지 목록에서 골라 다시 넣음.</p>
     </div>
   </div>
@@ -379,17 +417,62 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 <div class="modal hide" id="modal"><div class="box"><h2>이미지 저장</h2><p class="note" id="modalNote">이 화면에서는 바로 저장할 수 없음. 각 이미지를 마우스 오른쪽 버튼으로 누른 뒤 “다른 이름으로 이미지 저장” 선택.</p><div class="grid" id="modalGrid"></div><button id="modalClose">닫기</button></div></div>
 <div class="lzoom hide" id="lzoom" role="dialog" aria-modal="true" aria-label="레이아웃 확대 보기">
   <div class="lztools"><strong>레이아웃 확대 보기</strong><span class="inf" id="lzInfo"></span>
-    <div class="zoom"><button id="lzFit" style="width:auto;padding:0 12px;font-size:14px">화면 맞춤</button><button id="lzReal" style="width:auto;padding:0 12px;font-size:14px">실제 크기</button><button id="lzOut" aria-label="축소">−</button><input type="range" id="lzSl" min="50" max="400" step="1" aria-label="확대 비율"><button id="lzIn" aria-label="확대">+</button><span id="lzPct">100%</span></div>
-    <button id="lzClose">닫기 ✕</button></div>
+    <div class="zoom"><button id="lzFit" title="화면 맞춤" aria-label="화면 맞춤"><i data-ico="fit"></i></button><button id="lzReal" title="실제 크기" aria-label="실제 크기" style="width:auto;padding:0 10px;font-size:13px">1:1</button><button id="lzOut" aria-label="축소">−</button><input type="range" id="lzSl" min="50" max="400" step="1" aria-label="확대 비율"><button id="lzIn" aria-label="확대">+</button><span id="lzPct">100%</span></div>
+    <button id="lzClose" class="ib" title="닫기" aria-label="닫기"><i data-ico="x"></i></button></div>
   <div class="lzwrap" id="lzwrap"><canvas id="lzCv"></canvas></div>
   <div class="lzhint">휠: 마우스 위치 기준 확대/축소 · 드래그: 이동 · +/−: 확대/축소 · 0: 화면 맞춤 · Esc: 닫기</div>
 </div>
 <div class="memobox hide" id="memoBox" role="dialog" aria-label="사진 이름·메모"><h3 id="memoTitle">사진 정보</h3><label class="mlab" for="nameIn">이름</label><input type="text" id="nameIn" aria-label="사진 이름"><label class="mlab" for="memoTa">메모</label><textarea id="memoTa" placeholder="간단한 메모 (예: 샘플 조건, 대표 사진 후보)" aria-label="메모 내용"></textarea><div class="btns"><button class="pri" id="memoOk">저장</button><button id="memoDel">지우기</button><span class="sp"></span><button id="memoNo">취소</button></div><p>이름은 저장 파일 이름에도 쓰임 · Enter: 저장 · Shift+Enter: 줄바꿈 · Esc: 취소</p></div>
+<div class="modal hide" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="mbox">
+    <div class="mhead"><h3 id="setTitle"><i data-ico="gear"></i>설정</h3><button id="setClose" aria-label="닫기">✕</button></div>
+    <div class="row"><label for="langSel"><i data-ico="globe" class="lab-i"></i>언어</label><select id="langSel" data-noi18n><option value="ko">한국어</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="zh">中文</option></select></div>
+    <div class="row"><span class="lab"><i data-ico="half" class="lab-i"></i>화면 모드</span><div class="seg" id="themeSeg"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
+    <h4><i data-ico="info" class="lab-i"></i>프로그램 정보</h4>
+    <dl class="about">
+      <dt>프로그램</dt><dd>현미경 사진 편집기 <span data-noi18n>(Micrograph Editor)</span></dd>
+      <dt>버전</dt><dd id="aboutVer" data-noi18n>-</dd>
+      <dt>만든 사람</dt><dd data-noi18n>Yoo Donghyeon</dd>
+      <dt>저장소</dt><dd data-noi18n><a href="https://github.com/gkdl990618/micrograph-editor" target="_blank" rel="noopener">github.com/gkdl990618/micrograph-editor</a></dd>
+    </dl>
+    <p class="note" data-noi18n>© 2026 Yoo Donghyeon</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 {
 const BUILD = '__BUILD__', T = window.__TAURI__ || null, DESK = BUILD === 'desktop' && !!T;
 const $ = s => document.querySelector(s);
+
+/* ---------- 아이콘 (회색 선 아이콘, 글씨 대신 사용; 이름은 title·aria-label로 남김) ---------- */
+const ICO = {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  fit: '<rect x="8.5" y="8.5" width="7" height="7" rx="1"/><path d="M3 8V3h5M3 3l4.5 4.5M21 8V3h-5M21 3l-4.5 4.5M3 16v5h5M3 21l4.5-4.5M21 16v5h-5M21 21l-4.5-4.5"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  prev: '<path class="f" d="M16 5v14L6 12z"/>', next: '<path class="f" d="M8 5v14l10-7z"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  rotl: '<path d="M2.5 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.9-8.3L2.5 10"/>', rotr: '<path d="M21.5 4v6h-6"/><path d="M19.5 15a8 8 0 1 1-1.9-8.3l3.9 3.3"/>',
+  zero: '<path d="M3 15h18"/><path d="M8 15a4 4 0 0 1 8 0" stroke-dasharray="2 2.5"/>',
+  center: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="f" cx="12" cy="12" r="1.6"/>',
+  ctl: '<path d="M17 17 7 7M7 15V7h8"/>', ctr: '<path d="M7 17 17 7M9 7h8v8"/>', cbl: '<path d="M17 7 7 17M7 9v8h8"/>', cbr: '<path d="m7 7 10 10M17 9v8H9"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M19 12l-7 7-7-7"/>', left: '<path d="M19 12H5M12 19l-7-7 7-7"/>', right: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  al: '<path d="M4 3v18"/><rect x="7.5" y="6" width="12.5" height="4" rx="1"/><rect x="7.5" y="14" width="7.5" height="4" rx="1"/>',
+  ac: '<path d="M12 3v18"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/>',
+  ar: '<path d="M20 3v18"/><rect x="4" y="6" width="12.5" height="4" rx="1"/><rect x="9" y="14" width="7.5" height="4" rx="1"/>',
+  at: '<path d="M3 4h18"/><rect x="6" y="7.5" width="4" height="12.5" rx="1"/><rect x="14" y="7.5" width="4" height="7.5" rx="1"/>',
+  am: '<path d="M3 12h18"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/>',
+  ab: '<path d="M3 20h18"/><rect x="6" y="4" width="4" height="12.5" rx="1"/><rect x="14" y="9" width="4" height="7.5" rx="1"/>',
+  cursor: '<path d="M6 3v15l4-4 2.8 6.2 2.6-1.2-2.8-6.1H18z"/>', arrow: '<path d="M5 19 19 5M10 5h9v9"/>',
+  rect: '<rect x="4" y="6" width="16" height="12" rx="1"/>', ellipse: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  half: '<circle cx="12" cy="12" r="9"/><path class="f" d="M12 3a9 9 0 0 0 0 18z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  car: '<path d="m6 9 6 6 6-6"/>'
+};
+const ico = (n, c) => '<svg class="ico' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
+for (const el of document.querySelectorAll('i[data-ico]')) el.outerHTML = ico(el.dataset.ico, el.className);
 const view = $('#view'), wrap = $('#wrap'), vctx = view.getContext('2d');
 const scratch = document.createElement('canvas').getContext('2d');
 const SZ = ['bar.thick', 'bar.tick', 'bar.outline', 'bar.mx', 'bar.my', 'label.size', 'label.gap', 'bg.pad', 'bar.shBlur', 'bar.shDx', 'bar.shDy', 'bd.w'];   // bd.w: 사진마다 따로 (테두리 두께)
@@ -400,6 +483,7 @@ const D = {
   label:{show:true, text:'', unit:'nm', size:40, font:'Arial', bold:true, pos:'above', gap:10, color:'#ffffff'},
   bg:{on:false, color:'#000000', alpha:0.6, pad:15},
   exp:{target:0, interp:'smooth', snap:false, dpi:300, fmt:'png', jpgQ:0.95},
+  shp:{color:'#ff3b30', w:6, hs:'none', he:'tri', hz:'mm', ds:'solid'},
   lay:{cols:3, gapX:20, gapY:20, bg:'#ffffff', label:true, lstyle:'a', lpos:'tl', lsize:10, lcolor:'#ffffff', lbold:true, lfont:'Arial', caps:[]}
 };
 const STOPS = [0, 1000, 1200, 1500, 2000, 2400, 3000, 4000, 5000, 6000], REC = 2000;
@@ -562,6 +646,10 @@ function buildOut0(it, forceW, noBar) {
     x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); x.drawImage(it.canvas, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
   }
   const L = lutFor(it.adj); if (L) applyLut(x, 0, 0, o.W, o.H, L);
+  if (it.shapes && it.shapes.length) {   // 도형: 사진과 같은 변환으로 그림 (사진 특징에 붙어 있음)
+    if (o.f === 1 && r.deg === 0) x.setTransform(1, 0, 0, 1, -r.x, -r.y); else { x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); }
+    drawShapes(x, it); x.setTransform(1, 0, 0, 1, 0, 0);
+  }
   drawBorder(x, o.W, o.H, it);
   if (!noBar) drawBar(x, 0, 0, o.W, o.H, o.q); return c;
 }
@@ -592,7 +680,7 @@ function addImage(canvas, name, note, sample, meta) {
   for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
   const tc = document.createElement('canvas'), ts = 120 / Math.max(w, h); tc.width = Math.max(1, Math.round(w * ts)); tc.height = Math.max(1, Math.round(h * ts));
   tc.getContext('2d').drawImage(canvas, 0, 0, tc.width, tc.height);
-  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
+  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, shapes: [], bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
   detect(it, false); applyMeta(it, meta);
   const r = cropRect(it); if (r && !r.full) { const top = it.M ? Math.max(r.h, Math.floor(Math.min(it.M.y1, it.M.y2)) - 60) : h; it.pos.x = w / 2; it.pos.y = Math.max(0, (top - r.h) / 2) + r.h / 2; cropRect(it); }
   it.id = ++uid; REG.set(it.id, it); items.push(it); return it;
@@ -648,6 +736,14 @@ async function loadFiles(list, metaFor) {
   if (fails) toast(fails + '개 파일을 열지 못함');
   if (restored) { finishProj(restored); return; }
   renderList(); if (items.length > first) select(first);
+}
+let delCtx = null;
+document.addEventListener('pointerdown', e => { const t = e.target; delCtx = t.closest('#layCv') ? 'lay' : t.closest('.lst .list') && !t.closest('[data-rm]') ? 'list' : t.closest('#view') ? 'view' : t.closest('input,select,textarea,.memobox') ? delCtx : null; }, true);
+function removeImages(L) {   // 여러 장 한 번에 지움 (Delete·Backspace)
+  if (!L.length) return; const i0 = Math.min(...L.map(x => items.indexOf(x)));
+  for (const x of L) { const i = items.indexOf(x); if (i >= 0) items.splice(i, 1); selIds.delete(x.id); }
+  if (!items.length) { ci = -1; renderList(); sync(); update(); render(); } else { renderList(); select(clamp(i0, 0, items.length - 1)); }
+  toast(L.length + '장 삭제함');
 }
 function removeImage(i) {
   const gone = items.splice(i, 1)[0]; if (gone) selIds.delete(gone.id);
@@ -1003,11 +1099,12 @@ function setZoom(rel, ax, ay) {
 }
 function fit() { const sz = srcSize(); if (!sz) return; V.scale = fitScale(); V.tx = (wrap.clientWidth - sz.w * V.scale) / 2; V.ty = (wrap.clientHeight - sz.h * V.scale) / 2; render(); }
 function zoomScale() { const it = cur(), M = it && it.M; if (!M) return fit(); const len = Math.max(20, Math.abs(M.x2 - M.x1)); fitRect(Math.min(M.x1, M.x2) - len * 0.35, M.y1 - len * 0.45, len * 1.7, len * 0.9); }
+let STG = null; const stageCol = () => STG || (STG = getComputedStyle($('.stage')).backgroundColor || '#1d2023');   /* 화면 모드에 맞춘 작업창 배경색 */
 function render() { if (!raf) raf = requestAnimationFrame(draw); }
 function draw() {
   raf = 0; const p = dpr(); const W = wrap.clientWidth, H = wrap.clientHeight;
   if (view.width !== Math.round(W * p) || view.height !== Math.round(H * p)) { view.width = Math.round(W * p); view.height = Math.round(H * p); }
-  vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.fillStyle = '#1d2023'; vctx.fillRect(0, 0, view.width, view.height);
+  vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.fillStyle = stageCol(); vctx.fillRect(0, 0, view.width, view.height);
   { const rel = Math.round(V.scale / fitScale() * 100); $('#zoomPct').textContent = rel + '%'; if (document.activeElement !== $('#zoomSl')) $('#zoomSl').value = rel; }
   const it = cur(); if (!it) return;
   const s = V.scale;
@@ -1018,6 +1115,7 @@ function draw() {
   }
   vctx.drawImage(it.canvas, 0, 0);
   { const L = lutFor(it.adj); if (L) { const x0 = Math.max(0, Math.floor(p * V.tx)), y0 = Math.max(0, Math.floor(p * V.ty)), x1 = Math.min(view.width, Math.ceil(p * (V.tx + it.w * s))), y1 = Math.min(view.height, Math.ceil(p * (V.ty + it.h * s))); applyLut(vctx, x0, y0, x1 - x0, y1 - y0, L); } }
+  if (it.shapes && it.shapes.length) drawShapes(vctx, it);
   const r = cropRect();
   if (!r.full) {
     const P = corners(r);
@@ -1039,6 +1137,7 @@ function draw() {
     for (const [u, v] of [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]]) { vctx.fillRect(u * r.w - hs / 2, v * r.h - hs / 2, hs, hs); vctx.strokeRect(u * r.w - hs / 2, v * r.h - hs / 2, hs, hs); }
   }
   vctx.restore();
+  if (mode === 'shp') drawShapeSel(vctx, it, s);   /* 사진 좌표에서 그림 (자르기 변환 밖) */
   if (!r.full && (mode === 'crop' || (drag && drag.t === 'resize'))) {
     const P = corners(r), q = nmpp(), tx = Math.min(...P.map(c => c[0])) * s + V.tx, ty = Math.min(...P.map(c => c[1])) * s + V.ty - 10;
     vctx.setTransform(p, 0, 0, p, 0, 0);
@@ -1079,7 +1178,7 @@ function sync() {
 }
 function update() {
   const it = cur(), q = nmpp();
-  const dis = !it; for (const id of ['#detectBtn', '#measureBtn', '#saveBtn', '#copyInfo', '#cropCenter', '#rotM90', '#rotP90', '#rot0']) $(id).disabled = dis;
+  const dis = !it; for (const id of ['#detectBtn', '#measureBtn', '#saveBtn', '#cropCenter', '#rotM90', '#rotP90', '#rot0']) $(id).disabled = dis;
   $('#saveAll').disabled = !items.length; $('#laySave').disabled = !layItems().length;
   if (!it) { $('#fname').textContent = pendingProj ? '작업 파일 읽음: 원본 사진 추가 필요' : '사진을 추가해 시작'; for (const id of ['#calOut', '#cropOut', '#barOut', '#expOut']) $(id).textContent = '-'; $('#detMsg').textContent = ''; $('#confirmBox').classList.add('hide'); render(); return; }
   { const fn = $('#fname'), b = document.createElement('span'); b.className = 'fnm'; b.textContent = it.name; fn.textContent = ''; fn.append((ci + 1) + '/' + items.length + ' · ', b, ' · ' + it.w + ' × ' + it.h + ' px' + (it.note ? ' · ' + it.note : '')); }
@@ -1107,13 +1206,13 @@ function update() {
   const nOk = items.filter(x => nmpp(x) && x.ok).length, nCal = items.filter(x => nmpp(x)).length;
   $('#expOut').innerHTML = (q ? '이 이미지: <b>' + o.W + ' × ' + o.H + ' px</b> (' + S.exp.fmt.toUpperCase() + ') · ' + fmt(r.w * q, 1) + ' × ' + fmt(r.h * q, 1) + ' nm · ' + (S.bar.show === false ? '스케일바 없음' : '스케일바 ' + L + ' px') + '<br>' : '') + '전체 ' + items.length + '장 · 보정됨 ' + nCal + ' · 확인됨 ' + nOk + (nCal < items.length ? '<br><span class="warn">보정 안 된 ' + (items.length - nCal) + '장은 저장에서 빠짐.</span>' : '') + (nOk < nCal ? '<br><span class="warn">스케일 값 확인 안 된 이미지 ' + (nCal - nOk) + '장</span>' : '');
   { const a = it.adj, an = $('#adjNote'), on = a.b || a.c; an.className = 'note' + (on ? ' warn' : ''); an.classList.toggle('hide', !on); an.textContent = on ? '저장할 때 픽셀값이 바뀜(원본과 다름). 사진 전체에 같은 선형 변환을 적용함. 비교하는 사진끼리는 같은 값 사용 권장.' : ''; }
-  renderGroups(); updateList(); render(); scheduleCommit();
+  renderGroups(); if (tab === 'shp') shpUI(); updateList(); render(); scheduleCommit();
   if (layOn) scheduleLayout();
   clearTimeout(saveT); saveT = setTimeout(() => { try { const o = {}; for (const k in D) o[k] = S[k]; localStorage.setItem('temsb.settings2', JSON.stringify(o)); } catch (e) {} }, 400);
 }
 
 /* ---------- undo / redo ---------- */
-function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd, it.name])}); }
+function snap() { for (const it of items) cropRect(it); const o = {}; for (const k in D) if (!PER.includes(k)) o[k] = S[k]; return JSON.stringify({s: o, g: groups, l: items.map(it => it.id), p: items.map(it => [it.cal, it.pos, it.r, it.ok, it.M, it.msg, it.msgWarn, it.adj, it.lay, it.gid, it.memo || '', it.bd, it.name, it.shapes])}); }
 function histUI() { $('#undoBtn').disabled = !hist.u.length; $('#redoBtn').disabled = !hist.r.length; }
 function scheduleCommit() { clearTimeout(commitT); commitT = setTimeout(commit, 450); }
 function commit() {
@@ -1127,7 +1226,7 @@ function restore(str, idx) {
   for (const k in D) if (!PER.includes(k) && o.s[k]) Object.assign(S[k], o.s[k]);
   if (o.g) { groups = o.g.map(g => { const e = groups.find(x => x.id === g.id); if (!e) return g; for (const k of PER) Object.assign(e[k], g[k]); e.name = g.name; return e; }); }
   items = o.l.map(id => REG.get(id));
-  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); if (v[12]) it.name = v[12]; });
+  o.p.forEach((v, i) => { const it = items[i]; Object.assign(it.adj, v[7] || {b: 0, c: 0}); it.lay = v[8] !== false; if (v[9]) it.gid = v[9]; Object.assign(it.cal, v[0]); Object.assign(it.pos, v[1]); Object.assign(it.r, v[2]); it.ok = v[3]; it.M = v[4] ? Object.assign({}, v[4]) : null; it.msg = v[5]; it.msgWarn = v[6]; it.memo = v[10] || ''; if (v[11]) Object.assign(it.bd, v[11]); if (v[12]) it.name = v[12]; it.shapes = JSON.parse(JSON.stringify(v[13] || [])); }); shpSel = -1;
   ci = items.length ? clamp(idx, 0, items.length - 1) : -1;
   if (ci >= 0) { const it = cur(); S.cal = it.cal; S.pos = it.pos; S.rot = it.r; S.adj = it.adj; S.bd = it.bd; useGroup(it); }
   renderList(); sync(); update(); hist.last = snap(); clearTimeout(commitT);
@@ -1175,11 +1274,11 @@ function setTab(t, sb) {
   for (const el of document.querySelectorAll('.pane')) el.classList.toggle('on', el.dataset.pane === tab);
   for (const b of $('#subSeg').children) b.setAttribute('aria-pressed', String(b.dataset.sub === sub));
   for (const el of document.querySelectorAll('.subpane')) el.classList.toggle('on', el.dataset.subpane === sub);
-  applyMode(t === 'crop' ? 'crop' : t === 'bar' ? 'bar' : t === 'cal' && mode === 'measure' ? 'measure' : 'pan');
+  applyMode(t === 'crop' ? 'crop' : t === 'bar' ? 'bar' : t === 'shp' ? 'shp' : t === 'cal' && mode === 'measure' ? 'measure' : 'pan');
 }
 function applyMode(m) {
-  mode = m; if (show === 'result' && (m === 'crop' || m === 'bar' || m === 'measure')) show = 'edit';
-  sync(); render(); const tips = {pan: '드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절', measure: '기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정', crop: '모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)', bar: '스케일바를 드래그해 위치 지정 (빈 곳 클릭: 그 위치로 이동) · 방향키 1 px 이동'}; $('#hint').textContent = tips[m] + (m === 'pan' ? '' : ' · Space+드래그 또는 휠 버튼 드래그: 이미지 이동') + ' · [ ]: 이전/다음 이미지';
+  mode = m; if (show === 'result' && (m === 'crop' || m === 'bar' || m === 'measure' || m === 'shp')) show = 'edit'; if (m !== 'shp') shpSel = -1;
+  sync(); render(); const tips = {pan: '자르기 상자 안 드래그: 자르기 위치 이동 · 바깥 드래그: 이미지 이동 · 휠: 마우스 위치 기준 확대/축소 · 자르기 상자 테두리·꼭짓점 드래그: 크기 조절', measure: '기존 스케일 한쪽 끝에서 다른 끝까지 드래그 · 방향키로 끝점 1 px 조정', crop: '모서리·꼭짓점 드래그: 크기 조절 · 상자 드래그: 이동 · 위쪽 동그라미 드래그: 회전 (Shift: 15° 단위) · 방향키: 1 px 이동 · Q/E: 0.1° 회전 (Shift: 1°)', bar: '스케일바를 직접 끌어 위치 조정 (자르기 영역 안) · 자르기 상자 안 드래그: 자르기 위치 이동 · 방향키 1 px 이동', shp: '끌어서 도형 그리기 · 선택 도구: 누르면 고르기, 끌면 이동 (빈 곳을 끌면 자르기 위치 이동) · Delete: 삭제'}; $('#hint').textContent = tips[m] + (m === 'pan' || m === 'bar' ? '' : ' · Space+드래그 또는 휠 버튼 드래그: 이미지 이동') + ' · [ ]: 이전/다음 이미지';
 }
 function setMode(m) { if (m === 'crop' || m === 'bar') return setTab(m); if (m === 'measure') { if (tab !== 'cal') setTab('cal'); return applyMode('measure'); } applyMode('pan'); }
 function confirmCur(next) {
@@ -1217,43 +1316,44 @@ function hitCrop(p, r) {
   return {t: 'inside'};
 }
 function cursorFor(h, r) {
-  if (!h) return mode === 'pan' ? 'grab' : mode === 'crop' ? 'crosshair' : mode === 'measure' ? 'crosshair' : 'default';
+  if (!h) return mode === 'crop' ? 'crosshair' : mode === 'measure' ? 'crosshair' : 'grab';
   if (h.t === 'rot') return 'grab';
-  if (h.t === 'inside') return mode === 'crop' ? 'move' : 'default';
+  if (h.t === 'inside') return 'move';
   const d = ((Math.atan2(h.sy, h.sx) + r.a) * 180 / Math.PI % 180 + 180) % 180;
   return d < 22.5 || d >= 157.5 ? 'ew-resize' : d < 67.5 ? 'nwse-resize' : d < 112.5 ? 'ns-resize' : 'nesw-resize';
 }
 const startPan = e => { drag = {t: 'pan', x: e.clientX, y: e.clientY, tx: V.tx, ty: V.ty}; view.style.cursor = 'grabbing'; };
+function barHit(p) {   // 스케일바(배경 박스 포함) 위를 눌렀는지
+  const o = outGeom(); if (!o) return null; const g = layoutBar(o.W, o.H, o.q); if (!g) return null;
+  const L = toLocal(p, o.r), lx = L.x * o.fx, ly = L.y * o.fy, t = 4 / (V.scale / o.fx);
+  return lx >= g.gx - t && ly >= g.gy - t && lx <= g.gx + g.gw + t && ly <= g.gy + g.gh + t ? {o, g, lx, ly} : null;
+}
 view.addEventListener('pointerdown', e => {
   view.setPointerCapture(e.pointerId); const p = toImg(e), it = cur();
   if (it && (e.button === 1 || (e.button === 0 && spaceDown))) { e.preventDefault(); return startPan(e); }   // 가운데 버튼 또는 Space+드래그: 어느 탭에서든 이미지 이동
-  if (it && show === 'edit' && e.button === 0 && (mode === 'pan' || mode === 'crop')) {
-    const r = cropRect(), h = !r.full && hitCrop(p, r);
+  if (!it || e.button !== 0) return;
+  if (show === 'result') return startPan(e);
+  if (mode === 'measure') { const x = Math.round(p.x), y = Math.floor(p.y) + 0.5; it.M = {x1: x, y1: y, x2: x, y2: y}; drag = {t: 'measure'}; sync(); update(); return; }
+  if (mode === 'shp' && (shpTool !== 'select' || shpHit(p, it).i >= 0)) { shpDown(p, e); return; }   // 도형: 그리기·고르기가 먼저
+  if (mode === 'shp') { shpSel = -1; shpUI(); }
+  if (mode === 'bar') { const B = barHit(p); if (B) { const {g, lx, ly} = B; S.bar.anchor = 'custom'; drag = {t: 'bar', dx: lx - g.gx, dy: ly - g.gy, fx: g.fx, fy: g.fy}; sync(); update(); return; } }   // 스케일바는 직접 눌렀을 때만 이동
+  let r = cropRect();
+  if (!r.full) {   // 자르기 상자: 어느 탭에서든 안쪽을 끌면 이동, 테두리를 끌면 크기 조절 (회전 손잡이는 자르기 탭에서만)
+    const h = hitCrop(p, r);
+    if (h && h.t === 'rot') { drag = {t: 'rot'}; sync(); update(); return; }
     if (h && h.t === 'resize') { drag = {t: 'resize', sx: h.sx, sy: h.sy, w0: r.w, h0: r.h, c0: {x: r.cx, y: r.cy}, a: r.a, q: nmpp()}; render(); return; }
-  }
-  if (it && e.button === 0 && (mode === 'pan' || show === 'result')) return startPan(e);   // 보정·내보내기 탭, 결과 미리보기: 그냥 드래그로 이동
-  if (e.button !== 0 || show === 'result' || !it) return;
-  if (mode === 'measure') { const x = Math.round(p.x), y = Math.floor(p.y) + 0.5; it.M = {x1: x, y1: y, x2: x, y2: y}; drag = {t: 'measure'}; }
-  else if (mode === 'crop') {
-    let r = cropRect(); if (r.full) { toast(nmpp() ? '자르기 사용을 켜야 함' : '먼저 보정 필요'); return; }
-    const L = toLocal(p, r), hy = -28 / V.scale;
-    if (Math.hypot(L.x - r.w / 2, L.y - hy) <= 14 / V.scale) drag = {t: 'rot'};
-    else { if (L.x < 0 || L.y < 0 || L.x > r.w || L.y > r.h) { it.pos.x = p.x; it.pos.y = p.y; r = cropRect(); } drag = {t: 'crop', dx: p.x - r.cx, dy: p.y - r.cy}; }
-  } else if (mode === 'bar') {
-    const o = outGeom(), r = o.r, g = layoutBar(o.W, o.H, o.q); if (!g) return;
-    const L = toLocal(p, r), lx = L.x * o.fx, ly = L.y * o.fy; let gx = g.gx, gy = g.gy;
-    if (lx < g.gx || ly < g.gy || lx > g.gx + g.gw || ly > g.gy + g.gh) { gx = lx - g.gw / 2; gy = ly - g.gh / 2; }
-    S.bar.anchor = 'custom'; S.bar.cx = g.fx ? clamp(gx / g.fx, 0, 1) : 0; S.bar.cy = g.fy ? clamp(gy / g.fy, 0, 1) : 0;
-    drag = {t: 'bar', dx: lx - gx, dy: ly - gy, fx: g.fx, fy: g.fy};
-  }
-  sync(); update();
+    if (h && h.t === 'inside') { drag = {t: 'crop', dx: p.x - r.cx, dy: p.y - r.cy}; sync(); update(); return; }
+    if (mode === 'crop') { it.pos.x = p.x; it.pos.y = p.y; r = cropRect(); drag = {t: 'crop', dx: p.x - r.cx, dy: p.y - r.cy}; sync(); update(); return; }   // 자르기 탭: 바깥을 누르면 그 위치로
+  } else if (mode === 'crop') { toast(nmpp() ? '자르기 사용을 켜야 함' : '먼저 보정 필요'); return; }
+  startPan(e);   // 그 밖: 이미지 이동
 });
 view.addEventListener('pointermove', e => {
   if (drag && drag.t === 'pan') { V.tx = drag.tx + e.clientX - drag.x; V.ty = drag.ty + e.clientY - drag.y; clampPan(); render(); return; }
   const p = toImg(e), it = cur();
   if (it && show === 'edit' && p.x >= 0 && p.y >= 0 && p.x < it.w && p.y < it.h) { const x = Math.floor(p.x), y = Math.floor(p.y); $('#curTxt').textContent = x + ', ' + y + ' px'; $('#grayTxt').textContent = it.gray[y * it.w + x]; }
   else { $('#curTxt').textContent = '-'; $('#grayTxt').textContent = '-'; }
-  if (!drag) { if (spaceDown) { view.style.cursor = 'grab'; return; } if (it && show === 'result') { view.style.cursor = 'grab'; return; } if (it && show === 'edit' && (mode === 'pan' || mode === 'crop')) { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
+  if (!drag) { if (spaceDown) { view.style.cursor = 'grab'; return; } if (it && show === 'result') { view.style.cursor = 'grab'; return; } if (it && show === 'edit' && mode === 'shp' && (shpTool !== 'select' || shpHit(p, it).i >= 0)) { view.style.cursor = shpTool !== 'select' ? 'crosshair' : shpHit(p, it).h ? 'grab' : 'move'; return; } if (it && show === 'edit' && mode === 'bar' && barHit(p)) { view.style.cursor = 'move'; return; } if (it && show === 'edit' && mode !== 'measure') { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
+  if (drag.t && drag.t.startsWith('shp')) { shpMove(p, e); render(); return; }
   if (drag.t === 'measure') { const M = it.M; M.x2 = Math.round(p.x); M.y2 = S.opt.hlock ? M.y1 : Math.floor(p.y) + 0.5; it.cal.px = Math.hypot(M.x2 - M.x1, M.y2 - M.y1); }
   else if (drag.t === 'crop') { it.pos.x = p.x - drag.dx; it.pos.y = p.y - drag.dy; }
   else if (drag.t === 'resize') {
@@ -1270,7 +1370,7 @@ view.addEventListener('pointermove', e => {
   else if (drag.t === 'bar') { const o = outGeom(), L = toLocal(p, o.r); S.bar.cx = drag.fx ? clamp((L.x * o.fx - drag.dx) / drag.fx, 0, 1) : 0; S.bar.cy = drag.fy ? clamp((L.y * o.fy - drag.dy) / drag.fy, 0, 1) : 0; }
   sync(); update();
 });
-const endDrag = () => { if (drag && drag.t === 'pan') { drag = null; view.style.cursor = spaceDown ? 'grab' : ''; return; } const it = cur(); const was = !!drag; if (drag && drag.t === 'measure' && it && it.cal.px < 2) { it.M = null; it.cal.px = 0; } drag = null; sync(); update(); if (was) commit(); };
+const endDrag = () => { if (drag && drag.t === 'shpNew') shpEnd(); if (drag && drag.t === 'pan') { drag = null; view.style.cursor = spaceDown ? 'grab' : ''; return; } const it = cur(); const was = !!drag; if (drag && drag.t === 'measure' && it && it.cal.px < 2) { it.M = null; it.cal.px = 0; } drag = null; sync(); update(); if (was) commit(); };
 view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
 document.addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; if (!drag) view.style.cursor = ''; } });
 window.addEventListener('blur', () => { spaceDown = false; });
@@ -1282,6 +1382,12 @@ document.addEventListener('keydown', e => {
     if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo(); return;
   }
   const tag = (document.activeElement || {}).tagName; if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.key === 'Delete' || e.key === 'Backspace') {   // 마지막으로 누른 곳(레이아웃·이미지 목록·편집 화면)에 따라 지움
+    if (delCtx === 'lay' && layOn) { const L = selList().filter(x => nmpp(x) && x.lay !== false); if (L.length) { e.preventDefault(); for (const x of L) x.lay = false; update(); toast(L.length + '장을 레이아웃에서 뺌'); return; } }
+    if (delCtx === 'list' && items.length) { e.preventDefault(); return removeImages(selList()); }
+    if (mode === 'shp' && shpSel >= 0) { e.preventDefault(); return shpDelete(); }
+  }
+  if (mode === 'shp' && e.key === 'Escape') { shpSel = -1; shpUI(); render(); return; }
   if (e.key === 'Escape' && mode === 'measure') return applyMode('pan');
   if (e.key === 'Escape' && selList().length > 1) { select(ci); return toast('여러 장 선택 해제'); }
   if (e.key === '[') return select(ci - 1);
@@ -1299,16 +1405,6 @@ for (const t of ['dragenter', 'dragover']) wrap.addEventListener(t, e => { e.pre
 for (const t of ['dragleave', 'drop']) wrap.addEventListener(t, e => { e.preventDefault(); wrap.classList.remove('drop'); });
 wrap.addEventListener('drop', e => loadFiles(e.dataTransfer.files));
 const ro = new ResizeObserver(() => { clampPan(); render(); }); ro.observe(wrap);
-
-/* ---------- presets ---------- */
-function presets() { try { return JSON.parse(localStorage.getItem('temsb.presets') || '[]'); } catch (e) { return []; } }
-function fillPresets() {
-  const sel = $('#presetSel'); sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '불러오기…'; sel.appendChild(o0);
-  presets().forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.name + ' (' + fmt(p.nm, 3) + (p.unit === 'um' ? ' µm' : ' nm') + ' = ' + fmt(p.px, 2) + ' px)'; sel.appendChild(o); });
-}
-$('#presetSel').onchange = e => { const p = presets()[e.target.value], it = cur(); if (!p || !it) return; Object.assign(it.cal, {px: p.px, nm: p.nm, unit: p.unit}); it.M = null; it.ok = true; it.msg = '저장된 보정값 “' + p.name + '” 적용'; it.msgWarn = false; e.target.value = ''; sync(); update(); toast(p.name + ' 보정값을 이 이미지에 적용함'); };
-$('#presetSave').onclick = () => { const n = $('#presetName').value.trim(), it = cur(); if (!nmpp()) return toast('보정값 없음'); if (!n) return toast('이름 입력 필요'); const l = presets().filter(p => p.name !== n); l.push({name: n, px: it.cal.px, nm: it.cal.nm, unit: it.cal.unit}); try { localStorage.setItem('temsb.presets', JSON.stringify(l)); fillPresets(); toast('저장함'); } catch (e) { toast('이 브라우저에서는 저장할 수 없음'); } };
-$('#presetDel').onclick = () => { const i = $('#presetSel').value; if (i === '') return toast('삭제할 보정값 선택 필요'); const l = presets(); l.splice(+i, 1); try { localStorage.setItem('temsb.presets', JSON.stringify(l)); } catch (e) {} fillPresets(); };
 
 /* ---------- export settings ---------- */
 const cm = (px, dpi) => fmt(px / dpi * 2.54, 1);
@@ -1444,19 +1540,13 @@ $('#saveAll').onclick = async () => {
   await deliver(files, 'micrograph_' + ready.length + 'images.zip', list);
 };
 $('#modalClose').onclick = () => $('#modal').classList.add('hide');
-$('#copyInfo').onclick = async () => {
-  const rows = items.filter(x => nmpp(x)).map(it => { const o = outGeom(it), r = o.r, q = nmpp(it); return it.name + ': ' + fmt(it.cal.px, 2) + ' px = ' + it.cal.nm + (it.cal.unit === 'um' ? ' µm' : ' nm') + ' (1 px = ' + fmt(q, 4) + ' nm), crop ' + r.w + '×' + r.h + ' px (' + fmt(r.w * q, 1) + '×' + fmt(r.h * q, 1) + ' nm) centered at (' + fmt(r.cx, 1) + ', ' + fmt(r.cy, 1) + ')' + (r.deg ? ', rotated ' + fmt(r.deg, 1) + '° (' + (r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'lossless') + ')' : '') + (o.f !== 1 ? ', resampled to ' + o.W + '×' + o.H + ' px (×' + fmt(o.f, 2) + ', ' + (S.exp.interp === 'smooth' ? 'bicubic' : 'nearest') + ', 1 px = ' + fmt(o.q, 4) + ' nm)' : '') + (grp(it).bar.show === false ? ', no scale bar' : ', scale bar ' + withSB(it, () => barPx(o.q)) + ' px = ' + grp(it).bar.nm + ' nm') + (lutFor(it.adj) ? ', brightness ' + it.adj.b + ' / contrast ' + it.adj.c + ' (linear, whole image)' : '') + ', ' + S.exp.fmt.toUpperCase(); });
-  if (!rows.length) return toast('보정된 이미지 없음');
-  try { await navigator.clipboard.writeText(rows.join('\n')); toast(rows.length + '장 설정값 복사함'); } catch (e) { toast('복사할 수 없는 환경임'); }
-};
-
 /* ---------- 레이아웃 편집 (여러 사진을 격자로 나열해 미리 보고 한 장으로 저장) ---------- */
 let layOn = false, layT = 0, layView = null, layDrag = null, layFreeze = null;
 const layCache = new Map();
 const layItems = () => items.filter(it => nmpp(it) && it.lay !== false);
 function layCell(cell) {   // 미리보기용: 칸 크기로 만든 결과를 최대 800 px로 줄여 보관 (설정이 바뀌면 다시 만듦)
   const it = cell.it, o = {}; for (const k in D) if (k !== 'lay' && !PER.includes(k)) o[k] = S[k]; o.g = grp(it);
-  cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj, cell.w]), c = layCache.get(it.id);
+  cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj, cell.w, it.shapes, it.bd]), c = layCache.get(it.id);
   if (c && c.key === key) return c.c;
   const full = buildOut(it, cell.w), sc = Math.min(1, 800 / full.width), t = document.createElement('canvas');
   t.width = Math.max(1, Math.round(full.width * sc)); t.height = Math.max(1, Math.round(full.height * sc));
@@ -1525,8 +1615,8 @@ function drawLayoutPreview() {
   $('#layCount').textContent = list.length + '장'; renderCaps();
   { const L = selList(), C = L.filter(x => nmpp(x)), nIn = C.filter(x => x.lay !== false).length, nOut = C.length - nIn, many = L.length > 1;
     $('#laySel').textContent = many ? L.length + '장 선택' : it ? it.name : '';
-    $('#layRm').textContent = '레이아웃에서 빼기' + (many && nIn ? ' (' + nIn + '장)' : ''); $('#layRm').disabled = !nIn;
-    $('#layAdd').textContent = '레이아웃에 넣기' + (many && nOut ? ' (' + nOut + '장)' : ''); $('#layAdd').disabled = !nOut; }
+    $('#layRm').innerHTML = ico('minus') + (many && nIn ? '<span>' + nIn + '장</span>' : ''); $('#layRm').disabled = !nIn;
+    $('#layAdd').innerHTML = ico('plus') + (many && nOut ? '<span>' + nOut + '장</span>' : ''); $('#layAdd').disabled = !nOut; }
   $('#laySave').disabled = !list.length;
   $('#lzBtn').classList.toggle('hide', !G);
   if (!G) { cv.width = cv.height = 0; layView = null; layFreeze = null; $('#layOut').classList.remove('hide'); $('#layOut').innerHTML = '<span class="warn">보정된 사진 없음. 사진을 추가하고 1. 보정을 마치면 여기에 나열됨.</span>'; return; }
@@ -1535,7 +1625,7 @@ function drawLayoutPreview() {
   if (F) { s = F.s; dx = Math.round(F.gx - G.ox * s); dy = Math.round(F.gy - G.oy * s); }
   else { s = Math.min((bw - 16) / G.W, (bh - 16) / G.H); dx = Math.round((bw - G.W * s) / 2); dy = Math.round((bh - G.H * s) / 2); }
   cv.width = Math.round(bw * p); cv.height = Math.round(bh * p);
-  const x = cv.getContext('2d'); x.fillStyle = '#1d2023'; x.fillRect(0, 0, cv.width, cv.height);
+  const x = cv.getContext('2d'); x.fillStyle = stageCol(); x.fillRect(0, 0, cv.width, cv.height);
   x.save(); x.translate(dx * p, dy * p); drawLayout(x, G, layCell, s * p); x.restore();
   x.save(); x.translate(dx * p, dy * p); x.scale(s * p, s * p);
   if (D0) {   // 끌고 있는 사진: 놓일 자리는 점선, 사진은 마우스를 따라다님
@@ -1560,7 +1650,7 @@ function drawLayoutPreview() {
   const f0 = Math.min(...G.fs), f1 = Math.max(...G.fs), big = G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6;
   /* 맨 위 상자는 주의할 점이 있을 때만 표시 */
   const warns = [];
-  if (big) warns.push('<span class="warn">너무 커서 저장할 수 없음 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.</span>');
+  if (big) warns.push('<span class="warn">너무 커서 저장할 수 없음 (' + G.W + ' × ' + G.H + ' px). 6. 내보내기에서 해상도를 낮춰야 함.</span>');
   if (ex.length) warns.push('빠진 사진 ' + ex.length + '장: ' + ex.map(x => x.name).join(', '));
   if (nc) warns.push('<span class="warn">보정 안 된 ' + nc + '장은 레이아웃에 들어가지 않음.</span>');
   $('#layOut').innerHTML = warns.join('<br>'); $('#layOut').classList.toggle('hide', !warns.length);
@@ -1649,7 +1739,7 @@ function renderCaps() {
   const box = $('#capList'), cs = S.lay.caps || []; box.textContent = '';
   $('#capCount').textContent = cs.length ? cs.length + '개' : '';
   if (!cs.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = '글씨 없음. “글씨 추가”를 누르거나 아래 내용을 입력하면 생김.'; box.appendChild(e); }
-  cs.forEach((c, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + ((c.text || '').trim() || '(빈 글씨)'); b.title = c.text || ''; b.setAttribute('aria-pressed', String(k === capSel)); b.onclick = () => { capSel = k; sync(); drawLayoutPreview(); }; box.appendChild(b); });
+  cs.forEach((c, k) => { const b = document.createElement('button'); b.textContent = (k + 1) + '. ' + ((c.text || '').trim() || tr('(빈 글씨)')); b.title = c.text || ''; b.setAttribute('aria-pressed', String(k === capSel)); b.onclick = () => { capSel = k; sync(); drawLayoutPreview(); }; box.appendChild(b); });
   $('#capDel').disabled = !cs.length;
 }
 $('#capAdd').onclick = () => {
@@ -1661,7 +1751,7 @@ $('#capDel').onclick = () => { const L = S.lay; if (!L.caps.length) return; L.ca
 function renderGroups() {
   const sel = $('#grpSel'), it = cur(), g = grp(it), L = selList(), mixed = new Set(L.map(x => grp(x).id)).size > 1; sel.textContent = '';
   if (mixed) { const o = document.createElement('option'); o.value = ''; o.textContent = '선택한 ' + L.length + '장: 여러 그룹 (옮길 그룹 선택)'; sel.appendChild(o); }
-  for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + '장)'; sel.appendChild(o); }
+  for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + tr('장') + ')'; sel.appendChild(o); }   /* 그룹 이름은 번역하지 않음 */
   sel.value = mixed ? '' : g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name;
   $('#bdAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 테두리 적용' : '모든 사진에 같은 테두리 적용';
   $('#grpHint').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 적용' : '자르기 크기·스케일바 공유';
@@ -1685,7 +1775,7 @@ $('#adjReset').onclick = () => { const it = cur(); if (!it) return; it.adj.b = 0
 $('#adjAll').onclick = () => { const it = cur(); if (!it) return; for (const x of items) { x.adj.b = it.adj.b; x.adj.c = it.adj.c; } sync(); update(); toast(items.length + '장에 밝기 ' + it.adj.b + ', 대비 ' + it.adj.c + '를 적용함'); };
 $('#laySave').onclick = async () => {
   const list = layItems(), G = layGeom(list); if (!G) return toast('보정된 사진 없음');
-  if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 5. 내보내기에서 해상도를 낮춰야 함.');
+  if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 6. 내보내기에서 해상도를 낮춰야 함.');
   toast('레이아웃 만드는 중…'); await new Promise(r => setTimeout(r, 30));
   const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; drawLayout(c.getContext('2d'), G, c => buildOut(c.it, c.w), 1);
   const name = 'layout_' + list.length + 'images_' + G.W + 'x' + G.H + 'px.' + extOf(), data = await encode(c);
@@ -1702,7 +1792,7 @@ function lzClamp() { const cw = lzWrap.clientWidth, ch = lzWrap.clientHeight, w 
 function lzDraw() {
   LZ.raf = 0; if (!LZ.open) return; const p = dpr(), W = lzWrap.clientWidth, H = lzWrap.clientHeight;
   if (lzCv.width !== Math.round(W * p) || lzCv.height !== Math.round(H * p)) { lzCv.width = Math.round(W * p); lzCv.height = Math.round(H * p); }
-  const x = lzCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#1d2023'; x.fillRect(0, 0, lzCv.width, lzCv.height);
+  const x = lzCv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = stageCol(); x.fillRect(0, 0, lzCv.width, lzCv.height);
   if (!LZ.c) return;
   x.setTransform(p * LZ.s, 0, 0, p * LZ.s, p * LZ.tx, p * LZ.ty); x.imageSmoothingEnabled = LZ.s * LZ.k < 2; x.imageSmoothingQuality = 'high'; x.drawImage(LZ.c, 0, 0);
   const rel = Math.round(LZ.s / LZ.fit * 100), sl = $('#lzSl'); $('#lzPct').textContent = rel + '%'; sl.max = lzMax(); if (document.activeElement !== sl) sl.value = rel;
@@ -1752,7 +1842,7 @@ function projData() {
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
   const list = items.filter(it => !it.sample);
   return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
-    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd}))};
+    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd, shapes: it.shapes || []}))};
 }
 function openProject(text) {
   let P; try { P = JSON.parse(text); } catch (e) { toast('작업 파일을 읽을 수 없음'); return null; }
@@ -1774,7 +1864,7 @@ function applyProj(it) {
   x.done = true;
   if (x.w !== it.w || x.h !== it.h) { it.msg += ' 작업 파일의 사진 크기(' + x.w + ' × ' + x.h + ')와 달라 저장된 설정을 적용하지 않음.'; it.msgWarn = true; return false; }
   Object.assign(it.cal, x.cal); Object.assign(it.pos, x.pos); Object.assign(it.r, x.r); Object.assign(it.adj, x.adj || {b: 0, c: 0});
-  it.orig = it.name; it.name = x.name || it.name; it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
+  it.orig = it.name; it.name = x.name || it.name; it.ok = !!x.ok; it.M = x.M ? {...x.M} : null; it.msg = (x.msg || '') + ' (작업 파일에서 복원)'; it.msgWarn = !!x.msgWarn; it.lay = x.lay !== false; it.shapes = JSON.parse(JSON.stringify(x.shapes || [])); it.memo = x.memo || ''; if (x.bd) Object.assign(it.bd, x.bd);
   it.gid = groups.some(g => g.id === x.gid) ? x.gid : groups[0].id; it.restored = x.idx; return true;
 }
 function finishProj(n) {
@@ -1829,6 +1919,228 @@ $('#lstMini').onclick = () => { const c = colState(); setCols(false, c[1]); };
 $('#pnlMini').onclick = () => { const c = colState(); setCols(c[0], false); };
 try { const c = JSON.parse(localStorage.getItem('temsb.cols') || 'null'); if (c) setCols(!!c[0], !!c[1], false); } catch (e) {}
 
+/* ---------- 도형: 화살표·네모·타원 (사진 좌표로 저장, 선 두께는 출력 px 기준) ---------- */
+let shpTool = 'arrow', shpSel = -1;
+const HEADK = {s: 2.6, m: 3.6, l: 5};
+const hzW = h => (h || 'm')[0], hzL = h => (h || 'm')[1] || (h || 'm')[0];   // 머리 크기: [폭][길이] (예전 파일의 한 글자 값도 읽음)
+const DASH = (ds, lw) => ds === 'dash' ? [lw * 3, lw * 2] : ds === 'dot' ? [0.001, lw * 2] : [];
+function shpUnit(it) { const o = outGeom(it); return o ? 1 / o.fx : 1; }   // 출력 1 px = 사진 몇 px
+function arrowHead(ctx, type, tx, ty, ang, L, W, lw, col) {   // (tx,ty)=끝점, ang=선 방향(끝을 향함), L=머리 길이, W=머리 반폭. 반환: 선을 끝낼 위치까지의 거리
+  if (type === 'none') return 0;
+  const c = Math.cos(ang), s = Math.sin(ang), P = (a, b) => [tx - a * c + b * s, ty - a * s - b * c];
+  ctx.save(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'miter'; ctx.beginPath();
+  let back = 0;
+  if (type === 'tri') { const a = P(0, 0), b = P(L, W), d = P(L, -W); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...d); ctx.closePath(); ctx.fill(); back = L * 0.85; }
+  else if (type === 'stealth') { const a = P(0, 0), b = P(L, W), m = P(L * 0.6, 0), d = P(L, -W); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...m); ctx.lineTo(...d); ctx.closePath(); ctx.fill(); back = L * 0.55; }
+  else if (type === 'open') { ctx.lineCap = 'round'; const b = P(L, W), a = P(0, 0), d = P(L, -W); ctx.moveTo(...b); ctx.lineTo(...a); ctx.lineTo(...d); ctx.stroke(); back = 0; }
+  else if (type === 'diamond') { const h = L * 0.6, a = P(-h, 0), b = P(0, W * 0.8), d = P(h, 0), e = P(0, -W * 0.8); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...d); ctx.lineTo(...e); ctx.closePath(); ctx.fill(); back = h * 0.9; }
+  else if (type === 'oval') { const rx = L * 0.42, ry = W * 0.84; ctx.ellipse(tx, ty, rx, ry, ang, 0, 7); ctx.fill(); back = rx * 0.9; }
+  ctx.restore(); return back;
+}
+function drawShapes(ctx, it) {
+  const u = shpUnit(it);
+  for (const sh of it.shapes || []) {
+    const lw = Math.max(0.1, sh.w * u), col = sh.color, ds = sh.ds || 'solid'; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(DASH(ds, lw));
+    if (sh.t === 'arrow') {
+      const dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1, len = Math.hypot(dx, dy); if (len < 0.01) { ctx.restore(); continue; }
+      const ang = Math.atan2(dy, dx), L = lw * (HEADK[hzL(sh.hz)] || HEADK.m), W = lw * (HEADK[hzW(sh.hz)] || HEADK.m) / 2;
+      const be = arrowHead(ctx, sh.he || 'none', sh.x2, sh.y2, ang, L, W, lw, col), bs = arrowHead(ctx, sh.hs || 'none', sh.x1, sh.y1, ang + Math.PI, L, W, lw, col);
+      const ux = dx / len, uy = dy / len; ctx.lineCap = ds === 'dot' ? 'round' : (sh.hs && sh.hs !== 'none') || (sh.he && sh.he !== 'none') || ds === 'dash' ? 'butt' : 'round';
+      ctx.beginPath(); ctx.moveTo(sh.x1 + ux * Math.min(bs, len / 2), sh.y1 + uy * Math.min(bs, len / 2)); ctx.lineTo(sh.x2 - ux * Math.min(be, len / 2), sh.y2 - uy * Math.min(be, len / 2)); ctx.stroke();
+    } else {
+      const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2), w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
+      ctx.lineJoin = ds === 'dot' ? 'round' : 'miter'; ctx.lineCap = ds === 'dot' ? 'round' : 'butt'; ctx.beginPath();
+      if (sh.t === 'rect') ctx.rect(x, y, w, h); else ctx.ellipse(x + w / 2, y + h / 2, Math.max(0.01, w / 2), Math.max(0.01, h / 2), 0, 0, 7);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function shpHandles(sh) { return sh.t === 'arrow' ? [['p1', sh.x1, sh.y1], ['p2', sh.x2, sh.y2]] : [['tl', Math.min(sh.x1, sh.x2), Math.min(sh.y1, sh.y2)], ['tr', Math.max(sh.x1, sh.x2), Math.min(sh.y1, sh.y2)], ['bl', Math.min(sh.x1, sh.x2), Math.max(sh.y1, sh.y2)], ['br', Math.max(sh.x1, sh.x2), Math.max(sh.y1, sh.y2)]]; }
+function drawShapeSel(ctx, it, s) {
+  const sh = it.shapes && it.shapes[shpSel]; if (!sh) return;
+  ctx.save(); ctx.setLineDash([5 / s, 4 / s]); ctx.strokeStyle = '#58c3d3'; ctx.lineWidth = 1.2 / s;
+  if (sh.t !== 'arrow') { const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2); ctx.strokeRect(x, y, Math.abs(sh.x2 - sh.x1), Math.abs(sh.y2 - sh.y1)); }
+  ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#58c3d3'; ctx.lineWidth = 1.5 / s;
+  for (const [, x, y] of shpHandles(sh)) { ctx.beginPath(); ctx.rect(x - 5 / s, y - 5 / s, 10 / s, 10 / s); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function shpHit(p, it) {
+  const t = 8 / V.scale, sh0 = it.shapes && it.shapes[shpSel];
+  if (sh0) for (const [h, x, y] of shpHandles(sh0)) if (Math.abs(p.x - x) <= t && Math.abs(p.y - y) <= t) return {i: shpSel, h};
+  const u = shpUnit(it);
+  for (let i = (it.shapes || []).length - 1; i >= 0; i--) {
+    const sh = it.shapes[i], tol = t + sh.w * u / 2;
+    if (sh.t === 'arrow') { const dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1, l2 = dx * dx + dy * dy || 1, k = clamp(((p.x - sh.x1) * dx + (p.y - sh.y1) * dy) / l2, 0, 1); if (Math.hypot(p.x - sh.x1 - k * dx, p.y - sh.y1 - k * dy) <= tol) return {i}; }
+    else { const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2), w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
+      if (sh.t === 'rect' ? p.x >= x - tol && p.x <= x + w + tol && p.y >= y - tol && p.y <= y + h + tol : ((p.x - x - w / 2) / (w / 2 + tol)) ** 2 + ((p.y - y - h / 2) / (h / 2 + tol)) ** 2 <= 1) return {i}; }
+  }
+  return {i: -1};
+}
+function shpDown(p, e) {
+  const it = cur(); if (!it) return;
+  if (shpTool === 'select') {
+    const H = shpHit(p, it); shpSel = H.i;
+    if (H.i >= 0) { const sh = it.shapes[H.i]; drag = H.h ? {t: 'shpH', h: H.h} : {t: 'shpMove', x0: p.x, y0: p.y, o: {...sh}}; }
+    shpUI(); render(); return;
+  }
+  const d = S.shp, sh = {t: shpTool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: d.color, w: d.w, ds: d.ds || 'solid'};
+  if (shpTool === 'arrow') Object.assign(sh, {hs: d.hs, he: d.he, hz: d.hz});
+  it.shapes.push(sh); shpSel = it.shapes.length - 1; drag = {t: 'shpNew'}; shpUI(); render();
+}
+function shpConstrain(sh, e, ex, ey, ax, ay) {   // Shift: 화살표 45° 단위, 네모·타원 정사각형·원
+  if (!e.shiftKey) return [ex, ey];
+  const dx = ex - ax, dy = ey - ay;
+  if (sh.t === 'arrow') { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, l = Math.hypot(dx, dy); return [ax + l * Math.cos(a), ay + l * Math.sin(a)]; }
+  const m = Math.max(Math.abs(dx), Math.abs(dy)); return [ax + Math.sign(dx || 1) * m, ay + Math.sign(dy || 1) * m];
+}
+function shpMove(p, e) {
+  const it = cur(), sh = it && it.shapes[shpSel]; if (!sh) return;
+  if (drag.t === 'shpNew') { [sh.x2, sh.y2] = shpConstrain(sh, e, p.x, p.y, sh.x1, sh.y1); }
+  else if (drag.t === 'shpMove') { const dx = p.x - drag.x0, dy = p.y - drag.y0; sh.x1 = drag.o.x1 + dx; sh.y1 = drag.o.y1 + dy; sh.x2 = drag.o.x2 + dx; sh.y2 = drag.o.y2 + dy; }
+  else if (drag.t === 'shpH') {
+    const h = drag.h;
+    if (h === 'p1') [sh.x1, sh.y1] = shpConstrain(sh, e, p.x, p.y, sh.x2, sh.y2);
+    else if (h === 'p2') [sh.x2, sh.y2] = shpConstrain(sh, e, p.x, p.y, sh.x1, sh.y1);
+    else {   // 네모·타원 모서리: 반대쪽 모서리는 고정
+      const L = Math.min(sh.x1, sh.x2), R = Math.max(sh.x1, sh.x2), T = Math.min(sh.y1, sh.y2), B = Math.max(sh.y1, sh.y2);
+      const ax = h[1] === 'l' ? R : L, ay = h[0] === 't' ? B : T, [nx, ny] = shpConstrain(sh, e, p.x, p.y, ax, ay);
+      sh.x1 = ax; sh.y1 = ay; sh.x2 = nx; sh.y2 = ny; drag.h = (ny < ay ? 't' : 'b') + (nx < ax ? 'l' : 'r');
+    }
+  }
+}
+function shpEnd() {   // 너무 작게 그린 도형(사실상 클릭)은 지움
+  const it = cur(), sh = it && it.shapes[shpSel]; if (!sh) return;
+  if (Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1) * V.scale < 4) { it.shapes.splice(shpSel, 1); shpSel = -1; }
+  shpUI();
+}
+function shpDelete() { const it = cur(); if (!it || shpSel < 0) return; it.shapes.splice(shpSel, 1); shpSel = -1; shpUI(); update(); commit(); }
+/* 목록창 고르기 버튼: 누르면 그림 목록이 열리고 하나를 고름 */
+function closePicks() { for (const el of document.querySelectorAll('.pick')) { el.lastChild.classList.add('hide'); el.firstChild.setAttribute('aria-expanded', 'false'); } }
+function makePick(el, opts, cols, onPick) {
+  el._opts = opts; el.innerHTML = '<button type="button" class="pickbtn" aria-haspopup="listbox" aria-expanded="false"><span class="pvw"></span>' + ico('car') + '</button><div class="pickpop hide" role="listbox" style="grid-template-columns:repeat(' + cols + ',auto)"></div>';
+  const btn = el.firstChild, pop = el.lastChild;
+  for (const o of opts) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.v; b.title = o.t; b.setAttribute('aria-label', o.t); b.setAttribute('role', 'option'); b.innerHTML = o.svg; b.onclick = () => { closePicks(); onPick(o.v); }; pop.append(b); }
+  btn.onclick = () => { const op = pop.classList.contains('hide'); closePicks(); if (op) { pop.classList.remove('hide'); btn.setAttribute('aria-expanded', 'true'); } };
+}
+function setPick(el, v) { const o = el._opts.find(x => x.v === v) || el._opts[0]; el.querySelector('.pvw').innerHTML = o.svg; el.querySelector('.pvw svg').classList.add('pv'); el.firstChild.title = o.t; el.firstChild.setAttribute('aria-label', o.t); for (const b of el.lastChild.children) b.setAttribute('aria-pressed', String(b.dataset.v === o.v)); }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.pick')) closePicks(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.pickpop:not(.hide)')) { e.stopImmediatePropagation(); closePicks(); } }, true);
+function headSvg(type, tx, ty, ang, L, W) {   // arrowHead와 같은 모양을 SVG로 (목록 그림용)
+  if (type === 'none') return ['', 0];
+  const c = Math.cos(ang), s = Math.sin(ang), P = (a, b) => (tx - a * c + b * s).toFixed(2) + ',' + (ty - a * s - b * c).toFixed(2), poly = pts => '<polygon style="fill:currentColor;stroke:none" points="' + pts.join(' ') + '"/>';
+  if (type === 'tri') return [poly([P(0, 0), P(L, W), P(L, -W)]), L * 0.85];
+  if (type === 'stealth') return [poly([P(0, 0), P(L, W), P(L * 0.6, 0), P(L, -W)]), L * 0.55];
+  if (type === 'open') return ['<polyline points="' + [P(L, W), P(0, 0), P(L, -W)].join(' ') + '"/>', 0];
+  if (type === 'diamond') { const h = L * 0.6; return [poly([P(-h, 0), P(0, W * 0.8), P(h, 0), P(0, -W * 0.8)]), h * 0.9]; }
+  return ['<ellipse style="fill:currentColor;stroke:none" cx="' + tx + '" cy="' + ty + '" rx="' + (L * 0.42).toFixed(2) + '" ry="' + (W * 0.84).toFixed(2) + '"/>', L * 0.42 * 0.9];
+}
+function arrowSvg(hs, he, hz, ds) {
+  const lw = 2, x1 = 6, x2 = 66, y = 11, k = 1.55, L = lw * k * HEADK[hzL(hz)], W = lw * k * HEADK[hzW(hz)] / 2;   /* 목록 그림은 크기 차이가 잘 보이게 약간 크게 */
+  const [es, be] = headSvg(he, x2, y, 0, L, W), [ss, bs] = headSvg(hs, x1, y, Math.PI, L, W);
+  const dash = ds === 'dash' ? ' stroke-dasharray="6 4" stroke-linecap="butt"' : ds === 'dot' ? ' stroke-dasharray="0.01 4.5"' : '';
+  return '<svg viewBox="0 0 72 22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:' + lw + ';stroke-linecap:round;stroke-linejoin:round"><line x1="' + (x1 + bs) + '" y1="' + y + '" x2="' + (x2 - be) + '" y2="' + y + '"' + dash + '/>' + ss + es + '</svg>';
+}
+function headOnlySvg(type, dir, hz) {   // 선 없이 머리 모양만 (dir: 1=오른쪽을 향함, -1=왼쪽)
+  const k = 2.1, lw = 2, L = lw * k * HEADK[hzL(hz)], W = lw * k * HEADK[hzW(hz)] / 2, cx = 20, y = 11;
+  const open = '<svg class="hd" viewBox="0 0 40 22" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:' + lw + ';stroke-linecap:round;stroke-linejoin:round">';
+  if (type === 'none') return open + '<circle cx="20" cy="11" r="6" style="stroke-width:1.6;opacity:.6"/><path d="M15.8 15.2 24.2 6.8" style="stroke-width:1.6;opacity:.6"/></svg>';
+  const tip = type === 'diamond' || type === 'oval' ? cx : cx + dir * L / 2;
+  return open + headSvg(type, tip, y, dir > 0 ? 0 : Math.PI, L, W)[0] + '</svg>';
+}
+const HEADS = [['none', '없음'], ['tri', '삼각형'], ['open', '열린 화살표'], ['stealth', '스텔스'], ['diamond', '다이아몬드'], ['oval', '원']];
+const SZN = {s: '작게', m: '보통', l: '크게'};
+makePick($('#shpDs'), [['solid', '실선'], ['dash', '파선'], ['dot', '점선']].map(([v, t]) => ({v, t, svg: arrowSvg('none', 'none', 'mm', v)})), 1, v => shpSet('ds', v));
+makePick($('#shpHs'), HEADS.map(([v, t]) => ({v, t, svg: headOnlySvg(v, -1, 'mm')})), 3, v => shpSet('hs', v));
+makePick($('#shpHe'), HEADS.map(([v, t]) => ({v, t, svg: headOnlySvg(v, 1, 'mm')})), 3, v => shpSet('he', v));
+makePick($('#shpHz'), ['s', 'm', 'l'].flatMap(w => ['s', 'm', 'l'].map(l => ({v: w + l, t: '머리 폭 ' + SZN[w] + ' · 길이 ' + SZN[l], svg: headOnlySvg('tri', 1, w + l)}))), 3, v => shpSet('hz', v));
+function shpUI() {
+  const it = cur(), sh = it && it.shapes[shpSel], src = sh || S.shp;
+  for (const b of $('#shpTool').children) b.setAttribute('aria-pressed', String(b.dataset.v === shpTool));
+  $('#shpColor').value = src.color; if (document.activeElement !== $('#shpW')) $('#shpW').value = src.w;
+  const isA = sh ? sh.t === 'arrow' : shpTool === 'arrow' || shpTool === 'select';
+  $('#shpArrowOpts').classList.toggle('hide', !isA);
+  const A = sh && sh.t === 'arrow' ? sh : S.shp;
+  setPick($('#shpHs'), A.hs || 'none'); setPick($('#shpHe'), A.he || 'none'); setPick($('#shpHz'), hzW(A.hz) + hzL(A.hz)); setPick($('#shpDs'), src.ds || 'solid');
+  $('#shpDel').disabled = !sh; $('#shpClear').disabled = !it || !it.shapes.length;
+  const n = it ? it.shapes.length : 0, nm = {arrow: '화살표', rect: '네모', ellipse: '타원'};
+  $('#shpOut').textContent = n ? '이 사진의 도형 ' + n + '개' + (sh ? ' · 고른 도형: ' + nm[sh.t] : ' · 선택 도구로 눌러서 고름') : '도형 없음. 도구를 고르고 사진 위에서 끌어서 그림.';
+}
+function shpSet(k, v) {   // 고른 도형이 있으면 그 도형에, 없으면 새로 그릴 도형의 기본값에 적용
+  const it = cur(), sh = it && it.shapes[shpSel];
+  if (sh && (sh.t === 'arrow' || !['hs', 'he', 'hz'].includes(k))) { sh[k] = v; update(); scheduleCommit(); }
+  S.shp[k] = v; scheduleCommit(); shpUI(); render();
+}
+for (const b of $('#shpTool').children) b.onclick = () => { shpTool = b.dataset.v; if (shpTool !== 'select') shpSel = -1; shpUI(); render(); };
+$('#shpColor').addEventListener('input', e => shpSet('color', e.target.value));
+$('#shpW').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) shpSet('w', v); });
+$('#shpDel').onclick = shpDelete;
+$('#shpClear').onclick = () => { const it = cur(); if (!it || !it.shapes.length) return; it.shapes = []; shpSel = -1; shpUI(); update(); commit(); };
+
+/* ---------- 설정: 언어 · 화면 모드 · 프로그램 정보 ---------- */
+const BUILD_DATE = '__BUILD_DATE__';
+const UI = (() => { try { return Object.assign({lang: 'ko', theme: 'auto'}, JSON.parse(localStorage.getItem('temsb.ui') || '{}')); } catch (e) { return {lang: 'ko', theme: 'auto'}; } })();
+const saveUI = () => { try { localStorage.setItem('temsb.ui', JSON.stringify(UI)); } catch (e) {} };
+function applyTheme() { const r = document.documentElement; if (UI.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = UI.theme; for (const b of $('#themeSeg').children) b.setAttribute('aria-pressed', String(b.dataset.v === UI.theme)); STG = null; try { render(); if (layOn) update(); if (LZ.c) lzDraw(); } catch (e) {} }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme()); } catch (e) {}
+for (const b of $('#themeSeg').children) b.onclick = () => { UI.theme = b.dataset.v; saveUI(); applyTheme(); };
+const openSet = () => { $('#setModal').classList.remove('hide'); $('#langSel').value = UI.lang; applyTheme(); $('#setClose').focus(); };
+const closeSet = () => { $('#setModal').classList.add('hide'); $('#setBtn').focus(); };
+$('#setBtn').onclick = openSet; $('#setClose').onclick = closeSet;
+$('#setModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeSet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#setModal').classList.contains('hide')) { e.preventDefault(); e.stopImmediatePropagation(); closeSet(); } }, true);
+function setAboutVer(v, d) { $('#aboutVer').textContent = (v ? (v[0] === 'v' ? v : 'v' + v) : '-') + ' (' + (d || BUILD_DATE) + ')'; }
+setAboutVer('', BUILD_DATE);
+
+/* 번역: 화면의 한국어 글씨를 고른 언어로 바꿈 (사진 이름·메모 등 사용자가 쓴 글씨는 그대로) */
+const I18N = window.I18N || {};
+let trMap = null, trRe = null, trRules = [];
+const T_ORIG = new WeakMap(), T_SET = new WeakMap(), A_ORIG = new WeakMap();
+const NOTR = '[data-noi18n],script,style,textarea,.item .nm,.item .memo,.fnm,.capchips';
+const NOTR_A = '[data-noi18n],.item .nm,.item .memo,.fnm,.capchips'; /* 속성(placeholder 등)은 입력칸에도 번역 */
+const esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function prepLang() {
+  const m = UI.lang !== 'ko' && I18N[UI.lang]; trMap = m || null; trRe = null; trRules = [];
+  if (!m) return;
+  const ks = Object.keys(m).filter(k => k[0] !== '_' && k.length > 1).sort((a, b) => b.length - a.length);
+  trRe = ks.length ? new RegExp(ks.map(esc).join('|'), 'g') : null;
+  trRules = (m._rules || []).map(([a, b]) => [new RegExp(a, 'g'), b]);
+}
+function tr(ko) {
+  if (!trMap || !ko || !/[가-힣]/.test(ko)) return ko;
+  const k = ko.trim(); if (trMap[k] != null) return ko.replace(k, trMap[k]);
+  let t = trRe ? ko.replace(trRe, x => trMap[x]) : ko;
+  for (const [re, b] of trRules) t = t.replace(re, b);
+  return t.replace(/[가-힣]+/g, w => w.length === 1 && trMap[w] != null ? trMap[w] : w); /* 한 글자 단어(예: ⤒ 위)는 따로 떨어져 있을 때만 */
+}
+function trText(n) {
+  const p = n.parentElement; if (!p || p.closest(NOTR)) return;
+  let o = T_ORIG.get(n); if (o === undefined || n.data !== T_SET.get(n)) { o = n.data; T_ORIG.set(n, o); }
+  if (!/[가-힣]/.test(o)) { T_SET.set(n, n.data); return; }
+  const t = tr(o); T_SET.set(n, t); if (n.data !== t) n.data = t;
+}
+function trAttr(el, a) {
+  if (!el.getAttribute || el.closest(NOTR_A)) return; const v = el.getAttribute(a); if (v == null) return;
+  let m = A_ORIG.get(el); if (!m) A_ORIG.set(el, m = {});
+  const r = m[a]; let o = r && v === r.set ? r.o : v; if (!/[가-힣]/.test(o)) return;
+  const t = tr(o); m[a] = {o, set: t}; if (v !== t) el.setAttribute(a, t);
+}
+function trTree(n) {
+  if (n.nodeType === 3) return trText(n); if (n.nodeType !== 1) return;
+  for (const a of ['title', 'placeholder', 'aria-label']) if (n.hasAttribute(a)) trAttr(n, a);
+  if (n.closest(NOTR)) return;
+  for (const c of n.childNodes) trTree(c);
+}
+const trMO = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') trText(m.target); else if (m.type === 'attributes') trAttr(m.target, m.attributeName); else m.addedNodes.forEach(trTree); } });
+function applyLang() {
+  prepLang(); trMO.disconnect(); trTree(document.body);
+  document.documentElement.lang = UI.lang; document.title = tr('현미경 사진 편집기') + (UI.lang === 'ko' ? '' : ' (Micrograph Editor)');
+  if (trMap) trMO.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label']});
+  if (typeof renderList === 'function') { renderList(); if (cur()) { sync(); update(); } }
+}
+$('#langSel').addEventListener('change', e => { UI.lang = e.target.value; saveUI(); applyLang(); });
+applyTheme(); applyLang(); shpUI();
+
 /* ---------- 버전 표시: 데스크톱은 설치된 앱 버전, 홈페이지는 최신 설치 파일(Releases) 버전 ---------- */
 const REPO = (() => { const u = (window.DOWNLOAD_LINKS || {}).windows || ''; const m = u.match(/github\.com\/([^/]+\/[^/]+)\/releases/); return m ? m[1] : 'gkdl990618/micrograph-editor'; })();
 const verNum = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -1838,12 +2150,12 @@ async function latestRelease() { try { const r = await fetch('https://api.github
   const tag = $('#verTag');
   if (DESK) {
     let mine = ''; try { mine = await T.app.getVersion(); } catch (e) {}
-    if (mine) tag.textContent = 'v' + mine;
+    if (mine) { tag.textContent = 'v' + mine; setAboutVer(mine, BUILD_DATE); }
     const L = await latestRelease();
     if (L && mine && verNewer(L.tag, mine)) { const n = document.createElement('span'); n.className = 'new'; n.textContent = '새 버전 ' + L.tag + ' 있음'; n.title = '홈페이지의 “프로그램 다운”에서 받아 설치하면 업데이트됨'; tag.append(n); }
   } else if (BUILD === 'web') {
     const L = await latestRelease(); if (!L) return;
-    tag.textContent = L.tag; tag.title = '최신 버전 (' + L.date + ')';
+    tag.textContent = L.tag; tag.title = '최신 버전 (' + L.date + ')'; setAboutVer(L.tag, L.date);
     const d = $('#dlVer'); d.textContent = '최신 버전 ' + L.tag; const sm = document.createElement('small'); sm.textContent = L.date; d.append(sm); d.classList.remove('hide');
   }
 })();
@@ -1880,7 +2192,7 @@ if (DESK) {
   };
   $('#openBtn').onclick = async () => { const r = await T.dialog.open({multiple: true, title: '이미지 선택', filters: [{name: '이미지', extensions: ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp']}]}); if (r) loadPaths(Array.isArray(r) ? r : [r]); };
 }
-renderTicks(); setTab('cal', 'len'); fillPresets(); sample(); histUI();
+renderTicks(); setTab('cal', 'len'); sample(); histUI();
 }
 </script>
 </body>
