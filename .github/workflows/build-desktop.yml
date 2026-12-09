@@ -22,7 +22,7 @@ jobs:
           - os: windows-latest
             label: windows
             args: ""
-          - os: macos-latest
+          - os: macos-15-intel   # macos-latest(Apple 실리콘) 실행기가 붐벼서 대기 중 취소되는 일이 있어 Intel 실행기 사용 (공용 설치 파일은 그대로)
             label: macos
             args: "--target universal-apple-darwin"
     runs-on: ${{ matrix.os }}
