@@ -1,0 +1,31 @@
+[package]
+name = "bigimg"
+version = "0.1.0"
+edition = "2021"
+description = "대용량 현미경 사진 읽기·축소본·영역 그리기·저장 (현미경 사진 편집기 데스크톱 앱용)"
+authors = ["Yoo Donghyeon"]
+
+[dependencies]
+tiff = { version = "0.10", features = ["jpeg", "deflate", "lzw"] }
+png = "0.17"
+jpeg-encoder = "0.6"
+zune-jpeg = "0.4"
+fast_image_resize = "5"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+fs4 = "0.13"
+
+[dev-dependencies]
+
+[[bin]]
+name = "harness"
+path = "src/bin/harness.rs"
+required-features = ["harness"]
+
+[features]
+harness = ["dep:tiny_http"]
+
+[dependencies.tiny_http]
+version = "0.12"
+optional = true

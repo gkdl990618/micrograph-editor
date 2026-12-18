@@ -134,6 +134,17 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .modal{position:fixed;inset:0;z-index:40;background:#0008;display:grid;place-items:center}
 .mbox{width:min(440px,92vw);max-height:88vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #0006;padding:16px 18px}
 .mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mhead h3{margin:0;font-size:17px}.mhead button{width:34px;height:34px;padding:0}
+.biglist{margin:8px 0;padding-left:18px;font-size:13px;word-break:break-all}.dlbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.dla{flex:1 1 auto;justify-content:center;display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-decoration:none;font-size:14px;cursor:pointer}.dla:hover{border-color:var(--acc)}.dla.rec{background:var(--accsoft);color:var(--acc);font-weight:600}
+.egg{user-select:none;-webkit-user-select:none;cursor:default}
+.pickbox{width:min(780px,94vw);max-height:88vh;display:flex;flex-direction:column}
+.pickbar{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.picklist{list-style:none;margin:0;padding:4px;flex:1 1 auto;min-height:200px;max-height:48vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:13px;outline:none}
+.picklist:focus-visible{border-color:var(--acc)}.picklist.drop{border-color:var(--acc);box-shadow:0 0 0 2px var(--accsoft)}
+.picklist li{display:flex;gap:10px;align-items:baseline;padding:5px 8px;border-radius:5px;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.picklist li .n{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}.picklist li .d{color:var(--mute);overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.picklist li.sel{background:var(--accsoft);color:var(--acc)}.picklist li.sel .d{color:var(--acc)}.picklist li.empty{color:var(--mute);padding:14px 8px}
+.pickfoot{display:flex;align-items:center;gap:8px;margin-top:10px}.pickinfo{flex:1;color:var(--mute);font-size:13px}.pickinfo b{color:var(--ink)}
 .mbox h4{margin:16px 0 6px;font-size:14px;border-top:1px solid var(--line);padding-top:12px}
 .about{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.about dt{color:var(--mute)}.about dd{margin:0;word-break:break-all}.about a{color:var(--acc)}
 .memobox{position:fixed;z-index:25;width:270px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0004;padding:10px 12px}
@@ -302,6 +313,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
       <div class="pane" data-pane="bar" role="tabpanel">
         <p class="note" id="barScope">같은 그룹의 사진에 공통으로 적용됨.</p>
         <label class="chk"><input type="checkbox" data-k="bar.show">스케일바 넣기</label>
+        <div class="row"><span class="lab">표시</span><div class="seg" data-k="bar.mode"><button data-v="both">막대+숫자</button><button data-v="bar">막대만</button><button data-v="text">숫자만</button></div></div>
         <div class="seg sub" id="subSeg"><button data-sub="len">길이</button><button data-sub="pos">위치</button><button data-sub="label">글씨</button><button data-sub="size">크기·형태</button><button data-sub="bg">배경 박스</button><button data-sub="sh">그림자</button></div>
         <div class="subpane" data-subpane="pos">
           <div class="row"><span class="lab">위치</span><div class="seg" data-k="bar.anchor"><button data-v="bl" title="좌하" aria-label="좌하"><i data-ico="cbl"></i></button><button data-v="br" title="우하" aria-label="우하"><i data-ico="cbr"></i></button><button data-v="tl" title="좌상" aria-label="좌상"><i data-ico="ctl"></i></button><button data-v="tr" title="우상" aria-label="우상"><i data-ico="ctr"></i></button><button data-v="custom">직접</button></div></div>
@@ -428,14 +440,34 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
     <div class="mhead"><h3 id="setTitle"><i data-ico="gear"></i>설정</h3><button id="setClose" aria-label="닫기">✕</button></div>
     <div class="row"><label for="langSel"><i data-ico="globe" class="lab-i"></i>언어</label><select id="langSel" data-noi18n><option value="ko">한국어</option><option value="en">English</option><option value="es">Español</option><option value="ja">日本語</option><option value="zh">中文</option></select></div>
     <div class="row"><span class="lab"><i data-ico="half" class="lab-i"></i>화면 모드</span><div class="seg" id="themeSeg"><button data-v="auto">자동</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
+    <div class="row hide" id="cacheRow"><span class="lab">대용량 사진 임시 파일</span><div class="pair"><span class="u" id="cacheInf" data-noi18n>-</span><button id="cacheClr">비우기</button></div></div>
+    <p class="note hide" id="cacheNote">처음 여는 대용량 사진은 빠르게 보기 위한 임시 파일을 한 번 만듦. 비우면 다음에 열 때 다시 만듦. 20 GB를 넘으면 오래된 것부터 자동으로 지움.</p>
     <h4><i data-ico="info" class="lab-i"></i>프로그램 정보</h4>
     <dl class="about">
       <dt>프로그램</dt><dd>현미경 사진 편집기 <span data-noi18n>(Micrograph Editor)</span></dd>
       <dt>버전</dt><dd id="aboutVer" data-noi18n>-</dd>
-      <dt>만든 사람</dt><dd data-noi18n>Yoo Donghyeon</dd>
+      <dt>만든 사람</dt><dd data-noi18n id="aboutName" class="egg">Yoo Donghyeon</dd>
       <dt>저장소</dt><dd data-noi18n><a href="https://github.com/gkdl990618/micrograph-editor" target="_blank" rel="noopener">github.com/gkdl990618/micrograph-editor</a></dd>
     </dl>
     <p class="note" data-noi18n>© 2026 Yoo Donghyeon</p>
+  </div>
+</div>
+<div class="modal hide" id="bigModal" role="dialog" aria-modal="true" aria-labelledby="bigTitle">
+  <div class="mbox">
+    <div class="mhead"><h3 id="bigTitle">데스크톱 앱에서 열기</h3><button id="bigClose" aria-label="닫기">✕</button></div>
+    <p class="note">홈페이지 버전에서 열기에는 너무 큰 사진임 (1억 화소 이상). 데스크톱 앱은 원본 파일에서 필요한 부분만 직접 읽어, 수 GB 사진도 원본 화질 그대로 자르고 저장할 수 있음.</p>
+    <ul class="biglist" id="bigList" data-noi18n></ul>
+    <div class="dlbtns"><a id="bigWin" class="dla">Windows용 다운로드 (.exe)</a><a id="bigMac" class="dla">macOS용 다운로드 (.dmg)</a></div>
+    <p class="note hide" id="bigHome">데스크톱 앱은 홈페이지의 “프로그램 다운”에서 받을 수 있음.</p>
+  </div>
+</div>
+<div class="modal hide" id="pickModal" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="mbox pickbox">
+    <div class="mhead"><h3 id="pickTitle">사진 추가</h3><button id="pickClose" aria-label="닫기">✕</button></div>
+    <div class="pickbar"><button class="pri" id="pickFiles">사진 고르기 (여러 장 선택 가능)</button><button id="pickDirs">폴더째 담기 (하위 폴더 포함)</button><button id="pickDel">선택 항목 빼기</button><button id="pickClr">모두 비우기</button></div>
+    <ul class="picklist" id="pickList" tabindex="0" aria-label="담은 사진"></ul>
+    <p class="note">여러 폴더에서 골라 목록에 모은 뒤 한 번에 불러옴. 파일·폴더를 이 창으로 끌어다 놓아도 담김 · Delete: 선택 항목 빼기</p>
+    <div class="pickfoot"><span class="pickinfo">담은 사진 <b id="pickN" data-noi18n>0</b> · 폴더 <b id="pickD" data-noi18n>0</b></span><button id="pickCancel">취소</button><button class="pri" id="pickGo">불러오기</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -479,7 +511,7 @@ const SZ = ['bar.thick', 'bar.tick', 'bar.outline', 'bar.mx', 'bar.my', 'label.s
 const D = {
   opt:{hlock:true, prop:true, interp:'smooth'},
   crop:{on:true, wNm:500, hNm:500, square:true},
-  bar:{show:true, nm:100, style:'bar', thick:8, tick:25, color:'#ffffff', outline:0, outlineColor:'#000000', anchor:'br', mx:40, my:40, cx:1, cy:1, shOn:false, shColor:'#000000', shAlpha:0.6, shBlur:6, shDx:3, shDy:3},
+  bar:{show:true, nm:100, style:'bar', thick:8, tick:25, color:'#ffffff', outline:0, outlineColor:'#000000', anchor:'br', mx:40, my:40, cx:1, cy:1, shOn:false, shColor:'#000000', shAlpha:0.6, shBlur:6, shDx:3, shDy:3, line:true},
   label:{show:true, text:'', unit:'nm', size:40, font:'Arial', bold:true, pos:'above', gap:10, color:'#ffffff'},
   bg:{on:false, color:'#000000', alpha:0.6, pad:15},
   exp:{target:0, interp:'smooth', snap:false, dpi:300, fmt:'png', jpgQ:0.95},
@@ -519,8 +551,9 @@ const dpr = () => window.devicePixelRatio || 1;
 const fmt = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 capInit();   // 바깥 글씨 설정 준비 (clamp 다음에)
-const getK = k => k.split('.').reduce((o, p) => o[p], S);
-const setK = (k, v) => { const p = k.split('.'); p.slice(0, -1).reduce((o, q) => o[q], S)[p[p.length - 1]] = v; };
+/* bar.mode: 스케일바 표시 방식 (막대+숫자 / 막대만 / 숫자만) = bar.line(막대 그림)과 label.show(숫자 표시)의 조합 */
+const getK = k => k === 'bar.mode' ? (S.bar.line === false ? 'text' : S.label.show ? 'both' : 'bar') : k.split('.').reduce((o, p) => o[p], S);
+const setK = (k, v) => { if (k === 'bar.mode') { S.bar.line = v !== 'text'; S.label.show = v !== 'bar'; return; } const p = k.split('.'); p.slice(0, -1).reduce((o, q) => o[q], S)[p[p.length - 1]] = v; };
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
 
 /* ---------- derived values (per image) ---------- */
@@ -561,7 +594,8 @@ function labelText() {   // 단위: nm / µm / 없음. 직접 쓴 글씨에도 �
 function layoutBar(W, H, q) {
   if (S.bar.show === false) return null;   // 스케일바 넣지 않음
   const L = barPx(q); if (!L) return null;
-  const B = S.bar, T = S.label, k = kFor(W, H), z = v => Math.round(v * k);
+  const B = S.bar, T = S.label, line = B.line !== false, k = kFor(W, H), z = v => Math.round(v * k);   // line: false면 숫자만 (막대 없이 글씨만)
+  if (!line && !T.show) return null;
   const t = Math.max(1, z(B.thick));
   const bh = B.style === 'bar' ? t : Math.max(t, z(B.tick));
   const lineY = B.style === 'ticks' ? Math.round((bh - t) / 2) : B.style === 'bracket' ? bh - t : 0;
@@ -576,6 +610,7 @@ function layoutBar(W, H, q) {
   const th = ta + td, g = T.show ? z(T.gap) : 0;
   let iw, ih, bx, by, tx = 0, ty = 0;
   if (!T.show) { iw = L; ih = bh; bx = 0; by = 0; }
+  else if (!line) { iw = tw; ih = th; bx = 0; by = 0; }
   else if (T.pos === 'above' || T.pos === 'below') {
     iw = Math.max(L, tw); ih = bh + g + th; bx = Math.round((iw - L) / 2); tx = Math.round((iw - tw) / 2);
     if (T.pos === 'above') { ty = 0; by = th + g; } else { by = 0; ty = bh + g; }
@@ -589,7 +624,7 @@ function layoutBar(W, H, q) {
   if (B.anchor === 'custom') { gx = B.cx * fx; gy = B.cy * fy; }
   else { gx = B.anchor[1] === 'l' ? z(B.mx) : W - z(B.mx) - gw; gy = B.anchor[0] === 't' ? z(B.my) : H - z(B.my) - gh; }
   gx = Math.round(clamp(gx, 0, fx)); gy = Math.round(clamp(gy, 0, fy));
-  return {L, t, bh, lineY, txt, tl, ta, fs, gx, gy, gw, gh, fx, fy, o, bx: gx + pad + bx, by: gy + pad + by, tx: gx + pad + tx, ty: gy + pad + ty, over: gw > W || gh > H};
+  return {L, t, bh, lineY, txt, tl, ta, fs, gx, gy, gw, gh, fx, fy, o, bx: gx + pad + bx, by: gy + pad + by, tx: gx + pad + tx, ty: gy + pad + ty, over: gw > W || gh > H, line};
 }
 function drawBorder(ctx, W, H, it) {   // 사진 테두리: 출력 이미지 가장자리 안쪽에 그림 (크기·스케일바 위치는 그대로)
   const d = it && it.bd; if (!d || !d.on || !(d.w > 0)) return;
@@ -598,8 +633,8 @@ function drawBorder(ctx, W, H, it) {   // 사진 테두리: 출력 이미지 가
 }
 function drawBarMarks(ctx, g) {   // 막대·외곽선·글씨 (배경 박스 제외)
   const B = S.bar, T = S.label;
-  const rects = [[g.bx, g.by + g.lineY, g.L, g.t]];
-  if (B.style !== 'bar') rects.push([g.bx, g.by, g.t, g.bh], [g.bx + g.L - g.t, g.by, g.t, g.bh]);
+  const rects = g.line === false ? [] : [[g.bx, g.by + g.lineY, g.L, g.t]];
+  if (g.line !== false && B.style !== 'bar') rects.push([g.bx, g.by, g.t, g.bh], [g.bx + g.L - g.t, g.by, g.t, g.bh]);
   if (g.o) { ctx.fillStyle = B.outlineColor; for (const r of rects) ctx.fillRect(r[0] - g.o, r[1] - g.o, r[2] + 2 * g.o, r[3] + 2 * g.o); }
   ctx.fillStyle = B.color; for (const r of rects) ctx.fillRect(r[0], r[1], r[2], r[3]);
   if (T.show) {
@@ -634,24 +669,31 @@ function lutFor(a) { if (!a || (!a.b && !a.c)) return null; const f = Math.pow(2
 function applyLut(ctx, x, y, w, h, L) { if (w <= 0 || h <= 0) return; const id = ctx.getImageData(x, y, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { d[i] = L[d[i]]; d[i + 1] = L[d[i + 1]]; d[i + 2] = L[d[i + 2]]; } ctx.putImageData(id, x, y); }
 /* 스케일바 설정(bar·label·bg)은 사진마다 따로 저장: 계산할 때 잠시 그 사진의 설정으로 바꿔서 씀 */
 function withSB(it, fn) { if (!it) return fn(); const g = grp(it), o = PER.map(k => S[k]); for (const k of PER) S[k] = g[k]; try { return fn(); } finally { PER.forEach((k, i) => { S[k] = o[i]; }); } }
-function buildOut(it = cur(), forceW, noBar) { return withSB(it, () => buildOut0(it, forceW, noBar)); }
-function buildOut0(it, forceW, noBar) {
-  const o = outGeom(it, forceW), r = o.r, c = document.createElement('canvas'); c.width = o.W; c.height = o.H;
+function buildOut(it = cur(), forceW, noBar, X) { return withSB(it, () => buildOut0(it, forceW, noBar, X)); }
+/* 출력 그림. X는 대용량 사진용: rs = 배율(미리보기는 줄여서), rect = 그 배율에서 일부만 [x, y, 가로, 세로], base = 엔진이 계산한 사진 부분, kind = 요청 종류 */
+function buildOut0(it, forceW, noBar, X) {
+  const o = outGeom(it, forceW), r = o.r, rs = (X && X.rs) || 1, R = (X && X.rect) || [0, 0, Math.max(1, Math.round(o.W * rs)), Math.max(1, Math.round(o.H * rs))];
+  const c = document.createElement('canvas'); c.width = R[2]; c.height = R[3];
   const x = c.getContext('2d');
-  if (o.f === 1 && r.deg === 0) { x.imageSmoothingEnabled = false; x.drawImage(it.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); }
+  if (it.big) c.exact = bigBase(x, it, o, rs, R, X || {});
+  else if (o.f === 1 && r.deg === 0) { x.imageSmoothingEnabled = false; x.drawImage(it.canvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h); }
   else {
     const rotSmooth = !r.right && S.opt.interp === 'smooth', scaleSmooth = o.f !== 1 && S.exp.interp === 'smooth';
     x.fillStyle = '#000'; x.fillRect(0, 0, o.W, o.H);
     x.imageSmoothingEnabled = rotSmooth || scaleSmooth; x.imageSmoothingQuality = 'high';
     x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); x.drawImage(it.canvas, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
   }
-  const L = lutFor(it.adj); if (L) applyLut(x, 0, 0, o.W, o.H, L);
+  const L = lutFor(it.adj); if (L) applyLut(x, 0, 0, R[2], R[3], L);
+  x.setTransform(rs, 0, 0, rs, -R[0], -R[1]); drawOverlays(x, it, o, noBar); x.setTransform(1, 0, 0, 1, 0, 0); return c;
+}
+function drawOverlays(x, it, o, noBar) {   // 도형·테두리·스케일바 (출력 좌표. x의 지금 변환 = 출력 좌표 → 그릴 곳). 일반·대용량 사진 모두 여기서 그림
+  const r = o.r;
   if (it.shapes && it.shapes.length) {   // 도형: 사진과 같은 변환으로 그림 (사진 특징에 붙어 있음)
-    if (o.f === 1 && r.deg === 0) x.setTransform(1, 0, 0, 1, -r.x, -r.y); else { x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); }
-    drawShapes(x, it); x.setTransform(1, 0, 0, 1, 0, 0);
+    x.save(); if (o.f === 1 && r.deg === 0) x.translate(-r.x, -r.y); else { x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-r.a); x.translate(-r.cx, -r.cy); }
+    drawShapes(x, it); x.restore();
   }
   drawBorder(x, o.W, o.H, it);
-  if (!noBar) drawBar(x, 0, 0, o.W, o.H, o.q); return c;
+  if (!noBar) drawBar(x, 0, 0, o.W, o.H, o.q);
 }
 
 /* ---------- images ---------- */
@@ -678,11 +720,16 @@ function addImage(canvas, name, note, sample, meta) {
   const w = canvas.width, h = canvas.height, d = canvas.getContext('2d').getImageData(0, 0, w, h).data;
   const gray = new Uint8Array(w * h);
   for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000;
+  const it = newItem(canvas, w, h, gray, name, note, sample); detect(it, false); return placeItem(it, meta);
+}
+function newItem(canvas, w, h, gray, name, note, sample) {   // 사진 항목. canvas: 화면용 그림 (대용량 사진은 축소본이고 w·h는 원본 크기)
   const tc = document.createElement('canvas'), ts = 120 / Math.max(w, h); tc.width = Math.max(1, Math.round(w * ts)); tc.height = Math.max(1, Math.round(h * ts));
   tc.getContext('2d').drawImage(canvas, 0, 0, tc.width, tc.height);
-  const it = {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, shapes: [], bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
-  detect(it, false); applyMeta(it, meta);
-  const r = cropRect(it); if (r && !r.full) { const top = it.M ? Math.max(r.h, Math.floor(Math.min(it.M.y1, it.M.y2)) - 60) : h; it.pos.x = w / 2; it.pos.y = Math.max(0, (top - r.h) / 2) + r.h / 2; cropRect(it); }
+  return {canvas, w, h, gray, name, note: note || '', thumb: tc.toDataURL('image/jpeg', 0.8), cal: {px: 0, nm: lastNm, unit: lastUnit}, pos: {x: w / 2, y: h / 2}, r: {deg: 0}, adj: {b: 0, c: 0}, shapes: [], bd: cur() && cur().bd ? {...cur().bd} : {on: false, w: 6, color: '#ffffff'}, gid: grp(cur()).id, lay: true, memo: '', M: null, ok: !!sample, sample: !!sample, msg: '', msgWarn: false};
+}
+function placeItem(it, meta) {   // 메타데이터 적용, 자르기 상자를 스케일바 위쪽 가운데에 두고 목록에 추가
+  applyMeta(it, meta);
+  const w = it.w, h = it.h, r = cropRect(it); if (r && !r.full) { const top = it.M ? Math.max(r.h, Math.floor(Math.min(it.M.y1, it.M.y2)) - 60) : h; it.pos.x = w / 2; it.pos.y = Math.max(0, (top - r.h) / 2) + r.h / 2; cropRect(it); }
   it.id = ++uid; REG.set(it.id, it); items.push(it); return it;
 }
 async function decodeFile(f) {
@@ -710,30 +757,40 @@ async function decodeFile(f) {
 }
 const baseOf = n => n.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').toLowerCase();
 async function loadFiles(list, metaFor) {
-  const all = [...list]; let files = all.filter(f => /^image\//.test(f.type) || /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i.test(f.name));
+  const all = [...list]; let files = all.filter(f => f.bigPath || /^image\//.test(f.type) || /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i.test(f.name));   // bigPath: 데스크톱 앱의 대용량 사진 (파일 위치만 넘김)
   const txts = new Map(all.filter(f => /\.txt$/i.test(f.name)).map(f => [baseOf(f.name), f]));
   for (const j of all.filter(f => /\.json$/i.test(f.name))) openProject(await j.text());   // 예전 작업 파일(설정만)
   for (const z of all.filter(f => /\.mgproj$/i.test(f.name))) {   // 작업 파일(설정 + 원본 사진)
     try {
-      toast('작업 파일 여는 중…'); const m = await readZip(z), j = m.get('project.json'); if (!j || !openProject(new TextDecoder().decode(j))) continue;
+      toast('작업 파일 여는 중…'); const m = await readZip(z), j = m.get('project.json'), PJ = j && openProject(new TextDecoder().decode(j)); if (!PJ) continue;
       const imgs = []; for (const [k, v] of m) if (k.startsWith('images/')) imgs.push(new File([v], k.split('/').pop())); files = imgs.concat(files);
+      if (DESK) for (const x of PJ.items) if (x.big && x.path) { try { if (await T.fs.exists(x.path)) files.push({bigPath: x.path, name: x.path.replace(/^.*[\\/]/, ''), path: x.path}); } catch (e) {} }   // 대용량 사진은 작업 파일에 넣지 않고 원래 위치에서 다시 엶
     } catch (e) { toast('작업 파일을 열 수 없음: ' + z.name); }
+  }
+  if (!DESK) {   // 홈페이지: 너무 큰 사진은 열지 않고 데스크톱 앱 안내 (머리글만 읽어 크기 확인)
+    const tooBig = [];
+    for (const f of files.slice()) { const d = await peekDims(f); if ((d && d.w * d.h >= WEB_MAX_PX) || f.size >= WEB_MAX_BYTES) { tooBig.push({name: f.name, d, size: f.size}); files.splice(files.indexOf(f), 1); } }
+    if (tooBig.length) bigNotice(tooBig);
   }
   if (!files.length) return;
   if (items.length === 1 && items[0].sample) { items = []; ci = -1; }
-  const first = items.length; let fails = 0, metas = 0, restored = 0;
-  for (const f of files) {
+  const first = items.length; let fails = 0, metas = 0, restored = 0, bigErr = '';
+  for (let fi = 0; fi < files.length; fi++) {
+    const f = files[fi], pre = files.length > 1 ? '(' + (fi + 1) + '/' + files.length + ') ' : '';   // 여러 장이면 진행 표시
     try {
       let meta = null; const t = txts.get(baseOf(f.name));
       if (t) meta = parseMeta(await t.text()); else if (metaFor) meta = await metaFor(f);
-      const [c, note, em] = await decodeFile(f); if (!meta) meta = em;
-      if (meta) metas++;
-      const it = addImage(c, f.name, note, false, meta); it.path = f.path || ''; it.src = f; it.orig = f.name; if (applyProj(it)) restored++;
-    } catch (e) { fails++; }
+      let it;
+      if (pre && !f.bigPath) toast(pre + f.name);
+      if (f.bigPath) it = await addBig(f.bigPath, meta, pre);
+      else { const [c, note, em] = await decodeFile(f); if (!meta) meta = em; it = addImage(c, f.name, note, false, meta); it.src = f; }
+      if (it.meta) metas++;
+      it.path = f.path || ''; it.orig = f.name; if (applyProj(it)) restored++;
+    } catch (e) { fails++; if (f.bigPath) bigErr = f.name + ': ' + errText(e); }
   }
   for (const it of items.slice(first)) if (it.restored === undefined) runOcr(it);
   if (metas) toast('메타데이터(PixelSize)를 ' + metas + '장에서 읽음');
-  if (fails) toast(fails + '개 파일을 열지 못함');
+  if (fails) toast(fails + '개 파일을 열지 못함' + (bigErr ? ' (' + bigErr + ')' : ''));
   if (restored) { finishProj(restored); return; }
   renderList(); if (items.length > first) select(first);
 }
@@ -905,9 +962,10 @@ $('#memoNo').onclick = () => closeMemo(false);
 document.addEventListener('pointerdown', e => { if (memoIt && !e.target.closest('#memoBox')) closeMemo(true); }, true);   // 바깥을 누르면 저장하고 닫음
 
 /* ---------- scale bar auto-detection ---------- */
-function detect(it, zoom) {
-  if (!it) return;
-  const {w, h, gray} = it; let best = null;
+/* 스케일바·눈금자 찾기. gray: w×h 회색값, rw·rh: 비율 기준(사진 전체 크기, gray와 같은 화소 단위),
+   only: 'ruler'·'bar'면 그것만 처음부터 찾음 (대용량 사진: 원본에서 잘라 읽은 부분에서 다시 찾을 때) */
+function findBar(gray, w, h, rw, rh, only) {
+  let best = null;
   const THR = [[200, 55], [150, 100], [110, 140]];   // [밝은 막대 기준값, 어두운 막대 기준값]: 순백/순흑 막대부터 찾고, 없으면 회색 막대까지 넓힘
   const med = (y, x0, x1) => { if (y < 0 || y >= h) return null; const a = gray.slice(y * w + x0, y * w + x1 + 1).sort(); return a[a.length >> 1]; };
   /* 막대 후보 검증: 위·아래 바로 바깥쪽과 밝기 차이가 뚜렷해야 함 (큰 박스·배경 덩어리 제외) */
@@ -936,7 +994,7 @@ function detect(it, zoom) {
           if (!hit(gray[o + x])) { x++; continue; }
           let e = x; while (e + 1 < w && hit(gray[o + e + 1])) e++;
           const len = e - x + 1;
-          if (x > 0 && e < w - 1 && len >= w * 0.025 && len <= w * 0.85) {
+          if (x > 0 && e < w - 1 && len >= rw * 0.025 && len <= rw * 0.85) {
             let g = prev.find(p => Math.abs(p.x0 - x) <= 2 && Math.abs(p.x1 - e) <= 2);
             if (g) { g.rows.push([x, e, y]); g.x0 = x; g.x1 = e; g.y1 = y; curR.push(g); }
             else { g = {x0: x, x1: e, y0: y, y1: y, rows: [[x, e, y]], bright}; groups.push(g); curR.push(g); }
@@ -946,7 +1004,7 @@ function detect(it, zoom) {
         prev = curR;
       }
       for (const g of groups) {
-        const n = g.rows.length; if (n < 2 || n > Math.max(4, h * 0.05)) continue;
+        const n = g.rows.length; if (n < 2 || n > Math.max(4, rh * 0.05)) continue;
         const edge = y => { if (y < 0 || y >= h) return 0; let c = 0; for (let x = g.x0; x <= g.x1; x++) if (hit(gray[y * w + x])) c++; return c / (g.x1 - g.x0 + 1); };
         if (edge(g.y0 - 1) > 0.5 || edge(g.y1 + 1) > 0.5) continue;
         if (!contrastOK(g, bright)) continue;
@@ -961,7 +1019,7 @@ function detect(it, zoom) {
   const findRuler = y0 => {
     let res = null;
     for (const bright of [true, false]) {
-      const hit = v => bright ? v >= 200 : v <= 55, maxW = Math.max(8, w * 0.006), seen = new Map();
+      const hit = v => bright ? v >= 200 : v <= 55, maxW = Math.max(8, rw * 0.006), seen = new Map();
       for (let y = y0; y < h; y++) {
         const o = y * w, marks = []; let x = 0;
         while (x < w) {
@@ -978,7 +1036,7 @@ function detect(it, zoom) {
           if (n >= 5) {
             const c0 = c(s), c1 = c(i - 1), ws = marks.slice(s, i).map(m => m[1] - m[0] + 1).sort((a, b) => a - b), mw = ws[ws.length >> 1];
             /* 눈금자: 눈금이 얇고(간격 ≥ 4×눈금 두께), 두께가 모두 비슷하고, 전체 길이가 가로의 8% 이상 → 글씨 획이 눈금으로 오인되는 것 방지 */
-            if (c1 - c0 >= w * 0.08 && d0 >= 4 * mw && ws[ws.length - 1] - ws[0] <= Math.max(1, mw * 0.3)) {
+            if (c1 - c0 >= rw * 0.08 && d0 >= 4 * mw && ws[ws.length - 1] - ws[0] <= Math.max(1, mw * 0.3)) {
               const key = c0 + ',' + c1 + ',' + n; const g = seen.get(key) || {n, c0, c1, x0: marks[s][0], x1: marks[i - 1][1], rows: 0, y0: y, bright};
               g.rows++; g.y1 = y; seen.set(key, g);
             }
@@ -990,8 +1048,19 @@ function detect(it, zoom) {
     }
     return res;
   };
-  let ruler = findRuler(Math.floor(h * 0.6));
-  if (!ruler) { tryRegion(Math.floor(h * 0.6)); if (!best) ruler = findRuler(0); if (!best && !ruler) tryRegion(0); }
+  let ruler = null;
+  if (only === 'ruler') ruler = findRuler(0);
+  else if (only === 'bar') tryRegion(0);
+  else { ruler = findRuler(Math.floor(h * 0.6)); if (!ruler) { tryRegion(Math.floor(h * 0.6)); if (!best) ruler = findRuler(0); if (!best && !ruler) tryRegion(0); } }
+  return {ruler, best};
+}
+function detect(it, zoom) {   // 스케일바 자동 감지 (대용량 사진은 detectBig: 축소본에서 찾은 뒤 원본 화소로 다시 찾음)
+  if (!it) return;
+  if (it.big) return detectBig(it, zoom);
+  applyFound(it, findBar(it.gray, it.w, it.h, it.w, it.h), zoom);
+}
+function applyFound(it, f, zoom) {
+  const {ruler, best} = f;
   it.msgWarn = false; it.ruler = null; it.barBox = null;
   if (ruler) {
     /* 눈금자형은 양 끝 눈금의 바깥쪽 끝~끝이 표시된 길이와 일치함 (Hitachi HT7800: PixelSize로 확인) */
@@ -1008,6 +1077,246 @@ function detect(it, zoom) {
     return;
   }
   if (zoom && it === cur()) { zoomScale(); toast('스케일 감지: ' + fmt(it.cal.px, 2) + ' px'); }
+}
+
+/* ---------- 대용량 사진 (데스크톱 앱) ----------
+   원본 파일은 Rust 엔진(bigimg)이 필요한 부분만 직접 읽음. 화면 표시·자동 감지·숫자 인식·도형·스케일바는 일반 사진과 같은 코드를 씀.
+   it.canvas: 화면용 축소본(긴 변 4096 px), it.ag: 자동 감지용 회색 축소본(긴 변 6000 px). 좌표(자르기·스케일바·도형·측정)는 모두 원본 화소 기준 */
+const BIG_PX = 50e6, BIG_BYTES = 60 * 1048576;            // 데스크톱: 측정해 보니 이 크기부터 느려져서 대용량 처리로 자동 전환
+const WEB_MAX_PX = 100e6, WEB_MAX_BYTES = 1536 * 1048576;  // 홈페이지: 이 크기부터는 열지 않고 데스크톱 앱 안내
+const BIG_VIEW = 4096, BIG_ANA = 6000, BIG_TILE = 2048;
+const BIGP = new Map(); let bigJobN = 0;
+const bigCall = (cmd, a, o) => T && T.core ? T.core.invoke(cmd, a, o) : Promise.reject(new Error('no engine'));
+const errText = e => typeof e === 'string' ? e : (e && e.message) || String(e);
+const fmtBytes = b => b >= 1073741824 ? fmt(b / 1073741824, 1) + ' GB' : fmt(b / 1048576, 0) + ' MB';
+const bigViewRs = o => Math.min(1, BIG_VIEW / Math.max(o.W, o.H));   // 결과 보기 기본 배율
+function bigProgress(job, fn) { BIGP.set(job, fn); return () => BIGP.delete(job); }
+function bigImg(buf) {   // 엔진이 보낸 화소: 'MGB1' + 가로·세로·띠 수(u32) + 화소
+  const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf), v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  if (u.length < 16 || v.getUint32(0, true) !== 0x3142474d) throw new Error('bad pixel data');
+  return {w: v.getUint32(4, true), h: v.getUint32(8, true), ch: v.getUint32(12, true), d: u.subarray(16)};
+}
+function bigCanvas(m) { const c = document.createElement('canvas'); c.width = m.w; c.height = m.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(m.d.buffer, m.d.byteOffset, m.w * m.h * 4), m.w, m.h), 0, 0); return c; }
+const bigRegion = async (it, x, y, w, h, ow, oh, gray) => bigImg(await bigCall('big_region', {id: it.big.id, x, y, w, h, ow, oh, gray: !!gray}));
+function bigGeom(it, o) {   // 출력 기하 (엔진에 넘김: 프로그램의 캔버스 변환과 같은 값)
+  const r = o.r; return {cx: r.cx, cy: r.cy, a: r.a, deg: r.deg, W: o.W, H: o.H, fx: o.fx, fy: o.fy, x: r.x, y: r.y, rot_smooth: !r.right && S.opt.interp === 'smooth', scale_smooth: o.f !== 1 && S.exp.interp === 'smooth'};
+}
+async function addBig(path, meta, pre = '') {   // 대용량 사진 열기: 처음 한 번 빠른 읽기 준비 → 축소본으로 표시 → 자동 감지. pre: 여러 장일 때 진행 표시
+  const name = path.replace(/^.*[\\/]/, ''), job = ++bigJobN, o = await bigCall('big_open', {path});
+  try {
+    toast(pre + name + ': 여는 중…');
+    const off = bigProgress(job, p => toast(pre + name + ': 처음 여는 큰 사진이라 빠르게 보기 위한 준비 중… ' + Math.floor(p * 100) + '%'));
+    let pr; try { pr = await bigCall('big_prepare', {id: o.id, job}); } finally { off(); }
+    const ov = bigImg(await bigCall('big_overview', {id: o.id, max: BIG_VIEW, gray: false}));
+    const an = bigImg(await bigCall('big_overview', {id: o.id, max: BIG_ANA, gray: true}));
+    if (!meta && o.meta && o.meta.desc) meta = parseMeta(o.meta.desc, 'tiff');
+    const note = (o.bits === 16 ? '16-bit → 8-bit 선형 변환(min ' + pr.lo + ', max ' + pr.hi + ') · ' : '') + '대용량 사진 (원본 파일에서 필요한 부분만 읽음)';
+    const it = newItem(bigCanvas(ov), o.w, o.h, null, name, note, false);
+    it.big = {id: o.id, path, info: o, vv: 0, outs: new Map(), pend: new Set(), fail: new Set(), det: null, odet: null, want: '', busy: false, again: false, owant: '', owGo: false};
+    it.ag = {d: an.d, w: an.w, h: an.h};
+    await detectBig(it, false);
+    return placeItem(it, meta);
+  } catch (e) { bigCall('big_close', {id: o.id}).catch(() => {}); throw e; }
+}
+
+/* 자동 감지: 축소본에서 찾은 뒤, 그 주변을 원본 화소로 읽어 같은 방법으로 다시 찾음 (끝점이 원본 화소 기준으로 정확) */
+function mapFound(f, k, dx, dy) {   // 감지 결과 좌표 × k + (dx, dy)
+  const X = v => v * k + dx, Y = v => v * k + dy, o = {ruler: null, best: null};
+  if (f.ruler) { const r = f.ruler; o.ruler = Object.assign({}, r, {c0: X(r.c0), c1: X(r.c1), x0: Math.round(X(r.x0)), x1: Math.round(X(r.x1 + 1)) - 1, y0: Math.round(Y(r.y0)), y1: Math.round(Y(r.y1 + 1)) - 1}); }
+  if (f.best) { const b = f.best, x0 = Math.round(X(b.x0)), x1 = Math.round(X(b.x1 + 1)) - 1; o.best = Object.assign({}, b, {x0, x1, len: x1 - x0 + 1, y: Math.round(Y(b.y + 0.5) - 0.5), y0: Math.round(Y(b.y0)), y1: Math.round(Y(b.y1 + 1)) - 1, thick: Math.max(1, Math.round(b.thick * k))}); }
+  return o;
+}
+async function detectBig(it, zoom) {
+  const A = it.ag, k = A.w / it.w, f = findBar(A.d, A.w, A.h, A.w, A.h); let F = null;
+  if (f.ruler || f.best) {
+    const b = f.ruler || f.best, X0 = b.x0 / k, X1 = (b.x1 + 1) / k, Y0 = b.y0 / k, Y1 = (b.y1 + 1) / k;
+    const mx = Math.max(64, (X1 - X0) * 0.1), my = Math.max(48, (Y1 - Y0) * 2 + 4 / k);
+    const x0 = Math.max(0, Math.floor(X0 - mx)), x1 = Math.min(it.w, Math.ceil(X1 + mx)), y0 = Math.max(0, Math.floor(Y0 - my)), y1 = Math.min(it.h, Math.ceil(Y1 + my));
+    if ((x1 - x0) * (y1 - y0) <= 64e6) {
+      try {
+        const g = await bigRegion(it, x0, y0, x1 - x0, y1 - y0, x1 - x0, y1 - y0, true), f2 = findBar(g.d, g.w, g.h, it.w, it.h, f.ruler ? 'ruler' : 'bar');
+        if (f2.ruler || f2.best) F = mapFound(f2, 1, x0, y0);
+      } catch (e) {}
+    }
+    if (!F) F = mapFound(f, 1 / k, 0, 0);   // 원본에서 다시 못 찾으면 축소본에서 찾은 값을 원본 크기로
+  }
+  applyFound(it, F || f, zoom); it.ocrWin = null;
+  if (it.barBox) await bigOcrWin(it);
+}
+async function bigOcrWin(it) {   // 숫자 인식용: 스케일바 주변을 가로 최대 2400 px로 읽어 둠 (숫자 인식은 어차피 1200 px로 줄여서 씀)
+  const R = ocrRect(it), w0 = R.x1 - R.x0 + 1, h0 = R.y1 - R.y0 + 1, k = Math.min(1, 2400 / w0);
+  try { const g = await bigRegion(it, R.x0, R.y0, w0, h0, Math.max(1, Math.round(w0 * k)), Math.max(1, Math.round(h0 * k)), true); it.ocrWin = {d: g.d, w: g.w, h: g.h, x0: R.x0, y0: R.y0, k}; } catch (e) { it.ocrWin = null; }
+}
+
+/* 편집 화면: 축소본을 원본 크기로 늘려 그리고, 확대해서 축소본이 모자라면 보이는 부분만 원본에서 읽어 덮어 그림 */
+function drawBigSrc(it, s) {
+  const D = it.big.det;
+  vctx.save(); vctx.imageSmoothingEnabled = true; vctx.drawImage(it.canvas, 0, 0, it.w, it.h); vctx.restore();
+  if (D) vctx.drawImage(D.c, D.x, D.y, D.w, D.h);
+  bigWant(it, s);
+}
+function bigWant(it, s) {
+  const B = it.big, sp = s * dpr(); if (sp <= it.canvas.width / it.w * 1.05) return;   // 축소본으로 충분
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  const x0 = clamp(Math.floor(-V.tx / s), 0, it.w), y0 = clamp(Math.floor(-V.ty / s), 0, it.h), x1 = clamp(Math.ceil((W - V.tx) / s), 0, it.w), y1 = clamp(Math.ceil((H - V.ty) / s), 0, it.h);
+  if (x1 <= x0 || y1 <= y0) return;
+  const r = Math.min(1, sp), D = B.det;   // r: 읽을 배율 (원본 1 px보다 크게는 읽지 않음 → 더 확대하면 원본 화소가 그대로 커짐)
+  if (D && D.r >= r * 0.98 && D.x <= x0 && D.y <= y0 && D.x + D.w >= x1 && D.y + D.h >= y1) return;
+  const mx = (x1 - x0) * 0.15, my = (y1 - y0) * 0.15, q = {x: clamp(Math.floor(x0 - mx), 0, it.w), y: clamp(Math.floor(y0 - my), 0, it.h)};
+  q.w = clamp(Math.ceil(x1 + mx), 0, it.w) - q.x; q.h = clamp(Math.ceil(y1 + my), 0, it.h) - q.y; q.r = r;
+  const key = [q.x, q.y, q.w, q.h, r.toFixed(4)].join();
+  if (B.want === key) return; B.want = key;
+  clearTimeout(B.wantT); B.wantT = setTimeout(() => bigFetchDet(it, q), 60);
+}
+async function bigFetchDet(it, q) {
+  const B = it.big; if (B.busy) { B.again = true; return; }   // 한 번에 하나씩
+  B.busy = true;
+  try { const m = await bigRegion(it, q.x, q.y, q.w, q.h, Math.max(1, Math.round(q.w * q.r)), Math.max(1, Math.round(q.h * q.r)), false); B.det = {x: q.x, y: q.y, w: q.w, h: q.h, r: q.r, c: bigCanvas(m), m}; } catch (e) {}
+  B.busy = false; if (B.again) { B.again = false; B.want = ''; }
+  if (cur() === it) render();
+}
+function bigGray(it, x, y) {   // 커서 위치 밝기: 원본에서 읽은 1:1 부분이면 정확한 값, 아니면 축소본 값(≈)
+  const D = it.big.det;
+  if (D && D.r >= 0.999 && x >= D.x && y >= D.y && x < D.x + D.w && y < D.y + D.h) { const i = ((y - D.y) * D.m.w + (x - D.x)) * 4, d = D.m.d; return String(Math.floor((d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000)); }
+  const A = it.ag, k = A.w / it.w; return '≈' + A.d[Math.min(A.h - 1, Math.floor(y * k)) * A.w + Math.min(A.w - 1, Math.floor(x * k))];
+}
+
+/* 출력의 사진 부분: 엔진이 계산한 값(자르기·회전·크기 변경, 원래 깊이에서 계산 후 8-bit)을 쓰고, 아직 없으면 축소본으로 대신 그림 */
+function bigBaseGet(it, g, rs, rect, kind) {
+  const B = it.big, key = JSON.stringify([g, rs, rect]), hit = B.outs.get(key);
+  if (hit) { B.outs.delete(key); B.outs.set(key, hit); return hit; }
+  if (B.pend.has(key) || B.fail.has(key)) return null;
+  B.pend.add(key);
+  bigCall('big_render', rect ? {id: B.id, geom: g, rs, rect} : {id: B.id, geom: g, rs}).then(buf => {
+    const c = bigCanvas(bigImg(buf)); B.outs.set(key, c);
+    let px = 0; for (const v of B.outs.values()) px += v.width * v.height;
+    for (const [k2, v] of B.outs) { if (px <= 24e6 || B.outs.size <= 1) break; px -= v.width * v.height; B.outs.delete(k2); }   // 사진마다 최근 것 위주로 약 100 MB까지만 보관
+    if (kind === 'view') B.vv++;
+    if (kind === 'lay') { layCache.delete(it.id); if (layOn) scheduleLayout(30); }
+    if (cur() === it) render();
+  }, () => B.fail.add(key)).finally(() => B.pend.delete(key));
+  return null;
+}
+function bigBase(x, it, o, rs, R, X) {   // 반환: 엔진 계산값으로 그렸는지 (false = 축소본으로 대신 그림)
+  const c = X.base || (X.kind === 'tile' ? null : bigBaseGet(it, bigGeom(it, o), rs, X.rect || null, X.kind || 'view'));   // tile: 저장용 조각 (실패했으면 다시 요청하지 않음)
+  if (c) { x.drawImage(c, 0, 0); return true; }
+  x.save(); x.fillStyle = '#000'; x.fillRect(0, 0, R[2], R[3]);
+  x.setTransform(rs, 0, 0, rs, -R[0], -R[1]); x.translate(o.W / 2, o.H / 2); x.scale(o.fx, o.fy); x.rotate(-o.r.a); x.translate(-o.r.cx, -o.r.cy); x.scale(it.w / it.canvas.width, it.h / it.canvas.height);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(it.canvas, 0, 0); x.restore(); return false;
+}
+function bigOutDet(it, o, s) {   // 결과 보기에서 확대하면 보이는 부분만 원본에서 다시 계산해 덮어 그림
+  const B = it.big, r = Math.min(1, s * dpr()), OD = B.odet, ok = OD && OD.key === outCache.key;
+  if (ok) vctx.drawImage(OD.c, OD.u0, OD.v0, OD.u1 - OD.u0, OD.v1 - OD.v0);
+  if (r <= bigViewRs(o) * 1.05) return;
+  const W = wrap.clientWidth, H = wrap.clientHeight, u0 = clamp(-V.tx / s, 0, o.W), v0 = clamp(-V.ty / s, 0, o.H), u1 = clamp((W - V.tx) / s, 0, o.W), v1 = clamp((H - V.ty) / s, 0, o.H);
+  if (u1 <= u0 || v1 <= v0) return;
+  if (ok && OD.r >= r * 0.98 && OD.u0 <= u0 + 0.5 && OD.v0 <= v0 + 0.5 && OD.u1 >= u1 - 0.5 && OD.v1 >= v1 - 0.5) return;
+  const FW = Math.max(1, Math.round(o.W * r)), FH = Math.max(1, Math.round(o.H * r)), mu = (u1 - u0) * 0.15, mv = (v1 - v0) * 0.15;
+  const i0 = clamp(Math.floor((u0 - mu) * r), 0, FW), j0 = clamp(Math.floor((v0 - mv) * r), 0, FH), R = [i0, j0, clamp(Math.ceil((u1 + mu) * r), 0, FW) - i0, clamp(Math.ceil((v1 + mv) * r), 0, FH) - j0];
+  if (R[2] < 1 || R[3] < 1) return;
+  const want = outCache.key + '|' + R.join() + '|' + r;
+  if (B.owant !== want) { B.owant = want; B.owGo = false; clearTimeout(B.owT); B.owT = setTimeout(() => { if (B.owant === want) { B.owGo = true; if (cur() === it) render(); } }, 80); return; }
+  if (!B.owGo) return;
+  const base = bigBaseGet(it, bigGeom(it, o), r, R, 'det'); if (!base) return;   // 도착하면 다시 그림
+  const c = buildOut(it, undefined, true, {rs: r, rect: R, base});
+  B.odet = {key: outCache.key, r, u0: R[0] / r, v0: R[1] / r, u1: (R[0] + R[2]) / r, v1: (R[1] + R[3]) / r, c};
+  vctx.drawImage(c, B.odet.u0, B.odet.v0, B.odet.u1 - B.odet.u0, B.odet.v1 - B.odet.v0);
+}
+async function bigCellDraw(ctx, c, s) {   // 레이아웃 칸 하나(대용량 사진)를 조각(2048 px)으로 계산해 그림. ctx는 레이아웃 좌표 × s
+  const it = c.it, o = outGeom(it, c.w), g = bigGeom(it, o), FW = Math.max(1, Math.round(o.W * s)), FH = Math.max(1, Math.round(o.H * s));
+  for (let j = 0; j < FH; j += BIG_TILE) for (let i = 0; i < FW; i += BIG_TILE) {
+    const R = [i, j, Math.min(BIG_TILE, FW - i), Math.min(BIG_TILE, FH - j)];
+    let base = null; try { base = bigCanvas(bigImg(await bigCall('big_render', {id: it.big.id, geom: g, rs: s, rect: R}))); } catch (e) {}
+    const t = buildOut(it, c.w, false, {rs: s, rect: R, base: base || undefined, kind: 'tile'});
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(t, c.x + R[0] / s, c.y + R[1] / s, R[2] / s, R[3] / s); ctx.restore();
+  }
+}
+
+/* 저장: 화소는 엔진이 원본에서 바로 계산해 파일로 씀 (16-bit 유지는 TIFF). 스케일바·글씨·도형·테두리는 이 프로그램이 출력 크기 그대로 그린 조각을 얹음 */
+function bigPatches(it) {   // 도형·테두리·스케일바만 투명 바탕에 그려 겹치지 않는 조각(1024 px 칸 안)으로 나눔. withSB 안에서 부름
+  const o = outGeom(it), W = o.W, H = o.H, rects = [];
+  if (it.shapes && it.shapes.length) {
+    const u = shpUnit(it), ca = Math.cos(o.r.a), sa = Math.sin(o.r.a);
+    const fwd = (x, y) => { const dx = x - o.r.cx, dy = y - o.r.cy; return [W / 2 + o.fx * (ca * dx + sa * dy), H / 2 + o.fy * (-sa * dx + ca * dy)]; };
+    for (const sh of it.shapes) {
+      const m = Math.max(0.1, sh.w * u) * 7 + 2, x0 = Math.min(sh.x1, sh.x2) - m, x1 = Math.max(sh.x1, sh.x2) + m, y0 = Math.min(sh.y1, sh.y2) - m, y1 = Math.max(sh.y1, sh.y2) + m;
+      const P = [fwd(x0, y0), fwd(x1, y0), fwd(x0, y1), fwd(x1, y1)], xs = P.map(p => p[0]), ys = P.map(p => p[1]);
+      rects.push([Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) - Math.min(...xs) + 4, Math.max(...ys) - Math.min(...ys) + 4]);
+    }
+  }
+  if (it.bd && it.bd.on && it.bd.w > 0) { const t = Math.max(1, Math.round(it.bd.w * kFor(W, H))) + 1; rects.push([0, 0, W, t], [0, H - t, W, t], [0, 0, t, H], [W - t, 0, t, H]); }
+  const g = layoutBar(W, H, o.q);
+  if (g) { const k = kFor(W, H), B = S.bar, sh = B.shOn && B.shAlpha > 0 ? B.shBlur * k * 3 + Math.max(Math.abs(B.shDx), Math.abs(B.shDy)) * k : 0, m = Math.ceil(sh + g.fs * 0.5 + g.o * 2 + 4); rects.push([g.gx - m, g.gy - m, g.gw + 2 * m, g.gh + 2 * m]); }
+  const GS = 1024, cells = new Map();
+  for (const R of rects) {
+    const x0 = clamp(Math.floor(R[0]), 0, W), y0 = clamp(Math.floor(R[1]), 0, H), x1 = clamp(Math.ceil(R[0] + R[2]), 0, W), y1 = clamp(Math.ceil(R[1] + R[3]), 0, H);
+    for (let gy = Math.floor(y0 / GS); gy * GS < y1; gy++) for (let gx = Math.floor(x0 / GS); gx * GS < x1; gx++) {
+      const a = Math.max(x0, gx * GS), b = Math.max(y0, gy * GS), c = Math.min(x1, (gx + 1) * GS), d = Math.min(y1, (gy + 1) * GS), key = gx + ',' + gy, e = cells.get(key);
+      if (c <= a || d <= b) continue;
+      if (e) { e[0] = Math.min(e[0], a); e[1] = Math.min(e[1], b); e[2] = Math.max(e[2], c); e[3] = Math.max(e[3], d); } else cells.set(key, [a, b, c, d]);
+    }
+  }
+  const metas = [], parts = []; let off = 0;
+  for (const [x0, y0, x1, y1] of cells.values()) {
+    const w = x1 - x0, h = y1 - y0, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, -x0, -y0); drawOverlays(x, it, o, false);
+    const d = x.getImageData(0, 0, w, h).data; let a0 = w, a1 = -1, b0 = h, b1 = -1;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0, i = yy * w * 4 + 3; xx < w; xx++, i += 4) if (d[i]) { if (xx < a0) a0 = xx; if (xx > a1) a1 = xx; if (yy < b0) b0 = yy; b1 = yy; }
+    if (a1 < 0) continue;   // 이 칸에는 그린 것이 없음
+    const pw = a1 - a0 + 1, ph = b1 - b0 + 1, buf = new Uint8Array(pw * ph * 4);
+    for (let yy = 0; yy < ph; yy++) buf.set(d.subarray(((b0 + yy) * w + a0) * 4, ((b0 + yy) * w + a0 + pw) * 4), yy * pw * 4);
+    metas.push({x: x0 + a0, y: y0 + b0, w: pw, h: ph, off}); parts.push(buf); off += buf.length;
+  }
+  return {o, metas, parts, size: off};
+}
+async function bigExport(it, path) {
+  const P = withSB(it, () => bigPatches(it)), o = P.o;
+  const opts = {path, fmt: S.exp.fmt, dpi: Math.max(1, Math.round(S.exp.dpi || 300)), jpg_q: S.exp.jpgQ, q_out: o.q || null, b: it.adj.b || 0, c: it.adj.c || 0, geom: bigGeom(it, o), patches: P.metas};
+  const js = new TextEncoder().encode(JSON.stringify(opts)), body = new Uint8Array(4 + js.length + P.size);
+  new DataView(body.buffer).setUint32(0, js.length, true); body.set(js, 4); let off = 4 + js.length; for (const b of P.parts) { body.set(b, off); off += b.length; }
+  const job = ++bigJobN, name = path.replace(/^.*[\\/]/, ''), stop = bigProgress(job, p => toast(name + ' 저장 중… ' + Math.floor(p * 100) + '%'));
+  toast(name + ' 저장 중…');
+  try { return await bigCall('big_export', body, {headers: {'x-id': String(it.big.id), 'x-job': String(job)}}); } finally { stop(); }
+}
+
+/* 홈페이지: 사진 머리글만 읽어 크기 확인 (파일 전체를 읽지 않음) → 너무 크면 데스크톱 앱 안내 */
+async function peekDims(f) {
+  try {
+    const rd = async (o, n) => new DataView(await f.slice(o, o + n).arrayBuffer()), h = await rd(0, 32), b = i => h.getUint8(i);
+    if (h.byteLength >= 24 && b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4e) return {w: h.getUint32(16), h: h.getUint32(20)};   // PNG
+    if (h.byteLength >= 16 && ((b(0) === 0x49 && b(1) === 0x49) || (b(0) === 0x4d && b(1) === 0x4d))) {   // TIFF·BigTIFF: 가장 큰 사진
+      const le = b(0) === 0x49, big = h.getUint16(2, le) === 43, u64 = (v, o) => Number(v.getBigUint64(o, le));
+      let off = big ? u64(h, 8) : h.getUint32(4, le), best = null;
+      for (let n = 0; off && n < 256; n++) {
+        const cv = await rd(off, 8), cnt = big ? u64(cv, 0) : cv.getUint16(0, le), es = big ? 20 : 12;
+        if (!cnt || cnt > 4096) break;
+        const v = await rd(off + (big ? 8 : 2), cnt * es + (big ? 8 : 4)); let w = 0, hh = 0;
+        for (let i = 0; i < cnt; i++) { const p = i * es, tag = v.getUint16(p, le), typ = v.getUint16(p + 2, le), q = p + (big ? 12 : 8), val = typ === 3 ? v.getUint16(q, le) : typ === 16 ? u64(v, q) : v.getUint32(q, le); if (tag === 256) w = val; else if (tag === 257) hh = val; }
+        if (!best || w * hh > best.w * best.h) best = {w, h: hh};
+        off = big ? u64(v, cnt * es) : v.getUint32(cnt * es, le);
+      }
+      return best;
+    }
+    if (b(0) === 0xff && b(1) === 0xd8) {   // JPEG: 크기 표시(SOF)까지 건너뜀
+      for (let p = 2, n = 0; n < 1000; n++) {
+        const v = await rd(p, 9); if (v.byteLength < 4 || v.getUint8(0) !== 0xff) break; const m = v.getUint8(1);
+        if (m === 0xff) { p++; continue; }
+        if ((m >= 0xd0 && m <= 0xd9) || m === 0x01) { p += 2; continue; }
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return v.byteLength >= 9 ? {w: v.getUint16(7), h: v.getUint16(5)} : null;
+        p += 2 + v.getUint16(2);
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function bigNotice(list) {
+  const ul = $('#bigList'); ul.textContent = '';
+  for (const x of list) { const li = document.createElement('li'); li.textContent = x.name + (x.d ? ' · ' + x.d.w + ' × ' + x.d.h + ' px (' + fmt(x.d.w * x.d.h / 1e6, 0) + ' MP)' : '') + ' · ' + fmtBytes(x.size); ul.appendChild(li); }
+  const L = window.DOWNLOAD_LINKS || {}, ok = u => typeof u === 'string' && /^https?:\/\/|^[\w./-]+$/.test(u) && !/OWNER|REPO/.test(u), isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+  let any = false;
+  for (const [id, u, rec] of [['#bigWin', L.windows, !isMac], ['#bigMac', L.mac, isMac]]) { const a = $(id); if (ok(u)) { a.href = u; a.setAttribute('download', ''); a.classList.remove('hide'); a.classList.toggle('rec', rec); any = true; } else a.classList.add('hide'); }
+  $('#bigHome').classList.toggle('hide', any);
+  $('#bigModal').classList.remove('hide'); $('#bigClose').focus();
 }
 
 /* ---------- 스케일바 숫자 인식 (OCR, Tesseract.js) ---------- */
@@ -1027,21 +1336,25 @@ function ocrWorker() {
   return ocrW;
 }
 /* 스케일바 주변을 잘라 글씨가 검은색·배경이 흰색이 되도록 만들고, 스케일바 자체는 지워서 OCR에 넘김 */
-function ocrCrop(it, inv) {
+function ocrRect(it) {   // 숫자 인식에 쓰는 스케일바 주변 영역 (원본 화소)
   const B = it.barBox, L = B.x1 - B.x0 + 1, reach = L * 0.15 + 30;
-  const rx0 = Math.max(0, Math.floor(B.x0 - L * 0.6)), rx1 = Math.min(it.w - 1, Math.ceil(B.x1 + L * 0.6));
-  const ry0 = Math.max(0, Math.floor(B.y0 - reach)), ry1 = Math.min(it.h - 1, Math.ceil(B.y1 + reach));
-  const cw = rx1 - rx0 + 1, ch = ry1 - ry0 + 1, src = document.createElement('canvas'); src.width = cw; src.height = ch;
-  const sx = src.getContext('2d'), id = sx.createImageData(cw, ch), m = 3;
+  return {x0: Math.max(0, Math.floor(B.x0 - L * 0.6)), x1: Math.min(it.w - 1, Math.ceil(B.x1 + L * 0.6)), y0: Math.max(0, Math.floor(B.y0 - reach)), y1: Math.min(it.h - 1, Math.ceil(B.y1 + reach))};
+}
+function ocrCrop(it, inv) {
+  const B = it.barBox, R = ocrRect(it), rx0 = R.x0, ry0 = R.y0;
+  /* 회색값 창: 일반 사진은 전체(it.gray), 대용량 사진은 이 영역만 읽어 둔 것(it.ocrWin, 배율 k) */
+  const G = it.big ? it.ocrWin : {d: it.gray, w: it.w, h: it.h, x0: 0, y0: 0, k: 1}, gk = G.k;
+  const cw = it.big ? G.w : R.x1 - rx0 + 1, ch = it.big ? G.h : R.y1 - ry0 + 1, src = document.createElement('canvas'); src.width = cw; src.height = ch;
+  const sx = src.getContext('2d'), id = sx.createImageData(cw, ch), m = 3, gyB = clamp(Math.floor((Math.min(it.h - 1, B.y1 + m + 2) - G.y0) * gk), 0, G.h - 1);
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-    const X = rx0 + x, Y = ry0 + y; let v = it.gray[Y * it.w + X];
-    if (X >= B.x0 - m && X <= B.x1 + m && Y >= B.y0 - m && Y <= B.y1 + m) v = it.gray[Math.min(it.h - 1, B.y1 + m + 2) * it.w + X] ;   // 스케일바 자리는 바로 아래 배경색으로 칠함
+    const X = rx0 + x / gk, Y = ry0 + y / gk, gx = Math.min(G.w - 1, Math.floor((X - G.x0) * gk + 1e-6)), gy = Math.min(G.h - 1, Math.floor((Y - G.y0) * gk + 1e-6)); let v = G.d[gy * G.w + gx];
+    if (X >= B.x0 - m && X <= B.x1 + m && Y >= B.y0 - m && Y <= B.y1 + m) v = G.d[gyB * G.w + gx];   // 스케일바 자리는 바로 아래 배경색으로 칠함
     if (inv) v = 255 - v; const k = (y * cw + x) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = v; id.data[k + 3] = 255;
   }
   sx.putImageData(id, 0, 0);
   const sc = clamp(1200 / cw, 0.3, 3), pad = 24, c = document.createElement('canvas'); c.width = Math.round(cw * sc) + pad * 2; c.height = Math.round(ch * sc) + pad * 2;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, pad, pad, c.width - pad * 2, c.height - pad * 2);
-  return {c, sc, pad, rx0, ry0};
+  return {c, sc: sc * gk, pad, rx0, ry0};
 }
 /* OCR 결과에서 "숫자 + 단위"를 찾고, 여러 개면 스케일바에 가장 가까운 것을 고름 */
 function ocrParse(data, g, it) {
@@ -1069,7 +1382,7 @@ async function ocrRead(it) {
   return null;
 }
 function runOcr(it) {
-  if (!it || it.ok || it.sample || !it.barBox || ocrDead) return;
+  if (!it || it.ok || it.sample || !it.barBox || ocrDead || (it.big && !it.ocrWin)) return;
   const job = ++ocrSeq; it.ocrJob = job; it.ocrBusy = true; if (it === cur()) update();
   ocrQ = ocrQ.then(async () => {
     let hit = null;
@@ -1087,15 +1400,16 @@ let ocrSeq = 0;
 
 /* ---------- view ---------- */
 function fitScale() { const sz = srcSize(); return sz ? Math.min(wrap.clientWidth / sz.w, wrap.clientHeight / sz.h) : 1; }
-function fitRect(x, y, w, h, m = 0.95) { const cw = wrap.clientWidth, ch = wrap.clientHeight, fs = fitScale(); V.scale = clamp(Math.min(cw / w, ch / h) * m, fs * 0.1, fs * 4); V.tx = cw / 2 - (x + w / 2) * V.scale; V.ty = ch / 2 - (y + h / 2) * V.scale; render(); }
+function fitRect(x, y, w, h, m = 0.95) { const cw = wrap.clientWidth, ch = wrap.clientHeight, fs = fitScale(); V.scale = clamp(Math.min(cw / w, ch / h) * m, fs * 0.1, fs * zMax()); V.tx = cw / 2 - (x + w / 2) * V.scale; V.ty = ch / 2 - (y + h / 2) * V.scale; render(); }
 function srcSize() { const it = cur(); if (!it) return null; if (show === 'result') { const o = outGeom(); return {w: o.W, h: o.H}; } return {w: it.w, h: it.h}; }
 /* 확대·이동: 화면보다 작은 방향은 가운데 정렬, 큰 방향은 이미지가 화면 밖으로 빠지지 않게 제한 */
 function clampPan() { const sz = srcSize(); if (!sz) return; const cw = wrap.clientWidth, ch = wrap.clientHeight, w = sz.w * V.scale, h = sz.h * V.scale; V.tx = w <= cw ? (cw - w) / 2 : clamp(V.tx, cw - w, 0); V.ty = h <= ch ? (ch - h) / 2 : clamp(V.ty, ch - h, 0); }
+const zMax = () => { const it = cur(); return it && it.big ? Math.max(4, 4 / fitScale()) : 4; };   // 대용량 사진은 원본 1 px이 화면 4 px이 될 때까지 확대
 function setZoom(rel, ax, ay) {
   const sz = srcSize(); if (!sz) return; const cw = wrap.clientWidth, ch = wrap.clientHeight;
   if (ax === undefined) { ax = cw / 2; ay = ch / 2; }
   const ix = (ax - V.tx) / V.scale, iy = (ay - V.ty) / V.scale;   // 기준점(마우스 위치 또는 화면 가운데)의 이미지 좌표를 유지
-  V.scale = clamp(rel, 0.1, 4) * fitScale(); V.tx = ax - ix * V.scale; V.ty = ay - iy * V.scale; clampPan(); render();
+  V.scale = clamp(rel, 0.1, zMax()) * fitScale(); V.tx = ax - ix * V.scale; V.ty = ay - iy * V.scale; clampPan(); render();
 }
 function fit() { const sz = srcSize(); if (!sz) return; V.scale = fitScale(); V.tx = (wrap.clientWidth - sz.w * V.scale) / 2; V.ty = (wrap.clientHeight - sz.h * V.scale) / 2; render(); }
 function zoomScale() { const it = cur(), M = it && it.M; if (!M) return fit(); const len = Math.max(20, Math.abs(M.x2 - M.x1)); fitRect(Math.min(M.x1, M.x2) - len * 0.35, M.y1 - len * 0.45, len * 1.7, len * 0.9); }
@@ -1110,10 +1424,12 @@ function draw() {
   const s = V.scale;
   vctx.setTransform(p * s, 0, 0, p * s, p * V.tx, p * V.ty); vctx.imageSmoothingEnabled = s < 2;
   if (show === 'result') {   // 사진은 출력 화소 그대로, 스케일바·글씨는 화면 해상도에서 새로 그려 어느 배율에서도 선명하게
-    const key = snap() + '|' + ci; if (outCache.key !== key) { outCache.key = key; outCache.c = buildOut(it, undefined, true); }
-    vctx.drawImage(outCache.c, 0, 0); const o = outGeom(it); drawBar(vctx, 0, 0, o.W, o.H, o.q); return;
+    const o = outGeom(it), key = snap() + '|' + ci + (it.big ? '|' + it.big.vv : '');
+    if (outCache.key !== key) { outCache.key = key; outCache.c = it.big ? buildOut(it, undefined, true, {rs: bigViewRs(o), kind: 'view'}) : buildOut(it, undefined, true); }
+    vctx.drawImage(outCache.c, 0, 0, o.W, o.H); if (it.big) bigOutDet(it, o, s);
+    drawBar(vctx, 0, 0, o.W, o.H, o.q); return;
   }
-  vctx.drawImage(it.canvas, 0, 0);
+  if (it.big) drawBigSrc(it, s); else vctx.drawImage(it.canvas, 0, 0);
   { const L = lutFor(it.adj); if (L) { const x0 = Math.max(0, Math.floor(p * V.tx)), y0 = Math.max(0, Math.floor(p * V.ty)), x1 = Math.min(view.width, Math.ceil(p * (V.tx + it.w * s))), y1 = Math.min(view.height, Math.ceil(p * (V.ty + it.h * s))); applyLut(vctx, x0, y0, x1 - x0, y1 - y0, L); } }
   if (it.shapes && it.shapes.length) drawShapes(vctx, it);
   const r = cropRect();
@@ -1293,7 +1609,7 @@ $('#openBtn').onclick = () => $('#file').click();
 $('#file').onchange = e => { loadFiles(e.target.files); e.target.value = ''; };
 $('#prevBtn').onclick = () => select(ci - 1);
 $('#nextBtn').onclick = () => select(ci + 1);
-$('#detectBtn').onclick = () => { if (show === 'result') { show = 'edit'; sync(); } const it = cur(); detect(it, true); if (it && it.meta) applyMeta(it, it.meta); if (it && !it.ok) runOcr(it); sync(); update(); };
+$('#detectBtn').onclick = async () => { if (show === 'result') { show = 'edit'; sync(); } const it = cur(); if (it && it.big) toast('스케일바 찾는 중…'); await detect(it, true); if (it && it.meta) applyMeta(it, it.meta); if (it && !it.ok) runOcr(it); sync(); update(); };
 $('#measureBtn').onclick = () => { if (mode === 'measure') return applyMode('pan'); setMode('measure'); zoomScale(); toast('스케일 한쪽 끝에서 다른 끝까지 드래그'); };
 $('#cropCenter').onclick = () => { const it = cur(); if (it) { it.pos.x = it.w / 2; it.pos.y = it.h / 2; sync(); update(); } };
 for (const [id, d] of [['#rotM90', -90], ['#rotP90', 90], ['#rot0', null]]) $(id).onclick = () => { const it = cur(); if (!it) return; it.r.deg = d === null ? 0 : normDeg(it.r.deg + d); sync(); update(); };
@@ -1305,8 +1621,8 @@ $('#redoBtn').onclick = redo;
 const relZoom = () => V.scale / fitScale();
 view.addEventListener('wheel', e => { e.preventDefault(); const b = view.getBoundingClientRect(); setZoom(relZoom() * Math.pow(1.0015, -e.deltaY), e.clientX - b.left, e.clientY - b.top); }, {passive: false});
 $('#zoomSl').addEventListener('input', e => setZoom(+e.target.value / 100));
-$('#zIn').onclick = () => setZoom((Math.floor(relZoom() * 10 + 1e-6) + 1) / 10);
-$('#zOut').onclick = () => setZoom((Math.ceil(relZoom() * 10 - 1e-6) - 1) / 10);
+$('#zIn').onclick = () => { const r = relZoom(); setZoom(r >= 4 - 1e-6 ? r * 1.25 : (Math.floor(r * 10 + 1e-6) + 1) / 10); };   // 400%보다 크게(대용량 사진)는 1.25배씩
+$('#zOut').onclick = () => { const r = relZoom(); setZoom(r > 4 + 1e-6 ? Math.max(4, r / 1.25) : (Math.ceil(r * 10 - 1e-6) - 1) / 10); };
 function hitCrop(p, r) {
   const L = toLocal(p, r), tol = 9 / V.scale;
   if (mode === 'crop' && Math.hypot(L.x - r.w / 2, L.y + 28 / V.scale) <= 14 / V.scale) return {t: 'rot'};
@@ -1350,7 +1666,7 @@ view.addEventListener('pointerdown', e => {
 view.addEventListener('pointermove', e => {
   if (drag && drag.t === 'pan') { V.tx = drag.tx + e.clientX - drag.x; V.ty = drag.ty + e.clientY - drag.y; clampPan(); render(); return; }
   const p = toImg(e), it = cur();
-  if (it && show === 'edit' && p.x >= 0 && p.y >= 0 && p.x < it.w && p.y < it.h) { const x = Math.floor(p.x), y = Math.floor(p.y); $('#curTxt').textContent = x + ', ' + y + ' px'; $('#grayTxt').textContent = it.gray[y * it.w + x]; }
+  if (it && show === 'edit' && p.x >= 0 && p.y >= 0 && p.x < it.w && p.y < it.h) { const x = Math.floor(p.x), y = Math.floor(p.y); $('#curTxt').textContent = x + ', ' + y + ' px'; $('#grayTxt').textContent = it.big ? bigGray(it, x, y) : it.gray[y * it.w + x]; }
   else { $('#curTxt').textContent = '-'; $('#grayTxt').textContent = '-'; }
   if (!drag) { if (spaceDown) { view.style.cursor = 'grab'; return; } if (it && show === 'result') { view.style.cursor = 'grab'; return; } if (it && show === 'edit' && mode === 'shp' && (shpTool !== 'select' || shpHit(p, it).i >= 0)) { view.style.cursor = shpTool !== 'select' ? 'crosshair' : shpHit(p, it).h ? 'grab' : 'move'; return; } if (it && show === 'edit' && mode === 'bar' && barHit(p)) { view.style.cursor = 'move'; return; } if (it && show === 'edit' && mode !== 'measure') { const r = cropRect(); view.style.cursor = cursorFor(!r.full && hitCrop(p, r), r); } else view.style.cursor = cursorFor(null); return; }
   if (drag.t && drag.t.startsWith('shp')) { shpMove(p, e); render(); return; }
@@ -1403,7 +1719,7 @@ document.addEventListener('keydown', e => {
 });
 for (const t of ['dragenter', 'dragover']) wrap.addEventListener(t, e => { e.preventDefault(); wrap.classList.add('drop'); });
 for (const t of ['dragleave', 'drop']) wrap.addEventListener(t, e => { e.preventDefault(); wrap.classList.remove('drop'); });
-wrap.addEventListener('drop', e => loadFiles(e.dataTransfer.files));
+wrap.addEventListener('drop', e => { if (!DESK) loadFiles(e.dataTransfer.files); });   // 데스크톱 앱은 앱이 알려 주는 파일 위치로 엶 (아래 DESK)
 const ro = new ResizeObserver(() => { clampPan(); render(); }); ro.observe(wrap);
 
 /* ---------- export settings ---------- */
@@ -1439,17 +1755,19 @@ function jpegWithDpi(buf, dpi) {
   if (u[2] === 0xFF && u[3] === 0xE0 && String.fromCharCode(u[6], u[7], u[8], u[9]) === 'JFIF') { u[13] = 1; u[14] = dpi >> 8 & 255; u[15] = dpi & 255; u[16] = dpi >> 8 & 255; u[17] = dpi & 255; }
   return u;
 }
-function tiffEncode(c, dpi) {
-  const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data;
+const tiffDesc = q => q > 0 ? 'Micrograph Editor\nPixelSize = ' + q.toFixed(6) + ' nm\nMPP = ' + (q / 1000).toFixed(8) : '';
+function tiffEncode(c, dpi, q) {
+  const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, desc = new TextEncoder().encode(tiffDesc(q) + '\0'), dn = q > 0 ? desc.length : 0;
   let gray = true; for (let i = 0; i < d.length; i += 4) if (d[i] !== d[i + 1] || d[i] !== d[i + 2]) { gray = false; break; }
   const spp = gray ? 1 : 3, n = W * H * spp, px = new Uint8Array(n);
   for (let i = 0, j = 0; j < n; i += 4) { px[j++] = d[i]; if (!gray) { px[j++] = d[i + 1]; px[j++] = d[i + 2]; } }
-  const dataOff = 8, ifdOff = dataOff + n + (n & 1), tags = 13, extraOff = ifdOff + 2 + tags * 12 + 4, bpsOff = extraOff, xresOff = extraOff + 8, yresOff = extraOff + 16;
-  const buf = new ArrayBuffer(extraOff + 24), v = new DataView(buf), u = new Uint8Array(buf);
+  const dataOff = 8, ifdOff = dataOff + n + (n & 1), tags = dn ? 14 : 13, extraOff = ifdOff + 2 + tags * 12 + 4, bpsOff = extraOff, xresOff = extraOff + 8, yresOff = extraOff + 16, descOff = extraOff + 24;
+  const buf = new ArrayBuffer(extraOff + 24 + dn), v = new DataView(buf), u = new Uint8Array(buf);
   u.set([73, 73, 42, 0]); v.setUint32(4, ifdOff, true); u.set(px, dataOff);
   v.setUint16(ifdOff, tags, true); let p = ifdOff + 2;
   const T = (tag, type, count, val) => { v.setUint16(p, tag, true); v.setUint16(p + 2, type, true); v.setUint32(p + 4, count, true); if (type === 3 && count === 1) v.setUint16(p + 8, val, true); else v.setUint32(p + 8, val, true); p += 12; };
   T(256, 4, 1, W); T(257, 4, 1, H); T(258, 3, spp, spp === 1 ? 8 : bpsOff); T(259, 3, 1, 1); T(262, 3, 1, gray ? 1 : 2);
+  if (dn) { T(270, 2, dn, descOff); u.set(desc, descOff); }
   T(273, 4, 1, dataOff); T(277, 3, 1, spp); T(278, 4, 1, H); T(279, 4, 1, n); T(282, 5, 1, xresOff); T(283, 5, 1, yresOff); T(284, 3, 1, 1); T(296, 3, 1, 2);
   v.setUint32(p, 0, true);
   for (let k = 0; k < 3; k++) v.setUint16(bpsOff + k * 2, 8, true);
@@ -1457,9 +1775,9 @@ function tiffEncode(c, dpi) {
   return u;
 }
 const extOf = () => ({png: 'png', tiff: 'tif', jpeg: 'jpg'})[S.exp.fmt];
-async function encode(c) {
+async function encode(c, q) {   // q: 출력 1 px의 실제 크기(nm). TIFF에 기록
   const dpi = Math.max(1, Math.round(S.exp.dpi || 300));
-  if (S.exp.fmt === 'tiff') return tiffEncode(c, dpi);
+  if (S.exp.fmt === 'tiff') return tiffEncode(c, dpi, q);
   if (S.exp.fmt === 'jpeg') { const b = await new Promise(r => c.toBlob(r, 'image/jpeg', S.exp.jpgQ)); return jpegWithDpi(await b.arrayBuffer(), dpi); }
   const b = await new Promise(r => c.toBlob(r, 'image/png')); return pngWithDpi(await b.arrayBuffer(), dpi);
 }
@@ -1499,13 +1817,14 @@ async function pickOutDir() { const d = await T.dialog.open({directory: true, mu
 async function deliver(files, zipName, previews) {
   if (DESK) {
     if (!outDir && !(await pickOutDir())) return toast('저장 폴더를 선택하지 않음');
-    let n = 0;
+    let n = 0, fail = 0;
     for (const f of files) {
-      let name = f.name, path = joinP(outDir, name), k = 2; const dot = name.lastIndexOf('.');
-      while (await T.fs.exists(path)) { name = name.slice(0, dot) + '_' + k++ + name.slice(dot); path = joinP(outDir, name); if (k > 999) break; }
-      await T.fs.writeFile(path, f.data); n++;
+      let name = f.name, path = joinP(outDir, name), k = 2; const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+      while (await T.fs.exists(path)) { name = base + '_' + k++ + ext; path = joinP(outDir, name); if (k > 999) break; }   // 같은 이름이 있으면 _2, _3 …
+      try { if (f.big) await bigExport(f.big, path); else await T.fs.writeFile(path, f.data); n++; }   // 대용량 사진: 엔진이 원본에서 바로 계산해 씀
+      catch (e) { fail++; toast('저장하지 못함: ' + name + ' (' + errText(e) + ')'); await new Promise(r => setTimeout(r, 2000)); }
     }
-    return toast(n + '개 파일 저장함: ' + outDir);
+    return toast(n + '개 파일 저장함: ' + outDir + (fail ? ' · 실패 ' + fail + '개' : ''));
   }
   if (BUILD === 'web') { if (files.length === 1) downloadBlob(new Blob([files[0].data]), files[0].name); else downloadBlob(makeZip(files), zipName); return toast('다운로드 시작함'); }
   if (files.length === 1 && S.exp.fmt !== 'tiff') return save(files[0].name, new Blob([files[0].data]), previews);
@@ -1520,7 +1839,8 @@ async function save(name, blob, list) {
 }
 $('#saveBtn').onclick = async () => {
   const it = cur(); if (!it || !nmpp(it)) return toast('먼저 보정 필요');
-  toast('저장 준비 중…'); const c = buildOut(it), name = outName(it), data = await encode(c);
+  if (it.big) { const name = outName(it); return deliver([{name, big: it}], name, []); }
+  toast('저장 준비 중…'); const c = buildOut(it), name = outName(it), data = await encode(c, outGeom(it).q);
   const preview = BUILD !== 'artifact' || dl ? null : S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data]);
   await deliver([{name, data}], name, [{name, blob: preview}]);
 };
@@ -1532,7 +1852,8 @@ $('#saveAll').onclick = async () => {
   const list = [], used = new Set(), files = [];
   for (const it of ready) {
     const ext = '.' + extOf(); let name = outName(it); const base = name.slice(0, -ext.length); let n = 2; while (used.has(name)) name = base + '_' + n++ + ext; used.add(name);
-    const c = buildOut(it), data = await encode(c); files.push({name, data}); if (BUILD === 'artifact' && !dl) list.push({name, blob: S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data])});
+    if (it.big) { files.push({name, big: it}); continue; }
+    const c = buildOut(it), data = await encode(c, outGeom(it).q); files.push({name, data}); if (BUILD === 'artifact' && !dl) list.push({name, blob: S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data])});
   }
   const lines = ['file\tscale_px\tscale_value\tnm_per_px\tcrop_center_x\tcrop_center_y\trotation_deg\tinterpolation\tcrop_w_px\tcrop_h_px\tcrop_w_nm\tcrop_h_nm\tout_w_px\tout_h_px\tout_nm_per_px\tscale_factor\tupscale_method\tdpi\tformat\tbar_nm\tbar_px\tgroup\tbrightness\tcontrast\tchecked'];
   for (const it of ready) { const o = outGeom(it), r = o.r, q = nmpp(it); lines.push([it.name, fmt(it.cal.px, 2), it.cal.nm + (it.cal.unit === 'um' ? ' um' : ' nm'), fmt(q, 5), fmt(r.cx, 1), fmt(r.cy, 1), fmt(r.deg, 1), r.deg % 90 ? (S.opt.interp === 'smooth' ? 'bilinear' : 'nearest') : 'none', r.w, r.h, fmt(r.w * q, 1), fmt(r.h * q, 1), o.W, o.H, fmt(o.q, 5), fmt(o.f, 4), o.f === 1 ? 'none' : S.exp.interp === 'smooth' ? 'bicubic' : 'nearest', S.exp.dpi, S.exp.fmt, grp(it).bar.show === false ? 'none' : grp(it).bar.nm, grp(it).bar.show === false ? 'none' : withSB(it, () => barPx(o.q)), grp(it).name, it.adj.b, it.adj.c, it.ok ? 'yes' : 'no'].join('\t')); }
@@ -1548,6 +1869,9 @@ function layCell(cell) {   // 미리보기용: 칸 크기로 만든 결과를 �
   const it = cell.it, o = {}; for (const k in D) if (k !== 'lay' && !PER.includes(k)) o[k] = S[k]; o.g = grp(it);
   cropRect(it); const key = JSON.stringify([o, it.cal, it.pos, it.r, it.adj, cell.w, it.shapes, it.bd]), c = layCache.get(it.id);
   if (c && c.key === key) return c.c;
+  if (it.big) {   // 대용량: 미리보기 크기(가로 최대 800 px)로 바로 계산. 엔진 계산이 오기 전에는 축소본으로 대신 그림(저장하지 않음)
+    const og = outGeom(it, cell.w), t = buildOut(it, cell.w, false, {rs: Math.min(1, 800 / og.W), kind: 'lay'}); if (t.exact) layCache.set(it.id, {key, c: t}); return t;
+  }
   const full = buildOut(it, cell.w), sc = Math.min(1, 800 / full.width), t = document.createElement('canvas');
   t.width = Math.max(1, Math.round(full.width * sc)); t.height = Math.max(1, Math.round(full.height * sc));
   const x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, 0, t.width, t.height);
@@ -1590,20 +1914,28 @@ function capGeom(c, cw, i) {   // 글씨 크기만 잼 (위치는 layGeom에서 
 }
 function layLabel(i) { let t = ''; i++; while (i > 0) { const k = (i - 1) % 26; t = String.fromCharCode(97 + k) + t; i = Math.floor((i - 1) / 26); } const st = S.lay.lstyle; if (st === 'A') t = t.toUpperCase(); return st === '(a)' ? '(' + t + ')' : st === 'a)' ? t + ')' : t; }
 function drawLayout(ctx, G, src, s) {   // G 좌표(출력 px)로 그리고 s배로 축소해 보여줌
-  const L = S.lay; ctx.save(); ctx.scale(s, s);
-  ctx.fillStyle = L.bg; ctx.fillRect(0, 0, G.W, G.H);
-  G.cells.forEach((c, i) => {
-    const im = src(c); ctx.imageSmoothingEnabled = !(s === 1 && im.width === c.w && im.height === c.h); ctx.imageSmoothingQuality = 'high';   // 원본 출력 크기 그대로면 픽셀 복사(무손실)
-    ctx.drawImage(im, c.x, c.y, c.w, c.h);
-    if (L.label) {
-      const fs = Math.max(4, c.w * (L.lsize || 10) / 100), pad = fs * 0.35, t = layLabel(i);
-      ctx.font = (L.lbold ? '700 ' : '400 ') + fs + 'px "' + (L.lfont || 'Arial') + '", Arial, sans-serif'; ctx.fillStyle = L.lcolor;
-      ctx.textBaseline = L.lpos === 'bl' ? 'alphabetic' : 'top'; ctx.textAlign = L.lpos === 'tr' ? 'right' : 'left';
-      ctx.fillText(t, L.lpos === 'tr' ? c.x + c.w - pad : c.x + pad, L.lpos === 'bl' ? c.y + c.h - pad : c.y + pad);
-    }
-  });
+  ctx.save(); ctx.scale(s, s); layBg(ctx, G);
+  G.cells.forEach((c, i) => { layImg(ctx, c, src(c), s); layNum(ctx, c, i); });
+  layCaps(ctx, G); ctx.restore();
+}
+async function drawLayoutFull(ctx, G, s) {   // 저장·확대 보기: 일반 사진은 출력 그대로, 대용량 사진 칸은 원본에서 조각으로 계산해 붙임
+  ctx.save(); ctx.scale(s, s); layBg(ctx, G);
+  for (let i = 0; i < G.cells.length; i++) { const c = G.cells[i]; if (c.it.big) await bigCellDraw(ctx, c, s); else layImg(ctx, c, buildOut(c.it, c.w), s); layNum(ctx, c, i); }
+  layCaps(ctx, G); ctx.restore();
+}
+function layBg(ctx, G) { ctx.fillStyle = S.lay.bg; ctx.fillRect(0, 0, G.W, G.H); }
+function layImg(ctx, c, im, s) {   // 원본 출력 크기 그대로면 픽셀 복사(무손실)
+  ctx.imageSmoothingEnabled = !(s === 1 && im.width === c.w && im.height === c.h); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, c.x, c.y, c.w, c.h);
+}
+function layNum(ctx, c, i) {   // 사진 번호 (a, b, c…)
+  const L = S.lay; if (!L.label) return;
+  const fs = Math.max(4, c.w * (L.lsize || 10) / 100), pad = fs * 0.35, t = layLabel(i);
+  ctx.font = (L.lbold ? '700 ' : '400 ') + fs + 'px "' + (L.lfont || 'Arial') + '", Arial, sans-serif'; ctx.fillStyle = L.lcolor;
+  ctx.textBaseline = L.lpos === 'bl' ? 'alphabetic' : 'top'; ctx.textAlign = L.lpos === 'tr' ? 'right' : 'left';
+  ctx.fillText(t, L.lpos === 'tr' ? c.x + c.w - pad : c.x + pad, L.lpos === 'bl' ? c.y + c.h - pad : c.y + pad);
+}
+function layCaps(ctx, G) {
   for (const C of G.caps) { ctx.font = capFontOf(C.c, C.fs); ctx.fillStyle = C.c.color || '#000000'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillText(C.txt, C.x + C.tl, C.y + C.asc); }
-  ctx.restore();
 }
 function scheduleLayout(d = 150) { clearTimeout(layT); layT = setTimeout(drawLayoutPreview, d); }
 function drawLayoutPreview() {
@@ -1777,7 +2109,7 @@ $('#laySave').onclick = async () => {
   const list = layItems(), G = layGeom(list); if (!G) return toast('보정된 사진 없음');
   if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 6. 내보내기에서 해상도를 낮춰야 함.');
   toast('레이아웃 만드는 중…'); await new Promise(r => setTimeout(r, 30));
-  const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; drawLayout(c.getContext('2d'), G, c => buildOut(c.it, c.w), 1);
+  const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; await drawLayoutFull(c.getContext('2d'), G, 1);
   const name = 'layout_' + list.length + 'images_' + G.W + 'x' + G.H + 'px.' + extOf(), data = await encode(c);
   const preview = BUILD !== 'artifact' || dl ? null : S.exp.fmt === 'tiff' ? await toBlob(c) : new Blob([data]);
   await deliver([{name, data}], name, [{name, blob: preview}]);
@@ -1809,7 +2141,7 @@ async function openLZ() {
   LZ.open = true; LZ.c = null; $('#lzoom').classList.remove('hide'); $('#lzInfo').textContent = '확대 화면 만드는 중…'; lzRender();
   await new Promise(r => setTimeout(r, 40)); if (!LZ.open) return;
   const k = Math.min(1, Math.sqrt(120e6 / (G.W * G.H)), 16000 / G.W, 16000 / G.H), c = document.createElement('canvas');   // 너무 크면 메모리 때문에 줄여서 보여줌
-  c.width = Math.max(1, Math.round(G.W * k)); c.height = Math.max(1, Math.round(G.H * k)); drawLayout(c.getContext('2d'), G, c => buildOut(c.it, c.w), k);
+  c.width = Math.max(1, Math.round(G.W * k)); c.height = Math.max(1, Math.round(G.H * k)); await drawLayoutFull(c.getContext('2d'), G, k);
   if (!LZ.open) return; LZ.c = c; LZ.k = k;
   $('#lzInfo').textContent = list.length + '장 · ' + G.W + ' × ' + G.H + ' px' + (k < 1 ? ' · 확대 화면은 ×' + fmt(k, 2) + '로 줄여 표시 (저장 파일은 원래 크기)' : '');
   lzFitView(); $('#lzClose').focus();
@@ -1842,12 +2174,13 @@ function projData() {
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
   const list = items.filter(it => !it.sample);
   return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
-    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd, shapes: it.shapes || []}))};
+    items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', big: !!it.big, gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd, shapes: it.shapes || []}))};
 }
 function openProject(text) {
   let P; try { P = JSON.parse(text); } catch (e) { toast('작업 파일을 읽을 수 없음'); return null; }
   if (!P || P.type !== 'project' || !Array.isArray(P.items)) { toast('이 프로그램의 작업 파일이 아님'); return null; }
   items = []; ci = -1;
+  for (const [id, x] of REG) { if (x.big) bigCall('big_close', {id: x.big.id}).catch(() => {}); REG.delete(id); }   // 이전 작업의 사진 정리 (되돌리기 기록도 지움)
   for (const k in D) if (!PER.includes(k) && P.settings && P.settings[k]) Object.assign(S[k], P.settings[k]);
   if (Array.isArray(P.groups) && P.groups.length) { groups = P.groups.map(g => { const o = {id: g.id, name: g.name}; for (const k of PER) o[k] = Object.assign(JSON.parse(JSON.stringify(D[k])), g[k] || {}); return o; }); gid = Math.max(...groups.map(g => g.id)); }
   useGroup(null);
@@ -1894,10 +2227,11 @@ $('#projSave').onclick = async () => {   // 작업 파일 = ZIP(무압축): proj
   if (DESK) { path = await T.dialog.save({title: '작업 저장', defaultPath: outDir ? joinP(outDir, name) : name, filters: [{name: '작업 파일', extensions: ['mgproj']}]}); if (!path) return toast('저장 취소됨'); }
   toast('작업 저장 중… (원본 사진 ' + list.length + '장 포함)'); await new Promise(r => setTimeout(r, 30));
   const P = projData(), files = [{name: 'project.json', data: null}];
-  for (let i = 0; i < list.length; i++) { const it = list[i], f = 'images/' + (i + 1) + '/' + (it.orig || it.name).replace(/[\\/]/g, '_'); P.items[i].file = f; files.push({name: f, data: new Uint8Array(await it.src.arrayBuffer())}); }
+  for (let i = 0; i < list.length; i++) { const it = list[i]; if (it.big) continue; const f = 'images/' + (i + 1) + '/' + (it.orig || it.name).replace(/[\\/]/g, '_'); P.items[i].file = f; files.push({name: f, data: new Uint8Array(await it.src.arrayBuffer())}); }   // 대용량 사진은 넣지 않고 위치(path)만
   files[0].data = new TextEncoder().encode(JSON.stringify(P));
   const blob = makeZip(files), mb = fmt(blob.size / 1048576, 1) + ' MB';
-  if (DESK) { await T.fs.writeFile(path, new Uint8Array(await blob.arrayBuffer())); return toast('작업 저장함 (' + mb + '): ' + path); }
+  const nb = list.filter(it => it.big).length;
+  if (DESK) { await T.fs.writeFile(path, new Uint8Array(await blob.arrayBuffer())); return toast('작업 저장함 (' + mb + '): ' + path + (nb ? ' · 원래 위치만 저장한 대용량 사진 ' + nb + '장' : '')); }
   if (BUILD === 'web') { downloadBlob(blob, name); return toast('작업 파일 다운로드 시작함 (' + mb + ')'); }
   return save(name, blob, []);
 };
@@ -2162,6 +2496,17 @@ async function latestRelease() { try { const r = await fetch('https://api.github
 
 if (BUILD === 'artifact' && window.claude && window.claude.use) window.claude.use('downloads').then(x => { dl = x; }).catch(() => {});
 if (BUILD !== 'artifact') $('#saveAll').textContent = DESK ? '전체 저장 (폴더에)' : '전체 저장 (ZIP)';
+function openExt(u) {   // 바깥 사이트 열기: 데스크톱 앱은 기본 브라우저로
+  if (DESK) { T.core.invoke('plugin:opener|open_url', {url: u}).catch(() => toast(u)); return; }
+  const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+{   // 이스터에그: 설정 → 프로그램 정보의 만든 사람 이름을 빠르게 5번 누르면 Google Scholar 프로필이 열림
+  let n = 0, last = 0;
+  $('#aboutName').addEventListener('click', () => { const t = Date.now(); n = t - last < 600 ? n + 1 : 1; last = t; if (n >= 5) { n = 0; openExt('https://scholar.google.com/citations?user=shmOD5IAAAAJ&hl=ko'); } });
+}
+$('#bigClose').onclick = () => $('#bigModal').classList.add('hide');
+$('#bigModal').addEventListener('click', e => { if (e.target === e.currentTarget) $('#bigModal').classList.add('hide'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#bigModal').classList.contains('hide')) { e.preventDefault(); e.stopImmediatePropagation(); $('#bigModal').classList.add('hide'); } }, true);
 if (BUILD === 'web') {
   const L = window.DOWNLOAD_LINKS || {}, ok = u => typeof u === 'string' && /^https?:\/\/|^[\w./-]+$/.test(u) && !/OWNER|REPO/.test(u);
   $('#dlWrap').classList.remove('hide');
@@ -2178,8 +2523,97 @@ if (DESK) {
   $('#outPick').onclick = () => pickOutDir();
   const IMG_RE = /\.(tiff?|png|jpe?g|bmp|gif|webp)$/i;
   const fileFromPath = async p => { const b = await T.fs.readFile(p), f = new File([b], p.replace(/^.*[\\/]/, '')); f.path = p; return f; };
-  const metaFor = paths => async f => { const p = paths.get(f.name); if (!p) return null; const base = p.replace(/\.[^.]+$/, ''); for (const ext of ['.txt', '.TXT']) { try { if (await T.fs.exists(base + ext)) return parseMeta(await T.fs.readTextFile(base + ext)); } catch (e) {} } return null; };
-  const loadPaths = async ps => { const paths = new Map(), files = []; for (const p of ps) { try { const f = await fileFromPath(p); paths.set(f.name, p); files.push(f); } catch (e) {} } await loadFiles(files, metaFor(paths)); };
+  const metaFor = paths => async f => { const p = f.path || paths.get(f.name); if (!p) return null; const base = p.replace(/\.[^.]+$/, ''); for (const ext of ['.txt', '.TXT']) { try { if (await T.fs.exists(base + ext)) return parseMeta(await T.fs.readTextFile(base + ext)); } catch (e) {} } return null; };   // 다른 폴더에 같은 이름 사진이 있어도 각자 위치의 .txt를 읽음
+  const IMG_EXTS = ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp'];
+  const WIN = /Win/i.test(navigator.platform || navigator.userAgent), pkey = p => { const q = p.replace(/\\/g, '/'); return WIN ? q.toLowerCase() : q; };
+  const dirOf = p => p.replace(/[\\/][^\\/]*$/, ''), nameOf = p => p.replace(/^.*[\\/]/, '');
+  let lastDir = ''; try { lastDir = localStorage.getItem('temsb.lastdir') || ''; } catch (e) {}
+  const setLastDir = d => { if (!d) return; lastDir = d; try { localStorage.setItem('temsb.lastdir', d); } catch (e) {} };
+  const MAXPICK = 5000;
+  async function expandPaths(ps) {   // 폴더는 하위 폴더까지 사진 파일을 모두 찾음 (폴더마다 파일 먼저, 이름순). 파일은 그대로
+    const out = [];
+    const walk = async (d, depth) => {
+      let es; try { es = await T.fs.readDir(d); } catch (e) { return; }
+      es.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+      const sep = d.includes('\\') && !d.includes('/') ? '\\' : '/', join = n => d.replace(/[\\/]+$/, '') + sep + n;
+      for (const e of es) if (e.isFile && IMG_RE.test(e.name)) { if (out.length >= MAXPICK) return; out.push(join(e.name)); }
+      if (depth < 16) for (const e of es) if (e.isDirectory && !e.isSymlink) await walk(join(e.name), depth + 1);
+    };
+    for (const p of ps) { let st = null; try { st = await T.fs.stat(p); } catch (e) {} if (st && st.isDirectory) await walk(p, 0); else out.push(p); }
+    return out;
+  }
+  const loadPaths = async ps0 => {   // 사진 크기를 머리글로 먼저 확인해 큰 사진은 대용량 처리로 (파일 전체를 읽지 않음). 폴더는 안의 사진을 모두
+    const paths = new Map(), list = [], ps = await expandPaths(ps0);
+    for (const p of ps) {
+      const name = p.replace(/^.*[\\/]/, '');
+      if (IMG_RE.test(p)) {
+        let info = null; try { info = await bigCall('big_inspect', {path: p}); } catch (e) {}
+        if (info && (info.w * info.h >= BIG_PX || info.fileSize >= BIG_BYTES)) { paths.set(name, p); list.push({bigPath: p, name, path: p}); continue; }
+        if (!info) { let size = 0; try { size = (await T.fs.stat(p)).size; } catch (e) {} if (size >= 1024 * 1048576) { toast('열 수 없는 형식의 큰 파일: ' + name); continue; } }   // 엔진이 못 읽는 형식은 일반 방식으로 (1 GB 미만만)
+      }
+      try { const f = await fileFromPath(p); paths.set(f.name, p); list.push(f); } catch (e) {}
+    }
+    await loadFiles(list, metaFor(paths));
+  };
+  /* 사진 담기: 여러 폴더에서 골라 목록에 모은 뒤 한 번에 불러옴 (대용량 사진 편집기와 같은 방식) */
+  const PK = {list: [], sel: new Set(), anchor: -1};
+  const pickOpen = () => !$('#pickModal').classList.contains('hide');
+  function pickRender() {
+    const ul = $('#pickList'); ul.textContent = '';
+    if (!PK.list.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = '아직 담은 사진 없음'; ul.appendChild(li); }
+    PK.list.forEach((p, i) => {
+      const li = document.createElement('li'), n = document.createElement('span'), d = document.createElement('span'), dd = dirOf(p);
+      li.dataset.i = i; li.setAttribute('data-noi18n', ''); if (PK.sel.has(i)) li.className = 'sel';
+      n.className = 'n'; n.textContent = nameOf(p); d.className = 'd'; d.textContent = dd.length > 90 ? '…' + dd.slice(-88) : dd; li.title = p;
+      li.append(n, d); ul.appendChild(li);
+    });
+    $('#pickN').textContent = PK.list.length; $('#pickD').textContent = new Set(PK.list.map(p => pkey(dirOf(p)))).size;
+    $('#pickGo').disabled = !PK.list.length; $('#pickDel').disabled = !PK.sel.size; $('#pickClr').disabled = !PK.list.length;
+  }
+  async function pickAdd(ps) {   // 반환: 새로 담은 수
+    const more = (await expandPaths(ps)).filter(p => IMG_RE.test(p)), have = new Set(PK.list.map(pkey)); let n = 0;
+    for (const p of more) { const k = pkey(p); if (!have.has(k) && PK.list.length < MAXPICK) { have.add(k); PK.list.push(p); n++; } }
+    if (more.length) setLastDir(dirOf(more[more.length - 1]));
+    pickRender(); if (PK.list.length >= MAXPICK) toast('한 번에 ' + MAXPICK + '장까지 담을 수 있음');
+    return n;
+  }
+  const pickFiles = async () => { let r = null; try { r = await T.dialog.open({multiple: true, title: tr('사진 고르기 (여러 장 선택 가능)'), defaultPath: lastDir || undefined, filters: [{name: tr('이미지'), extensions: IMG_EXTS}]}); } catch (e) {} if (r) await pickAdd(Array.isArray(r) ? r : [r]); };
+  const pickDirs = async () => {
+    let r = null; try { r = await T.dialog.open({directory: true, multiple: true, title: tr('폴더 선택 (하위 폴더의 사진까지 담음)'), defaultPath: lastDir || undefined}); } catch (e) {}
+    if (!r) return; const ds = Array.isArray(r) ? r : [r]; setLastDir(ds[0]); toast('폴더 읽는 중…'); const n = await pickAdd(ds); toast(n + '장 담음');
+  };
+  const pickRemove = () => { if (!PK.sel.size) return; PK.list = PK.list.filter((_, i) => !PK.sel.has(i)); PK.sel.clear(); PK.anchor = -1; pickRender(); };
+  const pickHide = () => { $('#pickModal').classList.add('hide'); $('#pickList').classList.remove('drop'); };
+  $('#openBtn').onclick = () => { PK.list = []; PK.sel.clear(); PK.anchor = -1; pickRender(); $('#pickModal').classList.remove('hide'); $('#pickList').focus(); setTimeout(pickFiles, 60); };   // 열면 바로 파일 고르기 창
+  $('#pickFiles').onclick = pickFiles; $('#pickDirs').onclick = pickDirs; $('#pickDel').onclick = pickRemove;
+  $('#pickClr').onclick = () => { PK.list = []; PK.sel.clear(); PK.anchor = -1; pickRender(); };
+  $('#pickClose').onclick = $('#pickCancel').onclick = pickHide;
+  $('#pickGo').onclick = () => { const ps = PK.list.slice(); pickHide(); if (ps.length) loadPaths(ps); };
+  $('#pickList').addEventListener('click', e => {   // 클릭: 하나 고르기 · Ctrl(⌘): 더하기/빼기 · Shift: 범위
+    const li = e.target.closest('li[data-i]'); if (!li) return; const i = +li.dataset.i;
+    if (e.shiftKey && PK.anchor >= 0) { if (!(e.ctrlKey || e.metaKey)) PK.sel.clear(); for (let k = Math.min(PK.anchor, i); k <= Math.max(PK.anchor, i); k++) PK.sel.add(k); }
+    else if (e.ctrlKey || e.metaKey) { if (PK.sel.has(i)) PK.sel.delete(i); else PK.sel.add(i); PK.anchor = i; }
+    else { PK.sel.clear(); PK.sel.add(i); PK.anchor = i; }
+    pickRender();
+  });
+  document.addEventListener('keydown', e => {   // 담기 창이 열려 있으면 뒤의 편집 단축키(사진 지우기·넘기기 등)는 막음
+    if (!pickOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); pickHide(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); pickRemove(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); e.stopImmediatePropagation(); PK.list.forEach((_, i) => PK.sel.add(i)); pickRender(); }
+    else if (!/^(Tab|Enter| )$/.test(e.key)) e.stopImmediatePropagation();
+  }, true);
+  if (T.event) {   // 파일·폴더 끌어다 놓기: 앱이 위치를 알려 줌 (큰 사진도 통째로 읽지 않고 엶). 담기 창이 열려 있으면 목록에 담음
+    const dropOn = v => (pickOpen() ? $('#pickList') : wrap).classList.toggle('drop', v);
+    T.event.listen('tauri://drag-enter', () => dropOn(true));
+    T.event.listen('tauri://drag-leave', () => { wrap.classList.remove('drop'); $('#pickList').classList.remove('drop'); });
+    T.event.listen('tauri://drag-drop', e => { wrap.classList.remove('drop'); $('#pickList').classList.remove('drop'); const ps = (e.payload && e.payload.paths) || []; if (!ps.length) return; if (pickOpen()) pickAdd(ps); else loadPaths(ps); });
+    T.event.listen('big-progress', e => { const q = e.payload || {}, f = BIGP.get(q.job); if (f) f(q.p); });
+  }
+  $('#cacheRow').classList.remove('hide'); $('#cacheNote').classList.remove('hide');   // 설정: 대용량 사진 임시 파일 크기·비우기
+  const cacheShow = r => { $('#cacheInf').textContent = fmtBytes(r.bytes); };
+  $('#setBtn').addEventListener('click', () => bigCall('big_cache_info').then(cacheShow).catch(() => {}));
+  $('#cacheClr').onclick = () => bigCall('big_cache_clear').then(r => { cacheShow(r); toast('임시 파일을 비움 (지금 열려 있는 사진 것은 남김)'); }).catch(() => toast('임시 파일을 비우지 못함'));
   $('#projOpen').onclick = async () => {   // 데스크톱: 작업 파일을 열면 저장된 위치에서 원본 사진을 자동으로 다시 불러옴
     if (!projGuard()) return;
     const r = await T.dialog.open({multiple: false, title: '작업 파일 열기', filters: [{name: '작업 파일', extensions: ['mgproj', 'json']}]}); if (!r) return;
@@ -2190,7 +2624,6 @@ if (DESK) {
     if (ps.length) { toast(ps.length + '장 다시 불러오는 중…'); await loadPaths(ps); }
     if (pendingProj) toast('원래 위치에 없는 사진 ' + pendingProj.items.filter(x => !x.done).length + '장: “사진 추가”로 선택하면 설정이 복원됨');
   };
-  $('#openBtn').onclick = async () => { const r = await T.dialog.open({multiple: true, title: '이미지 선택', filters: [{name: '이미지', extensions: ['tif', 'tiff', 'png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp']}]}); if (r) loadPaths(Array.isArray(r) ? r : [r]); };
 }
 renderTicks(); setTab('cal', 'len'); sample(); histUI();
 }

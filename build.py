@@ -25,6 +25,12 @@ CDN_LIBS = ('<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_infl
             '<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>')
 
 
+# Claude 아티팩트 검색용 설명 (아티팩트에만 넣음)
+ART_SEARCH = ('<meta name="claude:search" content="현미경 사진(TEM·SEM 등)에 스케일바를 넣고 자르는 편집기. '
+              '사진을 열면 기존 스케일바를 자동으로 찾고 숫자를 읽어 보정하고, 자르기·회전·밝기·도형·레이아웃 후 PNG·TIFF·JPEG로 저장함. '
+              '왼쪽 사진 목록, 가운데 설정 탭, 오른쪽 큰 미리보기 화면으로 된 데스크톱 프로그램 형태의 화면. Micrograph scale bar editor.">')
+
+
 def make(build: str, libs: str, ocr: str = "vendor/ocr/") -> str:
     # Google Fonts는 인터넷이 없으면 시스템 글꼴로 자동 대체됩니다.
     # ocr: 숫자 인식(Tesseract.js) 파일 위치. 빈 문자열이면 CDN에서 불러옵니다.
@@ -34,7 +40,7 @@ def make(build: str, libs: str, ocr: str = "vendor/ocr/") -> str:
 targets = {
     ROOT / "docs" / "index.html": make("web", '<script src="config.js"></script>\n' + LOCAL_LIBS),
     ROOT / "desktop" / "dist" / "index.html": make("desktop", LOCAL_LIBS),
-    ROOT / "artifact.html": make("artifact", CDN_LIBS, ""),
+    ROOT / "artifact.html": make("artifact", CDN_LIBS, "").replace("</title>", "</title>\n" + ART_SEARCH, 1),
 }
 for path, html in targets.items():
     path.parent.mkdir(parents=True, exist_ok=True)

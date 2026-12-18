@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "현미경 사진 편집기: 파일 선택 창과 사용자가 고른 이미지·폴더 읽기/쓰기",
+  "description": "현미경 사진 편집기: 파일 선택 창, 사용자가 고른 이미지·폴더 읽기/쓰기, 프로그램 정보의 링크(GitHub·Google Scholar) 열기",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -11,7 +11,12 @@
     "fs:allow-read-text-file",
     "fs:allow-read-dir",
     "fs:allow-exists",
+    "fs:allow-stat",
     "fs:allow-write-file",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://scholar.google.com/*" }, { "url": "https://github.com/*" }]
+    },
     {
       "identifier": "fs:scope",
       "allow": [{ "path": "**" }]

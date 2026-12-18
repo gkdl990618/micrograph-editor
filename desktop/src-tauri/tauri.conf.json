@@ -16,7 +16,7 @@
         "height": 920,
         "minWidth": 1000,
         "minHeight": 680,
-        "dragDropEnabled": false
+        "dragDropEnabled": true
       }
     ],
     "security": {
@@ -39,7 +39,10 @@
     ],
     "windows": {
       "nsis": {
-        "languages": ["Korean", "English"],
+        "languages": [
+          "Korean",
+          "English"
+        ],
         "displayLanguageSelector": false
       }
     }
