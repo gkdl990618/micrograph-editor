@@ -5,7 +5,9 @@ pub mod lif;
 pub mod meta;
 pub mod ops;
 pub mod otif;
+pub mod quant;
 pub mod src;
+pub mod stat;
 pub mod view;
 
 use std::collections::HashMap;
@@ -425,6 +427,28 @@ impl Ana {
             "cancel" => {
                 self.cancel(u("job") as u32);
                 Ok(Out::Json(json!({})))
+            }
+            // 정량(Quantify)
+            "measure" => Ok(Out::Json(quant::measure(self, &*self.get(u("id") as u32)?, a)?)),
+            "profile" => Ok(Out::Json(quant::profile(self, &*self.get(u("id") as u32)?, a)?)),
+            "zprofile" => Ok(Out::Json(quant::zprofile(self, &*self.get(u("id") as u32)?, a)?)),
+            "hist" => Ok(Out::Json(quant::hist(self, &*self.get(u("id") as u32)?, a)?)),
+            "coloc" => Ok(Out::Json(quant::coloc(self, &*self.get(u("id") as u32)?, a)?)),
+            "groupstat" => Ok(Out::Json(stat::groupstat(a)?)),
+            "statfn" => {
+                // 검증용: 분포 함수 값
+                let v = |k: &str| n(k);
+                let lam: Vec<f64> = a.get("lam").and_then(|x| x.as_array()).map(|x| x.iter().filter_map(|y| y.as_f64()).collect()).unwrap_or_default();
+                let r = match s("f").as_str() {
+                    "t_p2" => stat::t_p2(v("t"), v("df")),
+                    "f_sf" => stat::f_sf(v("x"), v("d1"), v("d2")),
+                    "norm_cdf" => stat::norm_cdf(v("x")),
+                    "betai" => stat::betai(v("a"), v("b"), v("x")),
+                    "ln_gamma" => stat::ln_gamma(v("x")),
+                    "dunnett_cdf" => stat::dunnett_cdf(v("c"), &lam, if a.get("nu").is_some_and(|x| x.is_null()) { f64::INFINITY } else { v("nu") }),
+                    _ => return Err(Error::msg("알 수 없는 함수")),
+                };
+                Ok(Out::Json(json!(r)))
             }
             _ => Err(Error::msg(format!("알 수 없는 분석 명령: {}", cmd))),
         }
