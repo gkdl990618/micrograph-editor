@@ -15,7 +15,8 @@ pub enum Shape {
     Rect { x: f64, y: f64, w: f64, h: f64 },
     Ellipse { x: f64, y: f64, w: f64, h: f64 },
     Poly(Vec<(f64, f64)>),
-    Line { x0: f64, y0: f64, x1: f64, y1: f64 },
+    /// 직선(점 2개) · 꺾은선(점 여러 개)
+    Line(Vec<(f64, f64)>),
 }
 
 impl Shape {
@@ -50,18 +51,24 @@ impl Shape {
                     Err(Error::msg("다각형 ROI의 점이 3개보다 적음"))
                 }
             }
-            "line" => {
-                if pts.len() >= 2 {
-                    Ok(Shape::Line { x0: pts[0].0, y0: pts[0].1, x1: pts[1].0, y1: pts[1].1 })
+            "line" | "polyline" => {
+                let mut q: Vec<(f64, f64)> = Vec::new();
+                for p in pts {
+                    if q.last().is_none_or(|l| (l.0 - p.0).abs() > 1e-9 || (l.1 - p.1).abs() > 1e-9) {
+                        q.push(p);
+                    }
+                }
+                if q.len() >= 2 {
+                    Ok(Shape::Line(if t == "line" { q[..2].to_vec() } else { q }))
                 } else {
-                    Err(Error::msg("직선 ROI의 점이 2개보다 적음"))
+                    Err(Error::msg("선 ROI의 점이 2개보다 적음"))
                 }
             }
             _ => Err(Error::msg(format!("알 수 없는 ROI 모양: {}", t))),
         }
     }
     pub fn is_line(&self) -> bool {
-        matches!(self, Shape::Line { .. })
+        matches!(self, Shape::Line(_))
     }
 }
 
@@ -98,7 +105,7 @@ fn span(a: f64, b: f64, n: usize) -> (usize, usize) {
 
 pub fn mask(s: &Shape, iw: usize, ih: usize) -> Mask {
     match s {
-        Shape::All | Shape::Line { .. } => Mask { x0: 0, y0: 0, w: iw, h: ih, full: true, m: vec![] },
+        Shape::All | Shape::Line(_) => Mask { x0: 0, y0: 0, w: iw, h: ih, full: true, m: vec![] },
         Shape::Rect { x, y, w, h } => {
             let (i0, i1) = span(*x, x + w, iw);
             let (j0, j1) = span(*y, y + h, ih);
@@ -276,21 +283,27 @@ fn roi_values(ana: &Ana, it: &Item, p: P, mk: &Mask) -> Result<Vec<f32>, Error> 
     Ok(out)
 }
 
-/// 직선 위 표본: 1 px 간격(점 수 = round(길이) + 1), 이중선형 보간, 굵기 w px면 수직 방향으로 w개 평균
-pub fn line_samples(ana: &Ana, it: &Item, p: P, l: (f64, f64, f64, f64), width: usize) -> Result<(Vec<f64>, f64), Error> {
+/// 선(직선·꺾은선) 위 표본: 1 px 간격(점 수 = round(길이) + 1), 이중선형 보간, 굵기 w px면 그 자리 선분의 수직 방향으로 w개 평균
+pub fn line_samples(ana: &Ana, it: &Item, p: P, path: &[(f64, f64)], width: usize) -> Result<(Vec<f64>, f64), Error> {
     let d = it.meta.dims;
-    let (x0, y0, x1, y1) = l;
-    let (dx, dy) = (x1 - x0, y1 - y0);
-    let len = (dx * dx + dy * dy).sqrt();
+    let ns = path.len().saturating_sub(1).max(1);
+    let seg: Vec<f64> = (0..ns).map(|k| { let (a, b) = (path[k], path[(k + 1).min(path.len() - 1)]); ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt() }).collect();
+    let len: f64 = seg.iter().sum();
     let n = (len.round() as usize + 1).max(2);
     let w = width.max(1);
-    let (nx, ny) = if len > 0.0 { (-dy / len, dx / len) } else { (0.0, 1.0) };
     let half = (w as f64 - 1.0) / 2.0;
     let ext = half + 2.0;
-    let bx0 = (x0.min(x1) - ext).floor().clamp(0.0, (d.x - 1) as f64) as usize;
-    let by0 = (y0.min(y1) - ext).floor().clamp(0.0, (d.y - 1) as f64) as usize;
-    let bx1 = ((x0.max(x1) + ext).ceil() as isize).clamp(bx0 as isize + 1, d.x as isize) as usize;
-    let by1 = ((y0.max(y1) + ext).ceil() as isize).clamp(by0 as isize + 1, d.y as isize) as usize;
+    let (mut xa, mut xb, mut ya, mut yb) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+    for &(x, y) in path {
+        xa = xa.min(x);
+        xb = xb.max(x);
+        ya = ya.min(y);
+        yb = yb.max(y);
+    }
+    let bx0 = (xa - ext).floor().clamp(0.0, (d.x - 1) as f64) as usize;
+    let by0 = (ya - ext).floor().clamp(0.0, (d.y - 1) as f64) as usize;
+    let bx1 = ((xb + ext).ceil() as isize).clamp(bx0 as isize + 1, d.x as isize) as usize;
+    let by1 = ((yb + ext).ceil() as isize).clamp(by0 as isize + 1, d.y as isize) as usize;
     let (bw, bh) = (bx1 - bx0, by1 - by0);
     let reg = ana.region(it, p, bx0, by0, bw, bh)?;
     let get = |i: usize, j: usize| -> f64 {
@@ -309,17 +322,47 @@ pub fn line_samples(ana: &Ana, it: &Item, p: P, l: (f64, f64, f64, f64), width: 
         a * (1.0 - fy) + b * fy
     };
     let mut out = Vec::with_capacity(n);
+    let (mut k0, mut acc) = (0usize, 0f64);
     for k in 0..n {
-        let t = k as f64 / (n - 1) as f64;
-        let (cx, cy) = (x0 + t * dx, y0 + t * dy);
-        let mut s = 0.0;
+        let s = if k == n - 1 { len } else { k as f64 / (n - 1) as f64 * len };
+        while k0 + 1 < ns && acc + seg[k0] < s {
+            acc += seg[k0];
+            k0 += 1;
+        }
+        let (a, b) = (path[k0], path[(k0 + 1).min(path.len() - 1)]);
+        let sl = seg[k0];
+        let t = if sl > 0.0 { ((s - acc) / sl).clamp(0.0, 1.0) } else { 0.0 };
+        let (cx, cy) = (a.0 + t * (b.0 - a.0), a.1 + t * (b.1 - a.1));
+        let (nx, ny) = if sl > 0.0 { (-(b.1 - a.1) / sl, (b.0 - a.0) / sl) } else { (0.0, 1.0) };
+        let mut sum = 0.0;
         for j in 0..w {
             let o = j as f64 - half;
-            s += samp(cx + o * nx, cy + o * ny);
+            sum += samp(cx + o * nx, cy + o * ny);
         }
-        out.push(s / w as f64);
+        out.push(sum / w as f64);
     }
     Ok((out, len))
+}
+
+/// 선 프로파일 통계 (LAS X Statistics와 같은 항목): 위치는 선 시작부터의 거리
+fn line_stats(v: &[f64], len: f64) -> Value {
+    let n = v.len();
+    let pos = |k: usize| if n > 1 { k as f64 / (n - 1) as f64 * len } else { 0.0 };
+    let mean = v.iter().sum::<f64>() / n as f64;
+    let var = if n > 1 { v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1) as f64 } else { f64::NAN };
+    let adev = v.iter().map(|x| (x - mean).abs()).sum::<f64>() / n as f64;
+    let (mut imax, mut imin) = (0usize, 0usize);
+    for k in 0..n {
+        if v[k] > v[imax] {
+            imax = k;
+        }
+        if v[k] < v[imin] {
+            imin = k;
+        }
+    }
+    let sw: f64 = v.iter().sum();
+    let com = if sw != 0.0 { v.iter().enumerate().map(|(k, x)| pos(k) * x).sum::<f64>() / sw } else { f64::NAN };
+    json!({"n": n, "len": len, "mean": mean, "var": var, "sd": var.sqrt(), "adev": adev, "max": v[imax], "posMax": pos(imax), "min": v[imin], "posMin": pos(imin), "com": com})
 }
 
 fn chans_of(a: &Value, nc: usize) -> Vec<usize> {
@@ -356,8 +399,8 @@ pub fn measure(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
         .par_iter()
         .map(|&(r, c)| {
             let p = P { c, ..bp };
-            let mut o = if let Shape::Line { x0, y0, x1, y1 } = shapes[r] {
-                let (s, len) = line_samples(ana, it, p, (x0, y0, x1, y1), width)?;
+            let mut o = if let Shape::Line(ref path) = shapes[r] {
+                let (s, len) = line_samples(ana, it, p, path, width)?;
                 let v: Vec<f32> = s.iter().map(|&x| x as f32).collect();
                 let mut o = stats_of(&v, sat, excl, false);
                 o["len"] = json!(if it.meta.sx > 0.0 { len * it.meta.sx } else { len });
@@ -382,17 +425,18 @@ pub fn measure(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
 pub fn profile(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let d = it.meta.dims;
     let sh = Shape::parse(a.get("roi"))?;
-    let Shape::Line { x0, y0, x1, y1 } = sh else {
-        return Err(Error::msg("선 프로파일은 직선 ROI가 필요함"));
+    let Shape::Line(path) = sh else {
+        return Err(Error::msg("선 프로파일은 선 ROI(직선·꺾은선)가 필요함"));
     };
     let bp = base_p(a);
     let width = pu(a, "width", 1).max(1);
     let mut series = Vec::new();
     let mut len = 0.0;
     for c in chans_of(a, d.c) {
-        let (v, l) = line_samples(ana, it, P { c, ..bp }, (x0, y0, x1, y1), width)?;
+        let (v, l) = line_samples(ana, it, P { c, ..bp }, &path, width)?;
         len = l;
-        series.push(json!({"c": c, "v": v}));
+        let sc = if it.meta.sx > 0.0 { it.meta.sx } else { 1.0 };
+        series.push(json!({"c": c, "v": v, "st": line_stats(&v, l * sc)}));
     }
     let n = series.first().and_then(|s| s["v"].as_array().map(|a| a.len())).unwrap_or(2);
     let sc = if it.meta.sx > 0.0 { it.meta.sx } else { 1.0 };
@@ -419,7 +463,7 @@ pub fn zprofile(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
             .map(|k| {
                 let p = if axis == "t" { P { t: k, c, ..bp } } else { P { z: k, c, ..bp } };
                 let v: Vec<f32> = match (&sh, &mk) {
-                    (Shape::Line { x0, y0, x1, y1 }, _) => line_samples(ana, it, p, (*x0, *y0, *x1, *y1), width)?.0.iter().map(|&x| x as f32).collect(),
+                    (Shape::Line(path), _) => line_samples(ana, it, p, path, width)?.0.iter().map(|&x| x as f32).collect(),
                     (_, Some(m)) => roi_values(ana, it, p, m)?,
                     _ => vec![],
                 };

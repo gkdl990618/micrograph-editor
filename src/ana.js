@@ -12,6 +12,7 @@
   const nv = v => v == null || !isFinite(v) ? '' : String(+(+v).toPrecision(6));   // 입력 칸용 (천 단위 쉼표 없음)
   const errMsg = e => String(e && e.message || e || '').replace(/^Error:\s*/, '');
   const Q = () => window.__anaQ || null;   // 정량 모듈 (anaq.js)
+  const S = () => window.__anaS || null;   // 분석 모듈 (anaa.js)
   // CSS 색 변수(light-dark 포함)를 캔버스에 쓸 수 있는 실제 색으로
   let probe = null;
   const cssColor = (k, fb = '#888') => { if (!probe) { probe = document.createElement('i'); probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none'; (document.getElementById('ana') || document.body).append(probe); } probe.style.color = ''; probe.style.color = 'var(' + k + ')'; return getComputedStyle(probe).color || fb; };
@@ -133,7 +134,7 @@
   const sec = el('section', 'ana hide'); sec.id = 'ana';
   sec.innerHTML = `
   <div class="alst">
-    <h2 data-tip="목록에서 오른쪽 클릭: 같은 형광끼리 min·max 맞추기 · 이름 바꾸기 · 사본 지우기">데이터 <small id="aCount"></small><span style="flex:1"></span><button id="aOpen" data-tip="파일 열기: .lif · OME-TIFF · TIFF · PNG · JPEG (여러 개 가능)">열기</button></h2>
+    <h2 data-tip="목록에서 오른쪽 클릭: 메모·이름 바꾸기 · 같은 형광끼리 min·max 맞추기 · 사본 지우기">데이터 <small id="aCount"></small><span style="flex:1"></span><button id="aOpen" data-tip="파일 열기: .lif · OME-TIFF · TIFF · PNG · JPEG (여러 개 가능)">열기</button></h2>
     <div class="atree" id="aTree" tabindex="0" role="tree" aria-label="데이터 목록"></div>
     <div class="ainfo" id="aInfo"></div>
   </div>
@@ -152,20 +153,20 @@
         <p class="note">원본은 그대로 두고 처리 결과를 목록에 사본으로 추가함. 처리 단계는 사본마다 기록됨.</p>
       </div>
       <div class="apane" data-ap="quant" id="aQuant"></div>
-      <div class="apane" data-ap="anal"><p class="note">분석(2D 객체 분석 · 3D 부피/표면적)은 3단계에서 추가함.</p></div>
+      <div class="apane" data-ap="anal" id="aAnal"></div>
       <div class="apane" data-ap="exp">
         <div class="exbox"><h4>데이터 저장 (OME-TIFF)</h4><p class="note">값을 그대로 저장 (16-bit·32-bit 유지). 채널 이름·색, 화소 크기, 대물렌즈, 처리 이력을 함께 기록해 Fiji 등에서도 열림.</p><div class="btns"><button id="aSave">고른 사진 저장</button></div></div>
         <div class="exbox"><h4>그림으로 보내기</h4><p class="note">지금 보이는 채널·색·밝기 범위 그대로 원본 크기 그림을 만들어 그림 편집으로 보냄. 화소 크기가 같이 넘어가 스케일바가 바로 맞음.</p>
           <div class="btns"><button id="aSend">보이는 그대로 보내기</button><button id="aSendCh">채널마다 따로 보내기</button></div>
-          <label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px"><input type="checkbox" id="aSendGray" style="width:17px;height:17px;accent-color:var(--acc)"> 채널마다 보낼 때 흑백으로</label>
+          <label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px"><input type="checkbox" id="aSendGray" style="width:17px;height:17px;accent-color:var(--acc)"> 채널마다 보낼 때 흑백으로</label><label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:4px" data-tip="이 사진의 ROI 윤곽을 ROI 색으로 그림에 넣음"><input type="checkbox" id="aSendRoi" style="width:17px;height:17px;accent-color:var(--acc)"> ROI 윤곽 넣기</label><label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:4px" data-tip="분석 탭에서 찾은 객체 윤곽을 그림에 넣음 (분류가 있으면 분류 색)"><input type="checkbox" id="aSendObj" style="width:17px;height:17px;accent-color:var(--acc)"> 분석 객체 윤곽 넣기</label>
           <div class="btns"><button id="aSaveRgb">보이는 그대로 TIFF 파일로 저장</button></div></div>
-        <div class="exbox"><h4>처리 단계 다시 쓰기</h4><p class="note">지금 사진을 만든 처리 단계를, 목록에서 함께 고른 다른 사진(원본)에도 차례대로 똑같이 적용함.</p><div class="btns"><button id="aReplay">고른 사진에 같은 처리 적용</button></div></div>
+        <div class="exbox"><h4>채널 나란히 붙인 그림</h4><p class="note">보이는 채널을 칸마다 하나씩 나란히 붙인 그림 (논문 그림용). 화소 크기가 같이 넘어가 그림 편집에서 스케일바가 바로 맞음.</p><div class="row2"><label>열 수</label><select id="aMonCols"><option value="0">자동</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select><label data-tip="칸 사이 간격 (원본 화소)">간격</label><input type="number" id="aMonGap" min="0" max="200" step="1" value="8"></div><div class="row2"><label>크기</label><select id="aMonScale"><option value="1">원본</option><option value="2">1/2</option><option value="4">1/4</option></select><label>바탕</label><select id="aMonBg"><option value="w">흰색</option><option value="k">검은색</option></select></div><label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0"><input type="checkbox" id="aMonMerge" checked style="width:17px;height:17px;accent-color:var(--acc)"> 합친 사진 칸도 넣기</label><label class="chk" style="display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 4px"><input type="checkbox" id="aMonGray" style="width:17px;height:17px;accent-color:var(--acc)"> 채널 칸은 흑백으로</label><div class="btns"><button id="aMonSend">그림 편집으로 보내기</button><button id="aMonSave">TIFF로 저장</button></div></div><div class="exbox"><h4>처리 단계 다시 쓰기</h4><p class="note">지금 사진을 만든 처리 단계를, 목록에서 함께 고른 다른 사진(원본)에도 차례대로 똑같이 적용함.</p><div class="btns"><button id="aReplay">고른 사진에 같은 처리 적용</button></div></div>
       </div>
     </div>
   </div>
   <div class="astage">
     <div class="tools">
-      <button class="tg" id="aFit" data-tip="화면 맞춤 (더블클릭)">맞춤</button><button class="tg" id="a11" data-tip="원본 화소 1:1">1:1</button>
+      <button class="tg" id="aFit" data-tip="화면 맞춤 (더블클릭)">맞춤</button><button class="tg" id="a11" data-tip="원본 화소 1:1">1:1</button><button class="tg ib" id="aUndo" aria-label="뒤로" data-tip="뒤로 (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="tg ib" id="aRedo" aria-label="앞으로" data-tip="앞으로 (Ctrl+Shift+Z 또는 Ctrl+Y)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><div class="seg vseg" id="aViewSeg" role="group" aria-label="보기"><button data-v="merge" data-tip="채널을 합쳐 한 칸에">합쳐 보기</button><button data-v="split" data-tip="보이는 채널마다 칸을 나눠 나란히 봄 (확대·이동은 함께). 칸을 누르면 그 채널의 min·max 막대로 바뀜">나눠 보기</button></div><label class="chk hide" id="aSmergeL" data-tip="나눠 보기에 합친 사진 칸도 넣음"><input type="checkbox" id="aSmerge"> 합친 사진도</label>
       <label class="sl hide" id="aZr">Z <input type="range" id="aZ" min="0" max="0" value="0"><b id="aZt"></b></label>
       <label class="sl hide" id="aTr">T <input type="range" id="aT" min="0" max="0" value="0"><b id="aTt"></b></label>
       <label class="sl hide" id="aMr">타일 <input type="range" id="aM" min="0" max="0" value="0"><b id="aMt"></b></label>
@@ -175,17 +176,16 @@
     </div>
     <div class="aview">
       <div class="alut hide" id="aLut">
-        <div class="lch" id="aLch"></div>
         <input type="number" class="lv" id="aLhi" step="any" aria-label="최대" data-tip="최대: 이 값 이상은 가장 밝게">
         <div class="lbar"><canvas id="aLcv" aria-label="밝기 범위 막대" data-tip="위쪽 손잡이 = 최대, 아래쪽 손잡이 = 최소. 두 손잡이 사이를 끌면 범위를 함께 옮김"></canvas></div>
         <input type="number" class="lv" id="aLlo" step="any" aria-label="최소" data-tip="최소: 이 값 이하는 검게">
-        <div class="lg"><span>γ</span><input type="number" id="aLg" step="0.05" min="0.1" max="5" aria-label="감마" data-tip="감마: 1이면 그대로, 1보다 작으면 어두운 부분이 밝아짐"></div>
+        <div class="lg"><span>γ</span><input type="number" id="aLg" step="0.05" min="0.1" max="5" aria-label="Gamma" data-tip="Gamma: 1이면 그대로, 1보다 작으면 어두운 부분이 밝아짐"></div>
         <div class="lb"><button id="aLauto" data-tip="이 채널 자동 범위 (0.1–99.9%)">자동</button><button id="aLfit" aria-pressed="false" aria-label="막대 범위" data-tip="막대를 이 사진 값의 범위에 맞춰 늘림 (끄면 화소 형식의 전체 범위)">⤢</button></div>
       </div>
       <div class="wrap" id="aWrap"><canvas id="aView"></canvas><div class="aempty" id="aEmpty">.lif · OME-TIFF · TIFF 파일을 끌어다 놓거나 “열기”를 누름<br><small>Leica THUNDER 파일의 채널·배율·타일 위치를 그대로 읽음</small></div></div>
     </div>
-    <div class="adock hide" id="aDock"></div>
-    <div class="status"><span>위치 <b id="aPos">-</b></span><span>값 <b id="aVal" data-noi18n>-</b></span><span id="aMsg"></span></div>
+    <div class="adock hide" id="aDock"></div><div class="adock hide" id="aDock2"></div>
+    <div class="status"><span>위치 <b id="aPos">-</b></span><span>값 <b id="aVal" data-noi18n>-</b></span><span id="aRoiInfo" data-noi18n></span><span id="aMsg"></span></div>
   </div>`;
   $('main').after(sec);
   const cv = $('#aView'), wrapA = $('#aWrap'), ctx = cv.getContext('2d');
@@ -269,24 +269,24 @@
     const box = $('#aDisp'); box.textContent = ''; const n = curN();
     const h = el('h3'); h.append(el('span', '', '표시 설정')); const sp = el('span', 'sp'); h.append(sp);
     if (n) {
-      const all = el('button', '', '모두 자동'); tip(all, '채널마다 밝기 범위를 자동(0.1–99.9%)으로'); all.onclick = async () => { await autoContrast(n, null, true); renderDisp(); draw(); };
+      const all = el('button', '', '모두 자동'); tip(all, '채널마다 밝기 범위를 자동(0.1–99.9%)으로'); all.onclick = async () => { await autoContrast(n, null, true); renderDisp(); draw(); commit(); };
       h.append(all);
     }
     box.append(h);
-    if (!n) { box.append(el('p', 'note', '사진을 열면 채널마다 색·밝기 범위·감마를 정할 수 있음 (계산 값은 바뀌지 않음).')); renderLut(); return; }
+    if (!n) { box.append(el('p', 'note', '사진을 열면 채널마다 색·밝기 범위·gamma를 정할 수 있음 (계산 값은 바뀌지 않음).')); renderLut(); return; }
     if (AN.lc >= n.disp.ch.length) AN.lc = 0;
     n.disp.ch.forEach((ch, c) => {
       const row = el('div', 'achan' + (ch.on ? '' : ' off') + (c === AN.lc ? ' act' : '')); row.dataset.c = c;
-      tip(row, '눌러서 사진 왼쪽 막대에서 min·max를 조절할 채널로 고름');
+      tip(row, '눌러서 사진 왼쪽 막대에서 min·max를 조절할 채널로 고름 (고른 채널은 테두리로 표시)');
       const l1 = el('div', 'l1');
-      const on = el('input'); on.type = 'checkbox'; on.checked = ch.on; on.setAttribute('aria-label', '이 채널 보이기'); tip(on, '이 채널 보이기'); on.onchange = () => { ch.on = on.checked; row.classList.toggle('off', !ch.on); renderLut(); draw(); };
-      const col = el('input'); col.type = 'color'; col.value = hex(ch.col); tip(col, '표시 색'); col.oninput = () => { ch.col = unhex(col.value); draw(); drawLut(); renderLutChips(); };
+      const on = el('input'); on.type = 'checkbox'; on.checked = ch.on; on.setAttribute('aria-label', '이 채널 보이기'); tip(on, '이 채널 보이기'); on.onchange = () => { ch.on = on.checked; row.classList.toggle('off', !ch.on); renderLut(); if (AN.split) fitView(); draw(); commit(); };
+      const col = el('input'); col.type = 'color'; col.value = hex(ch.col); tip(col, '표시 색'); col.oninput = () => { ch.col = unhex(col.value); draw(); drawLut(); schedule(); };
       const nm = el('input'); nm.type = 'text'; nm.value = ch.name; nm.setAttribute('data-noi18n', ''); tip(nm, '채널 이름 — 같은 파장의 채널에는 다음 파일에도 이 이름을 씀');
-      nm.onchange = () => { ch.name = nm.value.trim() || ch.name; if (ch.wl) { chNames[ch.wl] = ch.name; saveChNames(); } renderInfo(); renderLutChips(); };
+      nm.onchange = () => { ch.name = nm.value.trim() || ch.name; if (ch.wl) { chNames[ch.wl] = ch.name; saveChNames(); } renderInfo(); repaint(); commit(); };
       const ps = el('select'); tip(ps, '들뜸 파장(LED)으로 채널 정하기');
       ps.append(new Option(ch.wl ? ch.wl + ' nm' : '파장…', ''));
       for (const p of CHP) ps.append(new Option(presetLabel(p), p.wl));
-      ps.value = ''; ps.onchange = () => { const p = CHP.find(q => q.wl === +ps.value); if (!p) return; ch.wl = p.wl; ch.name = chNames[p.wl] || presetName(p); ch.col = p.col.slice(); renderDisp(); draw(); };
+      ps.value = ''; ps.onchange = () => { const p = CHP.find(q => q.wl === +ps.value); if (!p) return; ch.wl = p.wl; ch.name = chNames[p.wl] || presetName(p); ch.col = p.col.slice(); renderDisp(); draw(); commit(); };
       l1.append(on, col, nm, ps); row.append(l1);
       const l2 = el('div', 'l2'); const rt = el('span', 'rng', rangeTxt(n, ch)); rt.setAttribute('data-noi18n', ''); l2.append(rt);
       const s = n.stats && n.stats[c];
@@ -297,7 +297,7 @@
     });
     renderLut();
   }
-  function setLc(c) { AN.lc = c; $('#aDisp').querySelectorAll('.achan').forEach(r => r.classList.toggle('act', +r.dataset.c === c)); renderLut(); }
+  function setLc(c) { AN.lc = c; $('#aDisp').querySelectorAll('.achan').forEach(r => r.classList.toggle('act', +r.dataset.c === c)); renderLut(); if (AN.split) repaint(); }
   function updRange(c) { const n = curN(), r = $('#aDisp').querySelector('.achan[data-c="' + c + '"] .rng'); if (n && r) r.textContent = rangeTxt(n, n.disp.ch[c]); }
 
   /* ---------- 사진 왼쪽 세로 밝기 막대 (위 = 최대, 아래 = 최소) ---------- */
@@ -312,14 +312,9 @@
     if (!(hi > lo)) hi = lo + 1;
     return [Math.min(lo, ch.lo), Math.max(hi, ch.hi)];
   }
-  function renderLutChips() {
-    const n = curN(), lch = $('#aLch'); lch.textContent = ''; if (!n) return;
-    n.disp.ch.forEach((ch, c) => { const b = el('button', 'lchip' + (c === AN.lc ? ' on' : '') + (ch.on ? '' : ' off'), String(c + 1)); b.style.setProperty('--cc', hex(ch.col)); b.setAttribute('aria-label', ch.name); b.setAttribute('aria-pressed', c === AN.lc ? 'true' : 'false'); tip(b, ch.name); b.onclick = () => setLc(c); lch.append(b); });
-  }
   function renderLut() {
     const n = curN(), box = $('#aLut'); box.classList.toggle('hide', !n); if (!n) return;
     if (AN.lc >= n.disp.ch.length) AN.lc = 0;
-    renderLutChips();
     const ch = n.disp.ch[AN.lc];
     $('#aLhi').value = fmtV(n, ch.hi); $('#aLlo').value = fmtV(n, ch.lo); $('#aLg').value = nv(ch.g);
     $('#aLfit').setAttribute('aria-pressed', AN.lfit ? 'true' : 'false');
@@ -351,7 +346,7 @@
   function setLevels(lo, hi) {
     const n = curN(), ch = n.disp.ch[AN.lc], [r0, r1] = lutRange(n, AN.lc), eps = isIntN(n) ? 1 : (r1 - r0) * 1e-4, snap = v => isIntN(n) ? Math.round(v) : +v.toPrecision(5);
     if (lo != null) ch.lo = snap(lo); if (hi != null) ch.hi = snap(hi); if (ch.hi - ch.lo < eps) { if (hi != null && lo == null) ch.hi = ch.lo + eps; else ch.lo = ch.hi - eps; }
-    ch.auto = false; $('#aLhi').value = fmtV(n, ch.hi); $('#aLlo').value = fmtV(n, ch.lo); drawLut(); updRange(AN.lc); draw();
+    ch.auto = false; $('#aLhi').value = fmtV(n, ch.hi); $('#aLlo').value = fmtV(n, ch.lo); drawLut(); updRange(AN.lc); draw(); schedule();
   }
   lcv.addEventListener('pointerdown', e => {
     const n = curN(); if (!n) return; const ch = n.disp.ch[AN.lc], G = lutGeom(), py = e.clientY - G.r.top;
@@ -368,8 +363,8 @@
   lcv.addEventListener('pointerup', () => { ld = null; }); lcv.addEventListener('pointercancel', () => { ld = null; });
   $('#aLhi').onchange = () => { const v = +$('#aLhi').value; if (isFinite(v)) setLevels(null, v); };
   $('#aLlo').onchange = () => { const v = +$('#aLlo').value; if (isFinite(v)) setLevels(v, null); };
-  $('#aLg').onchange = () => { const n = curN(); if (!n) return; const ch = n.disp.ch[AN.lc]; ch.g = Math.min(5, Math.max(0.1, +$('#aLg').value || 1)); $('#aLg').value = nv(ch.g); drawLut(); updRange(AN.lc); draw(); };
-  $('#aLauto').onclick = async () => { const n = curN(); if (!n) return; await autoContrast(n, AN.lc, true); renderDisp(); draw(); };
+  $('#aLg').onchange = () => { const n = curN(); if (!n) return; const ch = n.disp.ch[AN.lc]; ch.g = Math.min(5, Math.max(0.1, +$('#aLg').value || 1)); $('#aLg').value = nv(ch.g); drawLut(); updRange(AN.lc); draw(); commit(); };
+  $('#aLauto').onclick = async () => { const n = curN(); if (!n) return; await autoContrast(n, AN.lc, true); renderDisp(); draw(); commit(); };
   $('#aLfit').onclick = () => { AN.lfit = !AN.lfit; try { localStorage.setItem('ana.lfit', AN.lfit ? '1' : '0'); } catch (e) {} renderLut(); };
 
   /* ---------- 목록(나무) ---------- */
@@ -394,7 +389,7 @@
       if (r.file) {
         const f = r.file, d = el('div', 'anode file'); d.dataset.file = f.path; tip(d, f.path);
         const tw = el('span', 'tw', AN.collapsed.has(f.path) ? '▸' : '▾'); tw.onclick = e => { e.stopPropagation(); AN.collapsed.has(f.path) ? AN.collapsed.delete(f.path) : AN.collapsed.add(f.path); renderTree(); };
-        const nm = el('span', 'nm', f.name); nm.setAttribute('data-noi18n', '');
+        const nm = el('span', 'nm', f.name); nm.setAttribute('data-noi18n', ''); if (f.memo) { const mo = el('span', 'memo', f.memo); mo.setAttribute('data-noi18n', ''); nm.append(mo); }
         const x = el('button', 'x', '×'); tip(x, '이 파일 닫기 (사본 포함)'); x.setAttribute('aria-label', '이 파일 닫기'); x.onclick = e => { e.stopPropagation(); closeFile(f.path); };
         d.append(tw, nm, x); box.append(d); continue;
       }
@@ -403,18 +398,40 @@
       const has = (kids.get(n.id) || []).length;
       const tw = el('span', 'tw', has ? (AN.collapsed.has(n.id) ? '▸' : '▾') : ''); if (has) tw.onclick = e => { e.stopPropagation(); AN.collapsed.has(n.id) ? AN.collapsed.delete(n.id) : AN.collapsed.add(n.id); renderTree(); };
       const body = el('span', 'nm'); const t1 = el('span', '', n.name); t1.setAttribute('data-noi18n', ''); body.append(t1, el('span', 'sub', subOf(n.meta)));
+      if (n.memo) { const mo = el('span', 'memo', n.memo); mo.setAttribute('data-noi18n', ''); body.append(mo); }
+      if (n.rois && n.rois.length) { const rc = el('span', 'rchips'); n.rois.slice(0, 16).forEach((r, k) => { const c = el('span', 'rchip', r.name); c.dataset.k = k; c.style.setProperty('--rc', r.col); c.setAttribute('data-noi18n', ''); tip(c, '누르면 이 ROI를 고름 · 오른쪽 클릭: 이름 바꾸기·지우기'); rc.append(c); }); if (n.rois.length > 16) rc.append(el('span', 'rmore', '+' + (n.rois.length - 16))); body.append(rc); }
       d.append(tw, body);
-      if (n.rois && n.rois.length) { const g = el('span', 'rtag', 'ROI ' + n.rois.length); tip(g, 'ROI 수'); d.append(g); }
       if (n.group) { const g = el('span', 'gtag', n.group); g.setAttribute('data-noi18n', ''); d.append(g); }
       if (n.parent) { const x = el('button', 'x', '×'); tip(x, '이 사본 지우기 (아래 사본 포함)'); x.setAttribute('aria-label', '이 사본 지우기'); x.onclick = e => { e.stopPropagation(); removeNode(n.id); }; d.append(x); }
-      d.ondblclick = e => { if (e.target.closest('.x,.tw')) return; renameNode(n); };
+      d.ondblclick = e => { if (e.target.closest('.x,.tw,.rchip')) return; const r = d.getBoundingClientRect(); openMemo({n}, r.left + 20, r.bottom, true); };
       box.append(d);
     }
     if (!AN.nodes.size) box.append(el('p', 'note', '아직 연 데이터가 없음'));
   }
-  function renameNode(n) { const v = prompt(tr('사본 이름'), n.name); if (v && v.trim()) { n.name = v.trim(); renderTree(); renderInfo(); } }
+  /* 메모·이름 (그림 편집의 사진 정보 창과 같은 모양) */
+  const MB = el('div', 'memobox hide'); MB.id = 'aMemoBox'; MB.setAttribute('role', 'dialog'); MB.setAttribute('aria-label', '사진 이름·메모');
+  MB.innerHTML = '<h3 id="aMemoTitle">사진 정보</h3><label class="mlab" for="aMemoName">이름</label><input type="text" id="aMemoName" aria-label="이름"><label class="mlab" for="aMemoTa">메모</label><textarea id="aMemoTa" placeholder="간단한 메모 (예: 샘플 조건, 대표 사진 후보)" aria-label="메모 내용"></textarea><div class="btns"><button class="pri" id="aMemoOk">저장</button><button id="aMemoDel">메모 지우기</button><span class="sp"></span><button id="aMemoNo">취소</button></div><p>Enter: 저장 · Shift+Enter: 줄바꿈 · Esc: 취소</p>';
+  document.body.append(MB);
+  let memoT = null;
+  function openMemo(tg, x, y, focusName) {
+    memoT = tg; const o = tg.n || tg.f; $('#aMemoTitle').textContent = tr(tg.f ? '파일 정보' : '사진 정보'); $('#aMemoName').value = o.name; $('#aMemoTa').value = o.memo || '';
+    MB.classList.remove('hide'); const w = MB.offsetWidth, h = MB.offsetHeight;
+    MB.style.left = Math.min(Math.max(8, x), window.innerWidth - w - 8) + 'px'; MB.style.top = Math.min(Math.max(8, y), window.innerHeight - h - 8) + 'px';
+    const f = focusName ? $('#aMemoName') : $('#aMemoTa'); f.focus(); if (focusName) f.select();
+  }
+  function closeMemo(save, clear) {
+    const tg = memoT; if (!tg) return; memoT = null; MB.classList.add('hide'); if (!save) return;
+    const o = tg.n || tg.f, nm = $('#aMemoName').value.trim() || o.name, mm = clear ? '' : $('#aMemoTa').value.replace(/\s+$/, '');
+    if (nm === o.name && mm === (o.memo || '')) return;
+    o.name = nm; o.memo = mm; renderTree(); renderInfo(); commit();
+  }
+  $('#aMemoOk').onclick = () => closeMemo(true); $('#aMemoDel').onclick = () => closeMemo(true, true); $('#aMemoNo').onclick = () => closeMemo(false);
+  for (const id of ['#aMemoName', '#aMemoTa']) $(id).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeMemo(false); } else if (e.key === 'Enter' && !e.isComposing && (id === '#aMemoName' || !e.shiftKey)) { e.preventDefault(); closeMemo(true); } });
+  document.addEventListener('pointerdown', e => { if (memoT && !e.target.closest('#aMemoBox')) closeMemo(true); }, true);
+  function renameNode(n) { const r = ($('#aTree').querySelector('.anode[data-id="' + n.id + '"]') || $('#aTree')).getBoundingClientRect(); openMemo({n}, r.left + 20, r.bottom, true); }
   $('#aTree').addEventListener('click', e => {
-    const d = e.target.closest('.anode[data-id]'); if (!d) return; const id = +d.dataset.id, ord = treeOrder().out.filter(r => r.n).map(r => r.n.id);
+    const d = e.target.closest('.anode[data-id]'); if (!d) return;
+    const chip = e.target.closest('.rchip'); if (chip) { const id = +d.dataset.id; (async () => { if (AN.cur !== id) { AN.sel = new Set([id]); AN.anchor = id; await select(id); } if (Q()) Q().pickRoi(+chip.dataset.k); })(); return; } const id = +d.dataset.id, ord = treeOrder().out.filter(r => r.n).map(r => r.n.id);
     if (e.shiftKey && AN.anchor) { const a = ord.indexOf(AN.anchor), b = ord.indexOf(id); if (!(e.ctrlKey || e.metaKey)) AN.sel.clear(); for (let k = Math.min(a, b); k <= Math.max(a, b); k++) if (k >= 0) AN.sel.add(ord[k]); select(id, false, true); return; }
     if (e.ctrlKey || e.metaKey) { if (AN.sel.has(id) && AN.sel.size > 1) AN.sel.delete(id); else AN.sel.add(id); AN.anchor = id; select(id, false, true); return; }
     AN.sel = new Set([id]); AN.anchor = id; select(id);
@@ -428,18 +445,20 @@
   // 오른쪽 클릭: 같은 형광(파장)끼리 표시 설정 맞추기 · 이름 · 지우기
   $('#aTree').addEventListener('contextmenu', async e => {
     e.preventDefault(); const fd = e.target.closest('.anode.file');
-    if (fd) return ctxMenu(e.clientX, e.clientY, [{label: '파일 닫기', tip: '이 파일과 사본을 목록에서 닫음', on: () => closeFile(fd.dataset.file)}]);
+    if (fd) { const f = AN.files.find(x => x.path === fd.dataset.file); return ctxMenu(e.clientX, e.clientY, [{label: '메모·이름…', tip: '목록에 보이는 파일 이름과 메모 (파일 자체는 바뀌지 않음)', on: () => openMemo({f}, e.clientX, e.clientY)}, '-', {label: '파일 닫기', tip: '이 파일과 사본을 목록에서 닫음 (뒤로로 되돌릴 수 있음)', on: () => closeFile(fd.dataset.file)}]); }
     const d = e.target.closest('.anode[data-id]'); if (!d) return; const id = +d.dataset.id;
+    const chip = e.target.closest('.rchip');
+    if (chip) { if (AN.cur !== id) { AN.sel = new Set([id]); AN.anchor = id; await select(id); } const k = +chip.dataset.k; if (Q()) Q().pickRoi(k); return ctxMenu(e.clientX, e.clientY, [{label: '이름 바꾸기', on: () => Q() && Q().renameRoiAt(k)}, {label: '이 ROI 지우기', on: () => Q() && Q().delRoiAt(k)}]); }
     if (!AN.sel.has(id)) { AN.sel = new Set([id]); AN.anchor = id; }
     if (AN.cur !== id) await select(id, false, true); else renderTree();
     const n = node(id), others = selIds().filter(i => i !== id);
     ctxMenu(e.clientX, e.clientY, [
-      {label: '모든 사진에 같은 min·max 적용', tip: '이 사진의 min·max·감마를 목록의 모든 사진에 맞춤 (같은 형광 채널끼리 — 들뜸 파장이 같은 채널, 파장을 모르면 이름이 같은 채널)', on: () => applyDisp(n, allIds())},
+      {label: '모든 사진에 같은 min·max 적용', tip: '이 사진의 min·max·gamma를 목록의 모든 사진에 맞춤 (같은 형광 채널끼리 — 들뜸 파장이 같은 채널, 파장을 모르면 이름이 같은 채널)', on: () => applyDisp(n, allIds())},
       others.length && {label: '고른 사진에만 같은 min·max 적용', tip: '목록에서 함께 고른 사진에만 맞춤 (같은 형광 채널끼리)', on: () => applyDisp(n, others)},
-      {label: '색까지 모든 사진에 맞추기', tip: 'min·max·감마와 함께 채널 색·켜기/끄기도 같은 형광끼리 맞춤', on: () => applyDisp(n, allIds(), true)},
+      {label: '색까지 모든 사진에 맞추기', tip: 'min·max·gamma와 함께 채널 색·켜기/끄기도 같은 형광끼리 맞춤', on: () => applyDisp(n, allIds(), true)},
       '-',
-      {label: '이름 바꾸기', on: () => renameNode(n)},
-      n.parent && {label: '이 사본 지우기', tip: '아래 사본도 함께 지움', on: () => removeNode(n.id)},
+      {label: '메모·이름…', tip: '이름 바꾸기와 메모 (그림 편집의 사진 정보와 같음)', on: () => openMemo({n}, e.clientX, e.clientY)},
+      n.parent && {label: '이 사본 지우기', tip: '아래 사본도 함께 지움 (뒤로로 되돌릴 수 있음)', on: () => removeNode(n.id)},
     ]);
   });
   const chKey = ch => ch.wl ? 'wl' + ch.wl : 'nm' + String(ch.name || '').trim().toLowerCase();
@@ -451,42 +470,43 @@
       for (const ch of n.disp.ch) { const s = map.get(chKey(ch)); if (!s) { miss++; continue; } ch.lo = s.lo; ch.hi = s.hi; ch.g = s.g; ch.auto = false; if (withColor) { ch.col = s.col.slice(); ch.on = s.on; } chs++; any = true; }
       if (any) imgs++;
     }
-    renderDisp(); draw();
+    renderDisp(); draw(); commit();
     toast((withColor ? '같은 표시 설정을 적용함' : '같은 min·max를 적용함') + ' (사진: ' + imgs + ', 채널: ' + chs + (miss ? ', 맞는 형광이 없는 채널: ' + miss : '') + ')');
   }
   async function removeNode(id) {
     const {kids} = treeOrder(); const all = [], walk = i => { all.push(i); for (const c of kids.get(i) || []) walk(c.id); }; walk(id);
-    for (const i of all) { aj('close', {id: i}).catch(() => {}); AN.nodes.delete(i); AN.sel.delete(i); }
-    if (Q()) Q().onRemove(all);
+    for (const i of all) { HI.grave.set(i, AN.nodes.get(i)); AN.nodes.delete(i); AN.sel.delete(i); }
+    if (Q()) Q().onRemove(all); if (S()) S().onRemove(all);
     if (!AN.nodes.has(AN.cur)) AN.cur = 0;
     const n0 = [...AN.nodes.values()][0]; renderTree(); if (!curN() && n0) await select(n0.id); else if (!curN()) showEmpty(); else { renderAll(); }
+    commit();
   }
   async function closeFile(path) {
     const gone = [...AN.nodes.values()].filter(n => n.file === path).map(n => n.id);
-    for (const i of gone) { aj('close', {id: i}).catch(() => {}); AN.nodes.delete(i); AN.sel.delete(i); }
-    if (Q()) Q().onRemove(gone);
+    for (const i of gone) { HI.grave.set(i, AN.nodes.get(i)); AN.nodes.delete(i); AN.sel.delete(i); }
+    if (Q()) Q().onRemove(gone); if (S()) S().onRemove(gone);
     AN.files = AN.files.filter(f => f.path !== path);
-    const n0 = [...AN.nodes.values()][0]; if (!curN()) { AN.cur = 0; if (n0) await select(n0.id); else showEmpty(); } renderTree();
+    const n0 = [...AN.nodes.values()][0]; if (!curN()) { AN.cur = 0; if (n0) await select(n0.id); else showEmpty(); } renderTree(); commit();
   }
-  function showEmpty() { AN.cur = 0; AN.sel.clear(); renderTree(); renderDisp(); renderInfo(); renderForm(); sliders(); draw(); if (Q()) Q().onSelect(null); }
+  function showEmpty() { AN.cur = 0; AN.sel.clear(); renderTree(); renderDisp(); renderInfo(); renderForm(); sliders(); draw(); if (Q()) Q().onSelect(null); if (S()) S().onSelect(null); }
 
   async function select(id, fit = false, keepSel = false) {
     const n = node(id); if (!n) return; const prev = curN();
     AN.cur = id; if (!keepSel) { if (!AN.sel.has(id)) AN.sel = new Set([id]); }
     const d = n.meta.dims; AN.pos.z = Math.min(AN.pos.z, d.z - 1); AN.pos.t = Math.min(AN.pos.t, d.t - 1); AN.pos.m = Math.min(AN.pos.m, d.m - 1);
     if (!prev || fit || prev.meta.dims.x !== d.x || prev.meta.dims.y !== d.y) fitView(n);
-    renderTree(); sliders(); renderInfo(); renderForm(); if (Q()) Q().onSelect(n);
+    renderTree(); sliders(); renderInfo(); renderForm(); if (Q()) Q().onSelect(n); if (S()) S().onSelect(n);
     if (!n.stats) { renderDisp(); await autoContrast(n); }
     renderDisp(); draw();
   }
-  function renderAll() { renderTree(); sliders(); renderInfo(); renderDisp(); renderForm(); draw(); if (Q()) Q().onSelect(curN()); }
+  function renderAll() { renderTree(); sliders(); renderInfo(); renderDisp(); renderForm(); draw(); if (Q()) Q().onSelect(curN()); if (S()) S().onSelect(curN()); }
 
   /* ---------- 정보 · 이력 ---------- */
   function renderInfo() {
     const box = $('#aInfo'); box.textContent = ''; const n = curN(); if (!n) return; const m = n.meta, d = m.dims;
     const kv = el('div', 'kv'); const add = (k, v) => { kv.append(el('span', '', k)); const s = el('span', '', v); s.setAttribute('data-noi18n', ''); kv.append(s); };
     add('크기', tr(d.x + ' × ' + d.y + ' px' + (d.z > 1 ? ' · Z ' + d.z : '') + ' · 채널 ' + d.c + (d.t > 1 ? ' · T ' + d.t : '') + (d.m > 1 ? ' · 타일 ' + d.m : '')));
-    add('형식', tr(m.dtype === 'f32' ? '32-bit 실수' : m.dtype === 'u16' ? '16-bit' + (m.bits < 16 ? ' (' + m.bits + '-bit 값)' : '') : '8-bit'));
+    add('화소 형식', tr(m.dtype === 'f32' ? '32-bit 실수' : m.dtype === 'u16' ? '16-bit' + (m.bits < 16 ? ' (' + m.bits + '-bit 값)' : '') : '8-bit'));
     add('화소', m.sx > 0 ? nf(m.sx, 4) + ' µm' + (d.z > 1 && m.sz > 0 ? ' · Z ' + nf(m.sz, 4) + ' µm' : '') : tr('모름'));
     if (d.t > 1) add('시간 간격', m.dt > 0 ? nf(m.dt, 4) + ' s' : tr('모름'));
     add('현미경', tr(m.scope === 'widefield' ? '광시야' : m.scope === 'confocal' ? '공초점' : '-') + (m.system ? ' · ' + m.system : ''));
@@ -501,7 +521,7 @@
     const ok = el('button', '', '화소 크기 바꾸기'); ok.onclick = async () => { try { const nm = await aj('setmeta', {id: n.id, sx: +px.value || 0, sz: +pz.value || 0}); n.meta = nm; renderInfo(); renderForm(); toast('화소 크기를 바꿈 (이 사진의 계산에 씀)'); } catch (e) { toast(errMsg(e)); } };
     r1.append(px); if (d.z > 1) r1.append(pz); r1.append(ok); box.append(r1);
     const r2 = el('div', 'pair'); const gi = el('input'); gi.type = 'text'; gi.placeholder = '그룹 (예: PBS, PFF)'; gi.value = n.group; gi.setAttribute('list', 'aGroups'); tip(gi, '그룹 이름 — 정량 탭의 그룹 비교에 씀. 목록에서 여러 사진을 함께 고르고 입력하면 한 번에 바뀜');
-    gi.onchange = () => { const v = gi.value.trim(); for (const id of AN.sel.size > 1 ? AN.sel : [n.id]) { const x = node(id); if (x) x.group = v; } renderTree(); groupsList(); if (Q()) Q().onGroups(); };
+    gi.onchange = () => { const v = gi.value.trim(); for (const id of AN.sel.size > 1 ? AN.sel : [n.id]) { const x = node(id); if (x) x.group = v; } renderTree(); groupsList(); if (Q()) Q().onGroups(); commit(); };
     r2.append(el('span', '', '그룹'), gi); box.append(r2); groupsList();
     const steps = m.hist.filter(h => h.op !== 'open');
     if (steps.length) { box.append(el('div', '', '처리 단계')); const ol = el('ol', 'hist'); for (const h of steps) { const li = el('li', '', tr(OPN[h.op] || h.op) + ' ' + stepTxt(h)); li.setAttribute('data-noi18n', ''); tip(li, JSON.stringify(h.p)); ol.append(li); } box.append(ol); }
@@ -520,58 +540,111 @@
       $('#a' + id + 't').textContent = (AN.pos[k] + 1) + ' / ' + nmax + (k === 'z' && n && n.meta.sz > 0 ? ' (' + nf(AN.pos[k] * n.meta.sz, 3) + ' µm)' : '');
     }
   }
-  for (const [k, id] of [['z', 'Z'], ['t', 'T'], ['m', 'M']]) $('#a' + id).addEventListener('input', e => { AN.pos[k] = +e.target.value; sliders(); draw(); if (Q()) Q().onPlane(); });
+  for (const [k, id] of [['z', 'Z'], ['t', 'T'], ['m', 'M']]) $('#a' + id).addEventListener('input', e => { AN.pos[k] = +e.target.value; sliders(); draw(); if (Q()) Q().onPlane(); if (S()) S().onPlane(); });
   function sizeCanvas() { const dpr = window.devicePixelRatio || 1; cv.width = Math.max(1, Math.round(wrapA.clientWidth * dpr)); cv.height = Math.max(1, Math.round(wrapA.clientHeight * dpr)); }
-  function fitView(n) { n = n || curN(); if (!n) return; const d = n.meta.dims, W = wrapA.clientWidth || 800, Hh = wrapA.clientHeight || 600; AN.v.s = Math.min(W / d.x, Hh / d.y) * 0.96; AN.v.cx = d.x / 2; AN.v.cy = d.y / 2; zoomTxt(); }
+  /* 합쳐 보기 / 나눠 보기: 나눠 보기면 보이는 채널마다 칸 하나 (모든 칸이 같은 곳을 같은 배율로) */
+  try { AN.split = localStorage.getItem('ana.split') === '1'; AN.smerge = localStorage.getItem('ana.smerge') === '1'; } catch (e) {}
+  const GAP = 4;
+  function panels() {   // CSS px 단위 칸 [{x, y, w, h, c}] (c = -1: 합친 사진)
+    const n = curN(), W = wrapA.clientWidth || 800, Hh = wrapA.clientHeight || 600;
+    if (!n || !AN.split) return [{x: 0, y: 0, w: W, h: Hh, c: -1}];
+    const cs = []; n.disp.ch.forEach((ch, c) => { if (ch.on) cs.push(c); }); if (AN.smerge || !cs.length) cs.push(-1);
+    const k = cs.length, d = n.meta.dims; let best = null;
+    for (let cols = 1; cols <= k; cols++) { const rows = Math.ceil(k / cols), pw = (W - GAP * (cols - 1)) / cols, ph = (Hh - GAP * (rows - 1)) / rows, sc = Math.min(pw / d.x, ph / d.y); if (!best || sc > best.sc * 1.0001) best = {cols, pw, ph, sc}; }
+    const pw = Math.max(1, Math.floor(best.pw)), ph = Math.max(1, Math.floor(best.ph));
+    return cs.map((c, i) => ({x: (i % best.cols) * (pw + GAP), y: Math.floor(i / best.cols) * (ph + GAP), w: pw, h: ph, c}));
+  }
+  function fitView(n) { n = n || curN(); if (!n) return; const d = n.meta.dims, P = panels()[0]; AN.v.s = Math.min(P.w / d.x, P.h / d.y) * 0.96; AN.v.cx = d.x / 2; AN.v.cy = d.y / 2; zoomTxt(); }
   const zoomTxt = () => { $('#aZoom').textContent = Math.round(AN.v.s * 100) + '%'; };
   $('#aFit').onclick = () => { fitView(); draw(); };
   $('#a11').onclick = () => { AN.v.s = 1 / (window.devicePixelRatio || 1); zoomTxt(); draw(); };
   $('#aSat').onclick = () => { const n = curN(); if (!n) return; n.disp.sat = !n.disp.sat; $('#aSat').setAttribute('aria-pressed', n.disp.sat ? 'true' : 'false'); draw(); };
-  const relayout = () => { if (AN.mode === 'ana') { sizeCanvas(); draw(); drawLut(); } };
+  function setSplit(on, save = true) {
+    AN.split = !!on; if (save) try { localStorage.setItem('ana.split', AN.split ? '1' : '0'); } catch (e) {}
+    $('#aViewSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'split') === AN.split ? 'true' : 'false'));
+    $('#aSmergeL').classList.toggle('hide', !AN.split); $('#aSmerge').checked = !!AN.smerge;
+    rq.img = null; if (curN()) fitView(); draw();
+  }
+  $('#aViewSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setSplit(b.dataset.v === 'split'); });
+  $('#aSmerge').onchange = () => { AN.smerge = $('#aSmerge').checked; try { localStorage.setItem('ana.smerge', AN.smerge ? '1' : '0'); } catch (e) {} rq.img = null; if (curN()) fitView(); draw(); };
+  const relayout = () => { if (AN.mode === 'ana') { sizeCanvas(); rq.img = null; draw(); drawLut(); } };
   window.addEventListener('resize', relayout);
   if (window.ResizeObserver) new ResizeObserver(() => { const dpr = window.devicePixelRatio || 1; if (AN.mode === 'ana' && (cv.width !== Math.round(wrapA.clientWidth * dpr) || cv.height !== Math.round(wrapA.clientHeight * dpr))) relayout(); }).observe(wrapA);
-  const rq = {busy: false, dirty: false, img: null, rect: null};
+  const rq = {busy: false, dirty: false, img: null, v: null, PS: null, ov: null};
   const dispArgs = n => n.disp.ch.map(c => ({on: c.on, c: c.col, lo: c.lo, hi: c.hi, g: c.g}));
-  function viewRect() { const W = wrapA.clientWidth, Hh = wrapA.clientHeight, s = AN.v.s; return [AN.v.cx - W / 2 / s, AN.v.cy - Hh / 2 / s, W / s, Hh / s]; }
-  function quick() {   // 새 그림이 오기 전: 지난 그림을 옮겨 그림
-    if (!rq.img || !rq.rect) return; const [x, y, w, h] = viewRect(), [px, py, pw, ph] = rq.rect;
-    ctx.fillStyle = cssColor('--stage'); ctx.fillRect(0, 0, cv.width, cv.height);
-    const sx = cv.width / w; ctx.imageSmoothingEnabled = false; ctx.drawImage(rq.img, (px - x) * sx, (py - y) * sx, pw * sx, ph * (cv.height / h)); overlay();
+  const P0 = () => (rq.PS && rq.PS[0]) || panels()[0];
+  function viewRect(P) { P = P || P0(); const s = AN.v.s; return [AN.v.cx - P.w / 2 / s, AN.v.cy - P.h / 2 / s, P.w / s, P.h / s]; }
+  // 사진 좌표 → 화면 캔버스 좌표 (기기 화소), 칸 P 기준
+  const toCv = P => { P = P || P0(); const dpr = window.devicePixelRatio || 1, [x, y] = viewRect(P), s = AN.v.s * dpr; return {s, x: ix => P.x * dpr + (ix - x) * s, y: iy => P.y * dpr + (iy - y) * s, dpr, P}; };
+  // 마지막으로 받은 그림을 지금 보기에 맞춰 그림 (옮기는 중이면 밀거나 늘여서). 칸 배치가 바뀌었으면 false
+  function paintBase() {
+    const dpr = window.devicePixelRatio || 1; ctx.fillStyle = cssColor('--stage'); ctx.fillRect(0, 0, cv.width, cv.height);
+    if (!rq.img || !rq.v || !rq.PS) return false; const PS = panels(); if (PS.length !== rq.PS.length) return false;
+    const k = AN.v.s / rq.v.s; ctx.imageSmoothingEnabled = false;
+    PS.forEach((P, i) => {
+      const O = rq.PS[i]; if (O.w !== P.w || O.h !== P.h || O.c !== P.c) return;
+      const ox = rq.v.cx - O.w / 2 / rq.v.s, oy = rq.v.cy - O.h / 2 / rq.v.s, [nx, ny] = viewRect(P);
+      const dx = (P.x + (ox - nx) * AN.v.s) * dpr, dy = (P.y + (oy - ny) * AN.v.s) * dpr, dw = O.w * dpr * k, dh = O.h * dpr * k;
+      ctx.save(); ctx.beginPath(); ctx.rect(P.x * dpr, P.y * dpr, P.w * dpr, P.h * dpr); ctx.clip();
+      ctx.drawImage(rq.img, O.x * dpr, O.y * dpr, O.w * dpr, O.h * dpr, dx, dy, dw, dh);
+      const ov = rq.ov; if (ov && ov.cv && (!ov.opaque || P.c === ov.c || (P.c < 0 && !AN.split))) ctx.drawImage(ov.cv, 0, 0, ov.cv.width, ov.cv.height, dx, dy, dw, dh);
+      ctx.restore();
+    });
+    return true;
   }
-  function repaint() { if (rq.img && rq.rect && rq.img.width === cv.width && rq.img.height === cv.height) { const [x, y] = viewRect(); if (Math.abs(rq.rect[0] - x) < 1e-9 && Math.abs(rq.rect[1] - y) < 1e-9) { ctx.drawImage(rq.img, 0, 0); overlay(); return; } } quick(); }
+  function overlayAll() {
+    const PS = rq.PS || panels(), dpr = window.devicePixelRatio || 1, n = curN();
+    for (const P of PS) {
+      ctx.save(); ctx.beginPath(); ctx.rect(P.x * dpr, P.y * dpr, P.w * dpr, P.h * dpr); ctx.clip(); overlay(P);
+      if (AN.split && n) {
+        const lab = P.c < 0 ? tr('합친 사진') : n.disp.ch[P.c].name, col = P.c < 0 ? '#fff' : hex(n.disp.ch[P.c].col);
+        ctx.font = (12 * dpr) + 'px system-ui,sans-serif'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(lab).width;
+        ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect((P.x + 4) * dpr, (P.y + 4) * dpr, tw + 10 * dpr, 18 * dpr); ctx.fillStyle = col; ctx.fillText(lab, (P.x + 9) * dpr, (P.y + 13) * dpr);
+        if (P.c === AN.lc) { ctx.strokeStyle = cssColor('--acc'); ctx.lineWidth = 2 * dpr; ctx.strokeRect((P.x + 1) * dpr, (P.y + 1) * dpr, (P.w - 2) * dpr, (P.h - 2) * dpr); }
+      }
+      ctx.restore();
+    }
+  }
+  function quick() { if (paintBase()) overlayAll(); }
+  function repaint() { if (paintBase()) overlayAll(); else draw(); }
   async function draw() {
     $('#aSat').setAttribute('aria-pressed', curN() && curN().disp.sat ? 'true' : 'false');
     $('#aEmpty').classList.toggle('hide', !!curN());
     if (AN.mode !== 'ana') return;
     if (rq.busy) { rq.dirty = true; quick(); return; }
-    const n = curN(); if (cv.width !== Math.round(wrapA.clientWidth * (window.devicePixelRatio || 1))) sizeCanvas();
-    if (!n) { ctx.clearRect(0, 0, cv.width, cv.height); return; }
-    rq.busy = true; const rect = viewRect();
+    const n = curN(), dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(wrapA.clientWidth * dpr) || cv.height !== Math.round(wrapA.clientHeight * dpr)) sizeCanvas();
+    if (!n) { ctx.clearRect(0, 0, cv.width, cv.height); rq.img = null; return; }
+    rq.busy = true; const PS = panels(), v = {...AN.v};
     try {
-      const buf = await ab('render', {id: n.id, z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, ch: dispArgs(n), rect, ow: cv.width, oh: cv.height, sat: !!n.disp.sat});
-      if (buf.byteLength === cv.width * cv.height * 4) {
-        const im = new ImageData(new Uint8ClampedArray(buf), cv.width, cv.height);
+      const args = dispArgs(n), pz = {z: AN.pos.z, t: AN.pos.t, m: AN.pos.m};
+      const reqs = PS.map(P => ({P, rect: viewRect(P), ow: Math.max(1, Math.round(P.w * dpr)), oh: Math.max(1, Math.round(P.h * dpr)), ch: P.c < 0 ? args : args.map((x, k) => ({...x, on: k === P.c}))}));
+      const [bufs, ov] = await Promise.all([Promise.all(reqs.map(q => ab('render', {id: n.id, ...pz, ch: q.ch, rect: q.rect, ow: q.ow, oh: q.oh, sat: !!n.disp.sat}))), S() && atab === 'anal' ? S().overlay(n, reqs[0].rect, reqs[0].ow, reqs[0].oh).catch(() => null) : null]);
+      if (curN() === n) {
         const oc = rq.img && rq.img.width === cv.width && rq.img.height === cv.height ? rq.img : Object.assign(document.createElement('canvas'), {width: cv.width, height: cv.height});
-        oc.getContext('2d').putImageData(im, 0, 0); rq.img = oc; rq.rect = rect;
-        ctx.putImageData(im, 0, 0); overlay();
+        const g = oc.getContext('2d'); g.fillStyle = cssColor('--stage'); g.fillRect(0, 0, oc.width, oc.height);
+        reqs.forEach((q, i) => { if (bufs[i].byteLength === q.ow * q.oh * 4) g.putImageData(new ImageData(new Uint8ClampedArray(bufs[i]), q.ow, q.oh), Math.round(q.P.x * dpr), Math.round(q.P.y * dpr)); });
+        rq.img = oc; rq.v = v; rq.PS = PS; rq.ov = ov;
+        if (paintBase()) overlayAll();
       }
     } catch (e) { msg(errMsg(e)); }
     rq.busy = false; if (rq.dirty) { rq.dirty = false; draw(); }
   }
-  // 사진 좌표 → 화면 캔버스 좌표 (기기 화소)
-  const toCv = () => { const dpr = window.devicePixelRatio || 1, [x, y] = viewRect(), s = AN.v.s * dpr; return {s, x: ix => (ix - x) * s, y: iy => (iy - y) * s, dpr}; };
-  function overlay() {   // 자르기 상자 · ROI
-    const r = AN.rect, M = toCv();
+  function overlay(P) {   // 자르기 상자 · ROI · 분석 편집 중인 선
+    const r = AN.rect, M = toCv(P);
     if (r && (AN.rectOn || curOp() === 'crop') && atab === 'proc') { ctx.save(); ctx.strokeStyle = '#58c3d3'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.strokeRect(M.x(r.x), M.y(r.y), r.w * M.s, r.h * M.s); ctx.restore(); }
     if (Q()) Q().overlay(ctx, M);
+    if (S() && atab === 'anal') S().vec(ctx, M);
   }
-  // 끌어서 옮기기 · 휠 확대 · 자르기 상자 그리기 (정량 탭에서는 ROI 도구가 먼저 받음)
-  let drag = null;
-  const imgPt = e => { const [x, y] = viewRect(), r = wrapA.getBoundingClientRect(); return [x + (e.clientX - r.left) / AN.v.s, y + (e.clientY - r.top) / AN.v.s]; };
+  // 끌어서 옮기기 · 휠 확대 · 자르기 상자 그리기 (정량·분석 탭에서는 ROI·편집 도구가 먼저 받음)
+  let drag = null, PH = null;
+  function panelAt(e) { const r = wrapA.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, PS = rq.PS || panels(); let best = PS[0], bd = Infinity; for (const P of PS) { const dd = Math.max(P.x - x, 0, x - P.x - P.w) + Math.max(P.y - y, 0, y - P.y - P.h); if (dd < bd) { bd = dd; best = P; } } return best; }
+  const imgPt = (e, P) => { P = P || PH || panelAt(e); const [x, y] = viewRect(P), r = wrapA.getBoundingClientRect(); return [x + (e.clientX - r.left - P.x) / AN.v.s, y + (e.clientY - r.top - P.y) / AN.v.s]; };
   wrapA.addEventListener('pointerdown', e => {
-    if (!curN()) return; const [ix, iy] = imgPt(e);
+    if (!curN()) return; PH = panelAt(e); const [ix, iy] = imgPt(e);
     if (atab === 'quant' && Q() && Q().down(e, ix, iy)) { wrapA.setPointerCapture(e.pointerId); drag = {q: true}; return; }
-    if (e.button !== 0 && e.button !== 1) return;
+    if (atab === 'anal' && S() && S().down(e, ix, iy)) { wrapA.setPointerCapture(e.pointerId); drag = {a: true}; return; }
+    if (e.button !== 0 && e.button !== 1) { PH = null; return; }
+    if (AN.split && PH.c >= 0 && PH.c !== AN.lc) setLc(PH.c);
     wrapA.setPointerCapture(e.pointerId);
     drag = AN.rectOn && atab === 'proc' && e.button === 0 ? {rect: true, x0: ix, y0: iy} : {sx: e.clientX, sy: e.clientY, cx: AN.v.cx, cy: AN.v.cy};
     wrapA.classList.add(drag.rect ? 'rect' : 'pan');
@@ -579,18 +652,19 @@
   wrapA.addEventListener('pointermove', e => {
     const n = curN(); if (!n) return; const [ix, iy] = imgPt(e);
     if (drag && drag.q) { Q().move(e, ix, iy); posVal(ix, iy); return; }
+    if (drag && drag.a) { S().move(e, ix, iy); posVal(ix, iy); return; }
     if (!drag && atab === 'quant' && Q() && Q().move(e, ix, iy)) { posVal(ix, iy); return; }
+    if (!drag && atab === 'anal' && S() && S().move(e, ix, iy)) { posVal(ix, iy); return; }
     if (drag && drag.rect) { const d = n.meta.dims, x0 = Math.max(0, Math.min(drag.x0, ix)), y0 = Math.max(0, Math.min(drag.y0, iy)), x1 = Math.min(d.x, Math.max(drag.x0, ix)), y1 = Math.min(d.y, Math.max(drag.y0, iy)); AN.rect = {x: Math.round(x0), y: Math.round(y0), w: Math.max(1, Math.round(x1 - x0)), h: Math.max(1, Math.round(y1 - y0))}; repaint(); rectToForm(); return; }
     if (drag) { AN.v.cx = drag.cx - (e.clientX - drag.sx) / AN.v.s; AN.v.cy = drag.cy - (e.clientY - drag.sy) / AN.v.s; quick(); draw(); return; }
     posVal(ix, iy);
   });
-  wrapA.addEventListener('pointerup', e => { if (drag && drag.q) { const [ix, iy] = imgPt(e); Q().up(e, ix, iy); } drag = null; wrapA.classList.remove('pan', 'rect'); if (AN.rectOn && atab === 'proc') wrapA.classList.add('rect'); });
-  wrapA.addEventListener('pointercancel', () => { drag = null; wrapA.classList.remove('pan', 'rect'); });
-  wrapA.addEventListener('dblclick', e => { const [ix, iy] = imgPt(e); if (atab === 'quant' && Q() && Q().dbl(e, ix, iy)) return; if (!AN.rectOn) { fitView(); draw(); } });
-  wrapA.addEventListener('contextmenu', e => { if (atab === 'quant' && Q()) { const [ix, iy] = imgPt(e); if (Q().ctx(e, ix, iy)) e.preventDefault(); } });
+  wrapA.addEventListener('pointerup', e => { const [ix, iy] = imgPt(e); if (drag && drag.q) Q().up(e, ix, iy); if (drag && drag.a) S().up(e, ix, iy); drag = null; PH = null; wrapA.classList.remove('pan', 'rect'); if (AN.rectOn && atab === 'proc') wrapA.classList.add('rect'); });
+  wrapA.addEventListener('pointercancel', () => { drag = null; PH = null; wrapA.classList.remove('pan', 'rect'); });
+  wrapA.addEventListener('dblclick', e => { const [ix, iy] = imgPt(e, panelAt(e)); if (atab === 'quant' && Q() && Q().dbl(e, ix, iy)) return; if (atab === 'anal' && S() && S().dbl(e, ix, iy)) return; if (!AN.rectOn) { fitView(); draw(); } });
+  wrapA.addEventListener('contextmenu', e => { const [ix, iy] = imgPt(e, panelAt(e)); if (atab === 'quant' && Q()) { if (Q().ctx(e, ix, iy)) e.preventDefault(); } else if (atab === 'anal' && S()) { if (S().ctx(e, ix, iy)) e.preventDefault(); } });
   wrapA.addEventListener('wheel', e => {
-    if (!curN()) return; e.preventDefault(); const r = wrapA.getBoundingClientRect(), [x, y] = viewRect();
-    const ix = x + (e.clientX - r.left) / AN.v.s, iy = y + (e.clientY - r.top) / AN.v.s, f = Math.exp(-e.deltaY * 0.0015);
+    if (!curN()) return; e.preventDefault(); const P = panelAt(e), [ix, iy] = imgPt(e, P), f = Math.exp(-e.deltaY * 0.0015);
     const ns = Math.min(64, Math.max(0.005, AN.v.s * f)); AN.v.cx = ix - (ix - AN.v.cx) * AN.v.s / ns; AN.v.cy = iy - (iy - AN.v.cy) * AN.v.s / ns; AN.v.s = ns; zoomTxt(); quick(); draw();
   }, {passive: false});
   let vq = 0;
@@ -601,9 +675,44 @@
   }
   wrapA.addEventListener('keydown', e => {
     if (atab === 'quant' && Q() && Q().key(e)) { e.preventDefault(); return; }
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const n = curN(); if (!n) return; AN.pos.z = Math.max(0, Math.min(n.meta.dims.z - 1, AN.pos.z + (e.key === 'ArrowUp' ? 1 : -1))); sliders(); draw(); if (Q()) Q().onPlane(); e.preventDefault(); }
+    if (atab === 'anal' && S() && S().key(e)) { e.preventDefault(); return; }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const n = curN(); if (!n) return; AN.pos.z = Math.max(0, Math.min(n.meta.dims.z - 1, AN.pos.z + (e.key === 'ArrowUp' ? 1 : -1))); sliders(); draw(); if (Q()) Q().onPlane(); if (S()) S().onPlane(); e.preventDefault(); }
   });
   wrapA.tabIndex = 0;
+
+  /* ---------- 뒤로 · 앞으로 (ROI · 표시 설정 · 이름·메모·그룹 · 사본 만들기/지우기 · 파일 닫기 · 분석 설정·편집) ----------
+     지운 사진은 엔진에서 바로 닫지 않고, 되돌릴 기록이 모두 없어지면 닫음 */
+  const HI = {u: [], r: [], last: null, lastIds: [], cur: 0, t: 0, lock: false, grave: new Map()};
+  function snapNow() {
+    const nodes = [...AN.nodes.values()].map(n => ({id: n.id, name: n.name, memo: n.memo || '', group: n.group || '', disp: n.disp, rois: n.rois || [], roiSeq: n.roiSeq || 0, seg: n.segEdits || null}));
+    return JSON.stringify({files: AN.files.map(f => ({path: f.path, name: f.name, kind: f.kind, memo: f.memo || ''})), nodes, seg: S() ? S().snap() : null});
+  }
+  function histUI() { $('#aUndo').disabled = !HI.u.length; $('#aRedo').disabled = !HI.r.length; }
+  function gcGrave() { const keep = new Set(AN.nodes.keys()); for (const e of HI.u.concat(HI.r)) for (const i of e.ids) keep.add(i); for (const [id] of HI.grave) if (!keep.has(id)) { aj('close', {id}).catch(() => {}); HI.grave.delete(id); } }
+  function commit() {
+    clearTimeout(HI.t); if (HI.lock) return; const st = snapNow();
+    if (HI.last === null) { HI.last = st; HI.lastIds = [...AN.nodes.keys()]; HI.cur = AN.cur; histUI(); return; }
+    if (st === HI.last) { HI.cur = AN.cur; return; }
+    HI.u.push({s: HI.last, ids: HI.lastIds, cur: HI.cur}); if (HI.u.length > 80) HI.u.shift();
+    HI.r = []; HI.last = st; HI.lastIds = [...AN.nodes.keys()]; HI.cur = AN.cur; gcGrave(); histUI();
+  }
+  const schedule = () => { clearTimeout(HI.t); HI.t = setTimeout(commit, 450); };
+  async function restoreSnap(e) {
+    HI.lock = true; const o = JSON.parse(e.s), want = new Set(o.nodes.map(x => x.id));
+    for (const [id, n] of [...AN.nodes]) if (!want.has(id)) { HI.grave.set(id, n); AN.sel.delete(id); }
+    const m = new Map();
+    for (const x of o.nodes) { const n = AN.nodes.get(x.id) || HI.grave.get(x.id); if (!n) continue; HI.grave.delete(x.id); n.name = x.name; n.memo = x.memo; n.group = x.group; n.disp = JSON.parse(JSON.stringify(x.disp)); n.rois = JSON.parse(JSON.stringify(x.rois)); n.roiSeq = x.roiSeq; n.segEdits = x.seg ? JSON.parse(JSON.stringify(x.seg)) : null; m.set(x.id, n); }
+    AN.nodes = m; AN.files = o.files.map(f => ({...f}));
+    for (const id of [...AN.sel]) if (!AN.nodes.has(id)) AN.sel.delete(id);
+    if (S()) S().restore(o.seg);
+    const cur = AN.nodes.has(e.cur) ? e.cur : AN.nodes.has(AN.cur) ? AN.cur : ([...AN.nodes.keys()][0] || 0);
+    if (cur) { AN.cur = cur; if (!AN.sel.has(cur)) AN.sel = new Set([cur]); renderAll(); } else showEmpty();
+    if (Q()) Q().onRemove([]); HI.lock = false; histUI();
+  }
+  function undo() { commit(); if (!HI.u.length) return toast('되돌릴 작업 없음'); const e = HI.u.pop(); HI.r.push({s: HI.last, ids: HI.lastIds, cur: AN.cur}); HI.last = e.s; HI.lastIds = e.ids; HI.cur = e.cur; restoreSnap(e); toast('뒤로 (남은 단계 ' + HI.u.length + ')'); }
+  function redo() { commit(); if (!HI.r.length) return toast('다시 실행할 작업 없음'); const e = HI.r.pop(); HI.u.push({s: HI.last, ids: HI.lastIds, cur: AN.cur}); HI.last = e.s; HI.lastIds = e.ids; HI.cur = e.cur; restoreSnap(e); toast('앞으로'); }
+  function histReset() { HI.u = []; HI.r = []; HI.last = null; for (const [id] of HI.grave) aj('close', {id}).catch(() => {}); HI.grave.clear(); commit(); }
+  $('#aUndo').onclick = undo; $('#aRedo').onclick = redo;
   function msg(t) { $('#aMsg').textContent = t || ''; }
 
   /* ---------- 처리 목록과 입력 칸 ---------- */
@@ -614,13 +723,13 @@
     ['맞추기', ['stitch', 'drift', 'bleach']],
     ['채널', ['chans', 'split', 'merge', 'unmix']],
     ['크기 · 방향', ['crop', 'rot90', 'rotate', 'flip', 'resample', 'bin']],
-    ['필터', ['gauss', 'median', 'mean', 'min', 'max', 'variance', 'unsharp', 'sobel', 'log']],
+    ['Filter', ['gauss', 'median', 'mean', 'min', 'max', 'variance', 'unsharp', 'sobel', 'log']],
     ['형태학', ['morph']],
     ['계산', ['calc', 'convert']],
   ];
   const SINGLE = new Set(['crop', 'rot90', 'rotate', 'flip', 'resample', 'bin', 'chans', 'split', 'convert', 'unmix', 'zproj', 'edof', 'gauss', 'median', 'mean', 'min', 'max', 'variance', 'unsharp', 'sobel', 'log', 'morph', 'rollball', 'decon', 'clear', 'bleach', 'drift']);
   const stageTiles = n => n.meta.dims.m > 1 && n.meta.tiles && n.meta.tiles.list.length === n.meta.dims.m && AN.sel.size <= 1;
-  const RANK = [{k: 'r', t: 'num', lab: '반지름 (px)', def: 2, min: 0.5, step: 0.5}, {k: 'shape', t: 'sel', lab: '모양', def: 'disk', opts: [['disk', '원', 'ImageJ와 같은 원 모양 커널'], ['square', '네모', '네모 커널']]}];
+  const RANK = [{k: 'r', t: 'num', lab: '반지름 (px)', def: 2, min: 0.5, step: 0.5}, {k: 'shape', t: 'sel', lab: '모양', def: 'disk', opts: [['disk', '원', 'ImageJ와 같은 원 모양 kernel'], ['square', '네모', '네모 kernel']]}];
   const INTERP = [['bilinear', 'Bilinear', '이중선형 보간'], ['bicubic', 'Bicubic', '삼차 보간 (Keys)'], ['nearest', 'Nearest', '가장 가까운 화소 (값을 새로 만들지 않음)']];
   const OUTF = [['f32', '32-bit 실수', '권장: 계산 값이 잘리거나 반올림되지 않음'], ['same', '원본 형식', '원본과 같은 형식 (값이 잘리거나 반올림될 수 있음)']];
   const AXIS = [['t', '시간', '시간(T) 순서를 따라'], ['z', 'Z', 'Z 순서를 따라']];
@@ -660,7 +769,7 @@
       {k: 'axis', t: 'sel', lab: '축', def: n => n.meta.dims.t > 1 ? 't' : 'z', opts: AXIS}, {k: 'ref', t: 'sel', lab: '기준', def: 'first', opts: [['first', '첫 장', '모든 장을 첫 장에 맞춤'], ['prev', '앞 장', '바로 앞 장과 비교해 이동을 누적']]},
       {k: 'chan', t: 'sel', lab: '기준 채널', def: '', opts: n => chanOpts(n)}, {k: 'crop', t: 'chk', lab: '모든 장에 공통인 영역만 남기기', def: false}, {k: 'interp', t: 'sel', lab: '보간', def: 'bilinear', opts: INTERP}]},
     bleach: {desc: '시간(또는 Z)에 따라 어두워지는 것(광퇴색)을 보정함.', f: [
-      {k: 'mode', t: 'sel', lab: '방식', def: 'exp', opts: [['exp', 'Exponential fit', '지수 곡선을 맞춰 보정'], ['ratio', 'Simple ratio', '장마다 평균이 첫 장과 같아지게'], ['hist', 'Histogram matching', '장마다 히스토그램을 첫 장에 맞춤']]}, {k: 'axis', t: 'sel', lab: '축', def: n => n.meta.dims.t > 1 ? 't' : 'z', opts: AXIS}, {k: 'bg', t: 'num', lab: '배경값', def: 0, step: 'any', tip: 'Simple ratio에서 먼저 빼는 값'}]},
+      {k: 'mode', t: 'sel', lab: '방식', def: 'exp', opts: [['exp', 'Exponential fit', '지수 곡선을 맞춰 보정'], ['ratio', 'Simple ratio', '장마다 평균이 첫 장과 같아지게'], ['hist', 'Histogram matching', '장마다 Histogram을 첫 장에 맞춤']]}, {k: 'axis', t: 'sel', lab: '축', def: n => n.meta.dims.t > 1 ? 't' : 'z', opts: AXIS}, {k: 'bg', t: 'num', lab: '배경값', def: 0, step: 'any', tip: 'Simple ratio에서 먼저 빼는 값'}]},
     chans: {desc: '남길 채널을 고르고 순서를 바꿈.', f: [{k: 'sel', t: 'order', lab: '채널'}]},
     split: {desc: '채널마다 따로 사본을 만듦.', f: []},
     merge: {desc: '목록에서 Ctrl/⌘으로 함께 고른 사진들의 채널을 하나로 합침. 가로·세로·Z·T 크기가 같아야 함.', f: [{k: 'sel', t: 'mergesel', lab: '합칠 채널'}]},
@@ -672,16 +781,16 @@
     resample: {desc: '가로·세로(·Z) 크기를 바꾸고 화소 크기를 그에 맞게 고침.', f: [{k: 'fx', t: 'num', lab: '가로·세로 배율', def: 0.5, min: 0.01, max: 16, step: 0.01}, {k: 'fz', t: 'num', lab: 'Z 배율', def: 1, min: 0.01, max: 16, step: 0.01, show: n => n.meta.dims.z > 1}, {k: 'interp', t: 'sel', lab: '보간', def: 'area', opts: [['area', 'Area average', '면적 평균 (줄일 때 권장)'], ...INTERP]}, {t: 'note', text: n => '결과: ' + Math.round(n.meta.dims.x * (+fv('fx') || 1)) + ' × ' + Math.round(n.meta.dims.y * (+fv('fx') || 1)) + ' px' + (n.meta.sx > 0 ? ' · 화소 ' + nf(n.meta.sx / (+fv('fx') || 1), 4) + ' µm' : '')}]},
     bin: {desc: 'n×n 화소를 하나로 묶음 (평균 또는 합).', f: [{k: 'n', t: 'num', lab: '가로·세로 묶음', def: 2, min: 1, max: 64, step: 1}, {k: 'nz', t: 'num', lab: 'Z 묶음', def: 1, min: 1, step: 1, show: n => n.meta.dims.z > 1}, {k: 'mode', t: 'sel', lab: '방식', def: 'mean', opts: [['mean', '평균', '결과는 원본 형식'], ['sum', '합', '결과는 32-bit']]}]},
     gauss: {desc: 'Gaussian 흐림. 가장자리는 가장자리 화소를 반복함.', f: [{k: 'sigma', t: 'num', lab: 'σ (px)', def: 2, min: 0.1, step: 0.1}, {k: 'sigmaZ', t: 'num', lab: 'Z σ (장)', def: 0, min: 0, step: 0.1, show: n => n.meta.dims.z > 1, tip: 'Z 방향 σ (0이면 면마다 따로)'}]},
-    median: {desc: 'Median 필터: 잡음 점을 없앰.', f: RANK}, mean: {desc: 'Mean 필터: 주변 평균.', f: RANK}, min: {desc: 'Minimum 필터: 어두운 쪽으로 넓힘.', f: RANK}, max: {desc: 'Maximum 필터: 밝은 쪽으로 넓힘.', f: RANK}, variance: {desc: 'Variance 필터: 주변 분산 (결과는 32-bit).', f: RANK},
-    unsharp: {desc: 'ImageJ Unsharp Mask와 같은 식: (원본 − w × 흐림) / (1 − w).', f: [{k: 'sigma', t: 'num', lab: 'σ (px)', def: 1.5, min: 0.1, step: 0.1}, {k: 'weight', t: 'num', lab: '마스크 무게', def: 0.6, min: 0.1, max: 0.9, step: 0.05, tip: '식의 w (0.1–0.9)'}]},
+    median: {desc: 'Median filter: 잡음 점을 없앰.', f: RANK}, mean: {desc: 'Mean filter: 주변 평균.', f: RANK}, min: {desc: 'Minimum filter: 어두운 쪽으로 넓힘.', f: RANK}, max: {desc: 'Maximum filter: 밝은 쪽으로 넓힘.', f: RANK}, variance: {desc: 'Variance filter: 주변 분산 (결과는 32-bit).', f: RANK},
+    unsharp: {desc: 'ImageJ Unsharp Mask와 같은 식: (원본 − w × 흐림) / (1 − w).', f: [{k: 'sigma', t: 'num', lab: 'σ (px)', def: 1.5, min: 0.1, step: 0.1}, {k: 'weight', t: 'num', lab: 'Mask 무게', def: 0.6, min: 0.1, max: 0.9, step: 0.05, tip: '식의 w (0.1–0.9)'}]},
     sobel: {desc: 'Sobel 가장자리 세기.', f: [{k: 'out', t: 'sel', lab: '결과 형식', def: 'f32', opts: OUTF}]},
     log: {desc: 'Laplacian of Gaussian: 점·윤곽 강조 (결과는 32-bit).', f: [{k: 'sigma', t: 'num', lab: 'σ (px)', def: 2, min: 0.3, step: 0.1}]},
-    morph: {desc: '회색조 형태학 연산 (원 모양 커널은 ImageJ와 같음).', f: [{k: 'op', t: 'sel', lab: '연산', def: 'open', opts: [['open', 'Open', '작은 밝은 점 제거'], ['close', 'Close', '작은 어두운 틈 메우기'], ['erode', 'Erode', '밝은 부분을 깎음'], ['dilate', 'Dilate', '밝은 부분을 넓힘'], ['tophat', 'Top-hat', '작은 밝은 구조만 남김'], ['blackhat', 'Black-hat', '작은 어두운 구조만 남김']]}, ...RANK]},
+    morph: {desc: '회색조 형태학 연산 (원 모양 kernel은 ImageJ와 같음).', f: [{k: 'op', t: 'sel', lab: '연산', def: 'open', opts: [['open', 'Open', '작은 밝은 점 제거'], ['close', 'Close', '작은 어두운 틈 메우기'], ['erode', 'Erode', '밝은 부분을 깎음'], ['dilate', 'Dilate', '밝은 부분을 넓힘'], ['tophat', 'Top-hat', '작은 밝은 구조만 남김'], ['blackhat', 'Black-hat', '작은 어두운 구조만 남김']]}, ...RANK]},
     calc: {desc: '두 사진(같은 크기) 또는 사진과 상수를 계산함. 두 번째 사진의 채널·Z가 하나면 모든 채널·Z에 씀.', f: [
       {k: 'op', t: 'sel', lab: '계산', def: 'sub', opts: [['add', '더하기', 'A + B'], ['sub', '빼기', 'A − B'], ['mul', '곱하기', 'A × B'], ['div', '나누기', 'A ÷ B (Ratio)'], ['diff', '차이', '|A − B|'], ['avg', '평균', '(A + B) / 2'], ['min', '작은 값', 'min(A, B)'], ['max', '큰 값', 'max(A, B)'], ['and', 'AND', '비트 AND'], ['or', 'OR', '비트 OR'], ['xor', 'XOR', '비트 XOR'], ['addk', '상수 더하기', 'A + 상수'], ['subk', '상수 빼기', 'A − 상수'], ['mulk', '상수 곱하기', 'A × 상수'], ['divk', '상수 나누기', 'A ÷ 상수'], ['mink', '상수 이하로', '상수보다 크면 상수로'], ['maxk', '상수 이상으로', '상수보다 작으면 상수로'], ['abs', '절댓값', '|A|'], ['sqrt', '제곱근', '√A'], ['sqr', '제곱', 'A²'], ['log', '자연로그', 'ln A'], ['invert', '반전', '최댓값 − A']]},
       {k: 'with', t: 'item', lab: '두 번째 사진 (B)', show: () => /^(add|sub|mul|div|diff|avg|min|max|and|or|xor)$/.test(fv('op'))},
       {k: 'k', t: 'num', lab: '상수', def: 1, step: 'any', show: () => /k$/.test(fv('op'))},
-      {k: 'out', t: 'sel', lab: '결과 형식', def: 'auto', opts: [['auto', '자동', '나누기·곱하기·로그 등은 32-bit, 나머지는 원본 형식'], ['same', '원본 형식'], ['f32', '32-bit 실수']]}]},
+      {k: 'out', t: 'sel', lab: '결과 형식', def: 'auto', opts: [['auto', '자동', '나누기·곱하기·log 등은 32-bit, 나머지는 원본 형식'], ['same', '원본 형식'], ['f32', '32-bit 실수']]}]},
     convert: {desc: '화소 형식(8·16·32-bit)을 바꿈.', f: [{k: 'dtype', t: 'sel', lab: '새 형식', def: 'u16', opts: [['u8', '8-bit'], ['u16', '16-bit'], ['f32', '32-bit 실수']]}, {k: 'scale', t: 'sel', lab: '값', def: 'clip', opts: [['clip', '그대로', '값을 그대로 두고 넘치면 자름'], ['stretch', '범위 늘리기', '전체 최소~최대를 새 형식의 범위로 늘림']]}]},
   };
   const opItems = []; for (const [g, ops] of GROUPS) { opItems.push({hdr: g}); for (const op of ops) opItems.push([op, OPN[op], (DEF[op] || {}).desc]); }
@@ -852,7 +961,7 @@
       try { const out = await runOne(ids, op, pp); last = out[out.length - 1] || last; renderTree(); }
       catch (e) { const m = errMsg(e); fails.push(node(ids[0]).name + ': ' + m); if (/취소/.test(m)) break; }
     }
-    busyUI(false); renderTree();
+    busyUI(false); renderTree(); commit();
     if (last) { await select(last.id); toast((OPN[op] || op) + ' 완료 · ' + nf((performance.now() - t0) / 1000, 2) + ' s' + (jobs.length > 1 ? ' · ' + (jobs.length - fails.length) + '/' + jobs.length : '')); }
     if (fails.length) toast(fails.join(' / '));
   };
@@ -869,10 +978,31 @@
     for (const [n, p] of targets) { try { AN.job = (AN.job + 1) % 1e9 || 1; await aj('save', {id: n.id, path: p, names: n.disp.ch.map(c => c.name), colors: n.disp.ch.map(c => c.col), name: n.name, job: AN.job}); ok++; } catch (e) { toast(n.name + ': ' + errMsg(e)); } }
     busyUI(false); if (ok) toast('OME-TIFF 저장함 (' + ok + '개)' + (targets.length === 1 ? ': ' + targets[0][1] : ''));
   };
+  // 그림에 넣을 윤곽: ROI(색 그대로) · 분석 객체
+  function marks(n) {
+    const o = {};
+    if ($('#aSendRoi').checked && n.rois && n.rois.length) o.rois = n.rois.map(r => ({...(r.type === 'rect' || r.type === 'ellipse' ? {type: r.type, x: r.x, y: r.y, w: r.w, h: r.h} : {type: r.type, pts: r.pts}), col: r.col}));
+    if ($('#aSendObj').checked && S()) { const g = S().exportSpec(n); if (g) o.seg = g; }
+    return o;
+  }
   async function sendRGB(n, ch, label) {
     const nm = safeName(n.name + (n.meta.dims.z > 1 ? '_Z' + (AN.pos.z + 1) : '') + (n.meta.dims.t > 1 ? '_T' + (AN.pos.t + 1) : '') + (label ? '_' + label : ''));
-    const r = await aj('rgb', {id: n.id, z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, ch, name: nm}); return r.path;
+    const r = await aj('rgb', {id: n.id, z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, ch, name: nm, ...marks(n)}); return r.path;
   }
+  function monArgs(n) {
+    const gray = $('#aMonGray').checked, args = dispArgs(n), cells = [];
+    n.disp.ch.forEach((c, k) => { if (c.on) cells.push({name: c.name, ch: args.map((x, j) => ({...x, on: j === k, c: gray ? [255, 255, 255] : x.c}))}); });
+    if ($('#aMonMerge').checked || !cells.length) cells.push({name: tr('합친 사진'), ch: args});
+    return {id: n.id, z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, cells, cols: +$('#aMonCols').value || 0, gap: Math.max(0, +$('#aMonGap').value || 0), scale: +$('#aMonScale').value || 1, bg: $('#aMonBg').value === 'k' ? [0, 0, 0] : [255, 255, 255], ...marks(n)};
+  }
+  $('#aMonSend').onclick = async () => {
+    const n = curN(); if (!n) return; busyUI(true, '그림 만드는 중…');
+    try { const r = await aj('montage', {...monArgs(n), name: safeName(n.name + '_montage')}); busyUI(false); setMode('edit'); await loadPaths([r.path]); toast('채널 나란히 붙인 그림을 그림 편집으로 보냄 (' + r.w + ' × ' + r.h + ' px)'); } catch (e) { busyUI(false); toast(errMsg(e)); }
+  };
+  $('#aMonSave').onclick = async () => {
+    const n = curN(); if (!n) return; const p = await T.dialog.save({title: tr('그림 저장'), defaultPath: joinP(outDir || lastDir || '', safeName(fullName(n)) + '_montage.tif'), filters: [{name: 'TIFF', extensions: ['tif', 'tiff']}]}); if (!p) return;
+    busyUI(true, '저장 중…'); try { const r = await aj('montage', {...monArgs(n), path: p}); toast('저장함 (' + r.w + ' × ' + r.h + ' px): ' + p); } catch (e) { toast(errMsg(e)); } busyUI(false);
+  };
   $('#aSend').onclick = async () => {
     const n = curN(); if (!n) return; busyUI(true, '그림 만드는 중…');
     try { const p = await sendRGB(n, dispArgs(n)); busyUI(false); setMode('edit'); await loadPaths([p]); toast('그림 편집으로 보냄 · 화소 크기 ' + (n.meta.sx > 0 ? nf(n.meta.sx * 1000, 4) + ' nm' : '모름')); } catch (e) { busyUI(false); toast(errMsg(e)); }
@@ -883,7 +1013,7 @@
   };
   $('#aSaveRgb').onclick = async () => {
     const n = curN(); if (!n) return; const p = await T.dialog.save({title: tr('그림 저장'), defaultPath: joinP(outDir || lastDir || '', safeName(fullName(n)) + '.tif'), filters: [{name: 'TIFF', extensions: ['tif', 'tiff']}]}); if (!p) return;
-    busyUI(true, '저장 중…'); try { await aj('rgb', {id: n.id, z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, ch: dispArgs(n), path: p}); toast('저장함: ' + p); } catch (e) { toast(errMsg(e)); } busyUI(false);
+    busyUI(true, '저장 중…'); try { await aj('rgb', {id: n.id, z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, ch: dispArgs(n), path: p, ...marks(n)}); toast('저장함: ' + p); } catch (e) { toast(errMsg(e)); } busyUI(false);
   };
   $('#aReplay').onclick = async () => {
     const n = curN(); if (!n) return; const steps = n.meta.hist.filter(h => h.op !== 'open');
@@ -892,7 +1022,7 @@
     const targets = selIds().filter(id => id !== n.id); if (!targets.length) return toast('목록에서 적용할 사진을 Ctrl/⌘으로 함께 고르세요');
     busyUI(true, '같은 처리 적용 중…'); let done = 0, last = null;
     for (const id of targets) { let cur = id; try { for (const h of steps) { msg(node(id).name + ' — ' + (OPN[h.op] || h.op)); const out = await runOne([cur], h.op, h.p || {}); cur = out[out.length - 1].id; last = cur; } done++; } catch (e) { toast(node(id).name + ': ' + errMsg(e)); if (/취소/.test(errMsg(e))) break; } renderTree(); }
-    busyUI(false); if (last) await select(last); toast('같은 처리 적용함 — 사진 수: ' + done + ', 단계 수: ' + steps.length);
+    busyUI(false); commit(); if (last) await select(last); toast('같은 처리 적용함 — 사진 수: ' + done + ', 단계 수: ' + steps.length);
   };
 
   /* ---------- 탭 ---------- */
@@ -900,7 +1030,7 @@
     atab = t; sec.querySelectorAll('.atabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.at === t ? 'true' : 'false'));
     sec.querySelectorAll('.apane').forEach(p => p.classList.toggle('on', p.dataset.ap === t));
     if (t !== 'proc') { AN.rectOn = false; wrapA.classList.remove('rect'); }
-    if (Q()) Q().onTab(t); repaint();
+    if (Q()) Q().onTab(t); if (S()) S().onTab(t); draw();
   }
   sec.querySelectorAll('.atabs button').forEach(b => b.onclick = () => setTab(b.dataset.at));
 
@@ -908,7 +1038,8 @@
   sec.addEventListener('keydown', e => e.stopPropagation());
   window.addEventListener('keydown', e => {
     if (AN.mode !== 'ana') return; const t = e.target;
-    if (t && t.closest && (t.closest('#ana') || t.closest('.modal,header,.dpop,.actx'))) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !(t && (t.type === 'text' || t.type === 'number' || t.tagName === 'TEXTAREA' || t.isContentEditable)) && !document.querySelector('.modal:not(.hide)')) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo(); return; }
+    if (t && t.closest && (t.closest('#ana') || t.closest('.modal,header,.dpop,.actx,.memobox'))) return;
     if (document.querySelector('.modal:not(.hide)')) return;
     e.stopImmediatePropagation();
   }, true);
@@ -919,25 +1050,26 @@
     wrap: () => AN.mode === 'ana' ? wrapA : null,
     drop: ps => { const lif = ps.some(p => /\.lif$/i.test(p)); if (AN.mode === 'ana' || lif) { if (Q() && Q().drop(ps)) return true; openPaths(ps); return true; } return false; },
     save: async projPath => {
-      const dir = projPath.replace(/\.mgproj$/i, '') + '_data', dname = nameOf(dir), out = {ver: 2, dir: dname, files: AN.files.map(f => ({path: f.path, name: f.name})), nodes: [], cur: AN.cur};
+      const dir = projPath.replace(/\.mgproj$/i, '') + '_data', dname = nameOf(dir), out = {ver: 3, dir: dname, files: AN.files.map(f => ({path: f.path, name: f.name, memo: f.memo || ''})), nodes: [], cur: AN.cur};
       const keyOf = new Map(); let k = 0; const {out: ord} = treeOrder();
       for (const r of ord) if (r.n) keyOf.set(r.n.id, ++k);
       let saved = 0;
       for (const r of ord) {
-        if (!r.n) continue; const n = r.n, rec = {key: keyOf.get(n.id), parent: n.parent ? keyOf.get(n.parent) : 0, file: n.file, series: n.series, name: n.name, op: n.op, group: n.group, disp: n.disp, cur: n.id === AN.cur, rois: n.rois || [], roiSeq: n.roiSeq || 0};
+        if (!r.n) continue; const n = r.n, rec = {key: keyOf.get(n.id), parent: n.parent ? keyOf.get(n.parent) : 0, file: n.file, series: n.series, name: n.name, memo: n.memo || '', op: n.op, group: n.group, disp: n.disp, cur: n.id === AN.cur, rois: n.rois || [], roiSeq: n.roiSeq || 0, segEdits: n.segEdits || null};
         if (n.parent) { const fn = String(rec.key).padStart(3, '0') + '_' + safeName(n.name).replace(/\s+/g, '_') + '.ome.tif'; msg('사본 저장 중… ' + n.name); AN.job = (AN.job + 1) % 1e9 || 1; await aj('save', {id: n.id, path: joinP(dir, fn), names: n.disp.ch.map(c => c.name), colors: n.disp.ch.map(c => c.col), name: n.name, job: AN.job}); rec.data = fn; saved++; }
         out.nodes.push(rec);
       }
       if (Q()) out.q = Q().save(keyOf);
+      if (S()) out.a = S().save(keyOf);
       msg(''); out.saved = saved; return out;
     },
     load: async (A, projPath) => {
       if (!A || !Array.isArray(A.nodes)) return;
       for (const n of AN.nodes.values()) aj('close', {id: n.id}).catch(() => {}); AN.nodes.clear(); AN.files = []; AN.sel.clear(); AN.cur = 0;
       const dir = joinP(dirOf(projPath), A.dir || nameOf(projPath.replace(/\.mgproj$/i, '') + '_data')), idOf = new Map(), miss = [];
-      const restore = (n, rec) => { n.group = rec.group || ''; n.rois = Array.isArray(rec.rois) ? rec.rois : []; n.roiSeq = rec.roiSeq || n.rois.length; };
+      const restore = (n, rec) => { n.group = rec.group || ''; n.memo = rec.memo || ''; n.rois = Array.isArray(rec.rois) ? rec.rois : []; n.roiSeq = rec.roiSeq || n.rois.length; n.segEdits = rec.segEdits || null; };
       for (const f of A.files || []) {
-        try { const r = await aj('open', {path: f.path}); AN.files.push({path: f.path, name: f.name || nameOf(f.path), kind: r.kind}); for (const rec of A.nodes.filter(x => !x.parent && x.file === f.path)) { const it = r.items.find(x => x.series === rec.series) || r.items[0]; if (!it) continue; const n = addNode(it.id, it.meta, null, f.path, it.series, {name: rec.name, disp: rec.disp}); restore(n, rec); idOf.set(rec.key, it.id); } }
+        try { const r = await aj('open', {path: f.path}); AN.files.push({path: f.path, name: f.name || nameOf(f.path), kind: r.kind, memo: f.memo || ''}); for (const rec of A.nodes.filter(x => !x.parent && x.file === f.path)) { const it = r.items.find(x => x.series === rec.series) || r.items[0]; if (!it) continue; const n = addNode(it.id, it.meta, null, f.path, it.series, {name: rec.name, disp: rec.disp}); restore(n, rec); idOf.set(rec.key, it.id); } }
         catch (e) { miss.push(nameOf(f.path)); }
       }
       for (const rec of A.nodes.filter(x => x.parent)) {
@@ -946,14 +1078,16 @@
         catch (e) { miss.push(rec.name); }
       }
       if (Q()) Q().load(A.q, idOf);
+      if (S()) S().load(A.a, idOf);
+      histReset();
       const c = A.nodes.find(x => x.cur); renderTree(); if (AN.nodes.size) { setMode('ana'); await select(idOf.get(c && c.key) || [...AN.nodes.keys()][0], true); }
       toast('분석 데이터 복원: ' + AN.nodes.size + '개' + (miss.length ? ' · 찾지 못한 것: ' + miss.join(', ') : ''));
     },
   };
 
   // 정량 모듈(anaq.js)이 쓰는 것
-  window.__anaCore = {AN, aj, ab, el, tip, mkSel, ctxMenu, hideTip, cssColor, hex, nf, nv, errMsg, node, curN, viewRect, toCv, quick, repaint, draw, renderTree, renderInfo, renderDisp, select, selIds, allIds, treeOrder, fullName, safeName, msg, busyUI, sec, wrapA, cv, ctx, CHP, presetOf, chKey, isIntN, fmtV, subOf, atab: () => atab, setTab};
+  window.__anaCore = {AN, aj, ab, el, tip, addNode, mkSel, ctxMenu, hideTip, cssColor, hex, nf, nv, errMsg, node, curN, viewRect, toCv, quick, repaint, draw, renderTree, renderInfo, renderDisp, select, selIds, allIds, treeOrder, fullName, safeName, msg, busyUI, sec, wrapA, cv, ctx, CHP, presetOf, chKey, isIntN, fmtV, subOf, atab: () => atab, setTab, commit, schedule, panels, setLc, renderLut, fitView, hexc: hex, openMemo, S, Q, histReset};
 
-  setMode(AN.mode, false); renderTree(); renderDisp(); renderInfo(); renderForm(); setTab('proc');
-  window.__ana = {AN, openPaths, select, setMode, runOne, collect, renderForm, draw, node, setOp: v => { opSel.value = v; try { localStorage.setItem('ana.op', v); } catch (e) {} renderForm(); draw(); }, setTab, applyDisp, renderLut, setLc};
+  setMode(AN.mode, false); renderTree(); renderDisp(); renderInfo(); renderForm(); setTab('proc'); setSplit(AN.split, false); commit();
+  window.__ana = {AN, openPaths, select, setMode, runOne, collect, renderForm, draw, node, setOp: v => { opSel.value = v; try { localStorage.setItem('ana.op', v); } catch (e) {} renderForm(); draw(); }, setTab, applyDisp, renderLut, setLc, setSplit, undo, redo, commit, HI, panels, removeNode};
 })();

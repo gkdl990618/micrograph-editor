@@ -2,10 +2,13 @@
 //! 원본은 바꾸지 않고, 처리할 때마다 새 사본(캐시 파일)을 만듦. 처리 이력은 사본마다 기록
 
 pub mod lif;
+pub mod marks;
 pub mod meta;
 pub mod ops;
 pub mod otif;
 pub mod quant;
+pub mod salg;
+pub mod seg;
 pub mod src;
 pub mod stat;
 pub mod view;
@@ -70,6 +73,8 @@ pub struct Ana {
     items: Mutex<HashMap<u32, Arc<Item>>>,
     pub cache: PlaneCache,
     jobs: Mutex<HashMap<u32, Arc<AtomicBool>>>,
+    /// 분석(Analysis) 중간 결과
+    pub seg: seg::Store,
 }
 
 impl Ana {
@@ -101,7 +106,7 @@ impl Ana {
             let _ = f.try_lock();
         }
         let budget = (sys_mem() / 6).clamp(512 << 20, 4 << 30) as usize;
-        Ana { root, _lock: lock, next: AtomicU32::new(1), items: Mutex::new(HashMap::new()), cache: PlaneCache::new(budget), jobs: Mutex::new(HashMap::new()) }
+        Ana { root, _lock: lock, next: AtomicU32::new(1), items: Mutex::new(HashMap::new()), cache: PlaneCache::new(budget), jobs: Mutex::new(HashMap::new()), seg: seg::Store::new((sys_mem() / 5).clamp(768 << 20, 6 << 30) as usize) }
     }
 
     pub fn get(&self, id: u32) -> Result<Arc<Item>, Error> {
@@ -118,6 +123,7 @@ impl Ana {
     pub fn close(&self, id: u32) {
         self.items.lock().unwrap().remove(&id);
         self.cache.drop_id(id);
+        self.seg.drop_id(id);
     }
 
     /// 면 하나 (기억해 둔 것이 있으면 그것)
@@ -421,8 +427,24 @@ impl Ana {
                     let _ = std::fs::create_dir_all(&dir);
                     dir.join(format!("{}.tif", nm))
                 };
+                let never = AtomicBool::new(false);
+                let ctx = Ctx { cancel: &never, progress };
+                marks::draw(self, &it, a, pp().z, &mut rgb, d.x, d.y, 1.0, &ctx)?;
                 otif::write_rgb(&path, d.x, d.y, &rgb, &desc)?;
                 Ok(Out::Json(json!({"path": path.to_string_lossy(), "w": d.x, "h": d.y})))
+            }
+            "montage" => {
+                let it = self.get(u("id") as u32)?;
+                let never = AtomicBool::new(false);
+                let ctx = Ctx { cancel: &never, progress };
+                let (path, w, h) = marks::montage(self, &it, a, pp(), &ctx, &|nm: &str| {
+                    let nm: String = nm.chars().map(|c| if c.is_alphanumeric() || " ._-()".contains(c) { c } else { '_' }).collect();
+                    let nm = if nm.trim().is_empty() { format!("montage{}", self.next.fetch_add(1, Ordering::Relaxed)) } else { nm.trim().to_string() };
+                    let dir = self.root.join(format!("send{}", self.next.fetch_add(1, Ordering::Relaxed)));
+                    let _ = std::fs::create_dir_all(&dir);
+                    dir.join(format!("{}.tif", nm))
+                })?;
+                Ok(Out::Json(json!({"path": path.to_string_lossy(), "w": w, "h": h})))
             }
             "cancel" => {
                 self.cancel(u("job") as u32);
@@ -435,6 +457,29 @@ impl Ana {
             "hist" => Ok(Out::Json(quant::hist(self, &*self.get(u("id") as u32)?, a)?)),
             "coloc" => Ok(Out::Json(quant::coloc(self, &*self.get(u("id") as u32)?, a)?)),
             "groupstat" => Ok(Out::Json(stat::groupstat(a)?)),
+            // 분석(Analysis)
+            "seg_run" | "seg_render" | "seg_pick" | "seg_rois" | "autoroi" | "seg_mask" => {
+                let it = self.get(u("id") as u32)?;
+                let job = u("job") as u32;
+                let flag = self.job(job);
+                let ctx = Ctx { cancel: &flag, progress };
+                let r = match cmd {
+                    "seg_run" => seg::run(self, &it, a, &ctx).map(Out::Json),
+                    "seg_render" => seg::render(self, &it, a, &ctx).map(Out::Bin),
+                    "seg_pick" => seg::pick(self, &it, a, &ctx).map(Out::Json),
+                    "seg_rois" => seg::rois(self, &it, a, &ctx).map(Out::Json),
+                    "autoroi" => seg::autoroi(self, &it, a, &ctx).map(Out::Json),
+                    _ => seg::to_item(self, &it, a, &ctx).map(|x| Out::Json(json!({"items": [{"id": x.id, "meta": x.meta.to_json()}]}))),
+                };
+                if job != 0 {
+                    self.jobs.lock().unwrap().remove(&job);
+                }
+                r
+            }
+            "seg_clear" => {
+                self.seg.drop_id(u("id") as u32);
+                Ok(Out::Json(json!({})))
+            }
             "statfn" => {
                 // 검증용: 분포 함수 값
                 let v = |k: &str| n(k);

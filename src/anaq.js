@@ -5,7 +5,9 @@
   const {AN, aj, el, tip, mkSel, ctxMenu, nf, nv, errMsg, node, curN} = C;
   const $q = s => C.sec.querySelector(s);
   const PAL = ['#ffd400', '#00e5ff', '#ff4fd8', '#7cff4f', '#ff8a00', '#5b8cff', '#ff5757', '#c7ff3d'];
-  const TYPE = {rect: '사각형', ellipse: '타원', poly: '다각형', free: '자유곡선', line: '직선', all: '사진 전체'};
+  const TYPE = {rect: '사각형', ellipse: '타원', poly: '다각형', free: '자유곡선', line: '직선', polyline: '꺾은선', all: '사진 전체'};
+  const isLine = r => r && (r.type === 'line' || r.type === 'polyline');
+  const AUTO = /^ROI \d+$/;
   const MARK = p => p == null || !isFinite(p) ? '-' : p < 0.005 ? '***' : p < 0.05 ? '**' : 'N.S.';
   const pfmt = p => p == null || !isFinite(p) ? '-' : p < 1e-4 ? p.toExponential(2) : (+p.toPrecision(3)).toString();
   const Q = {tool: 'sel', selRoi: null, drawing: null, drag: null, uid: 1, meas: [], coloc: [], prof: null, zprof: null, hist: null, scat: null, group: null, dt: 'meas', sort: 'roi', sortCol: null, sortDir: 1, open: true, h: 300, hover: null};
@@ -19,12 +21,26 @@
     poly: '<svg viewBox="0 0 24 24"><path d="M5 17l3-11 7 2 4 8-8 4z"/></svg>',
     free: '<svg viewBox="0 0 24 24"><path d="M4 15c2-6 5-9 8-7s1 6 4 6 3-5 4-7"/></svg>',
     line: '<svg viewBox="0 0 24 24"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.8"/></svg>',
+    polyline: '<svg viewBox="0 0 24 24"><path d="M3 18l6-9 5 6 7-10"/><circle cx="3" cy="18" r="1.8"/></svg>',
   };
-  const TOOLTIP = {sel: '선택·이동: ROI를 눌러 고르고 끌어 옮김. 고른 ROI의 손잡이로 크기를 바꿈. 빈 곳을 끌면 사진을 옮김. Delete: 지우기', rect: '사각형 (Shift: 정사각형)', ellipse: '타원 (Shift: 원)', poly: '다각형: 눌러서 꼭짓점 추가, 첫 점을 누르거나 더블클릭·Enter로 닫기, Backspace: 마지막 점 빼기, Esc: 취소', free: '자유곡선: 누른 채로 그림', line: '직선: 선 프로파일용 (Shift: 0°·45°·90°)'};
+  const TOOLTIP = {sel: '선택·이동: ROI를 눌러 고르고 끌어 옮김. 고른 ROI의 손잡이로 크기를 바꿈. 빈 곳을 끌면 사진을 옮김. Delete: 지우기', rect: '사각형 (Shift: 정사각형)', ellipse: '타원 (Shift: 원)', poly: '다각형: 눌러서 꼭짓점 추가, 첫 점을 누르거나 더블클릭·Enter로 닫기, Backspace: 마지막 점 빼기, Esc: 취소', free: '자유곡선: 누른 채로 그림', line: '직선: Line profile용 (Shift: 0°·45°·90°)', polyline: '꺾은선: Line profile용. 눌러서 점 추가, 더블클릭·Enter로 끝내기, Backspace: 마지막 점 빼기, Esc: 취소'};
   const pane = $q('#aQuant');
   pane.innerHTML = `
     <div class="qsec"><h4>ROI</h4>
       <div class="qtools" id="qTools" role="toolbar" aria-label="ROI 도구"></div>
+      <div class="qauto hide" id="qAuto">
+        <div class="btns"><button data-ap="tissue" data-tip="조직 단면처럼 큰 영역의 윤곽: 많이 부드럽게 하고 작은 것은 뺌">조직 윤곽</button><button data-ap="cell" data-tip="세포·핵 하나하나: 조금만 부드럽게 하고 아주 작은 점만 뺌">세포·핵</button></div>
+        <div class="row"><label>채널</label><select id="qAc" data-noi18n></select></div>
+        <div class="row"><label>임계값</label><div id="qAmBox"></div></div>
+        <div class="row"><label data-tip="Gaussian σ (px): 클수록 윤곽이 부드럽고 가까운 신호가 하나로 합쳐짐">윤곽 부드럽게 (px)</label><input type="number" id="qAs" min="0" max="300" step="0.5" value="1"></div>
+        <div class="row"><label data-tip="이보다 작은 영역은 뺌">최소 크기 <span class="qau"></span></label><input type="number" id="qAmin" min="0" step="any" value="15"></div>
+        <div class="row"><label data-tip="이보다 큰 영역은 뺌 (0 = 제한 없음)">최대 크기 <span class="qau"></span></label><input type="number" id="qAmax" min="0" step="any" value="0"></div>
+        <label class="chk"><input type="checkbox" id="qAfill" checked> 구멍 메우기</label>
+        <label class="chk" data-tip="밝은 바탕에 어두운 대상 (명시야 등)"><input type="checkbox" id="qAdark"> 어두운 영역</label>
+        <label class="chk"><input type="checkbox" id="qAborder"> 가장자리에 닿은 것 빼기</label>
+        <p class="note" id="qAinfo" data-noi18n></p>
+        <div class="btns"><button id="qAprev" data-tip="찾은 윤곽을 점선으로 보여 줌 (ROI는 아직 만들지 않음)">미리 보기</button><button class="go" id="qAadd">ROI 만들기</button></div>
+      </div>
       <div class="qrois" id="qRois"></div>
       <div class="btns"><button id="qCopy" data-tip="이 사진의 ROI를 목록에서 함께 고른 사진에 똑같이 넣음 (고른 사진에 있던 ROI는 바뀜)">고른 사진에 복사</button><button id="qSaveR" data-tip="이 사진의 ROI를 파일(.json)로 저장">저장</button><button id="qLoadR" data-tip="ROI 파일(.json)을 이 사진에 불러옴">불러오기</button><button id="qClearR" data-tip="이 사진의 ROI를 모두 지움">모두 지우기</button></div>
     </div>
@@ -32,11 +48,11 @@
       <label class="chk" data-tip="포화 화소(형식의 최댓값, 예: 12-bit 4095)를 측정에서 뺌. 뺀 화소 수는 표에 남음"><input type="checkbox" id="qExcl"> 포화 화소 제외</label>
       <div class="btns"><button class="go" id="qMeas" data-tip="ROI마다·채널마다 면적·평균·SD·최소·최대·중앙값·합을 구함. ROI가 없으면 사진 전체. 지금 보이는 Z·T·타일 면">측정</button><button id="qMeasAll" data-tip="목록에서 고른 사진마다 그 사진의 ROI로 측정 (ROI가 없는 사진은 사진 전체)">고른 사진 모두</button></div>
     </div>
-    <div class="qsec"><h4>프로파일 · 히스토그램</h4>
-      <div class="row"><label data-tip="직선 ROI의 굵기: 수직 방향으로 이만큼 평균">선 굵기 (px)</label><input type="number" id="qWidth" min="1" max="200" step="1" value="1"></div>
+    <div class="qsec"><h4>Profile · Histogram</h4>
+      <div class="row"><label data-tip="선 ROI의 굵기: 수직 방향으로 이만큼 평균">선 굵기 (px)</label><input type="number" id="qWidth" min="1" max="200" step="1" value="1"></div>
       <div class="row" id="qAxisRow"><label>Stack 축</label><select id="qAxis"><option value="z">Z</option><option value="t">시간</option></select></div>
-      <div class="row"><label data-tip="히스토그램 구간 수 (정수 형식은 정수 폭으로 맞춤)">구간 수</label><input type="number" id="qBins" min="2" max="4096" step="1" value="256"></div>
-      <div class="btns"><button id="qProf" data-tip="고른 직선 ROI(없으면 첫 직선 ROI)를 따라 채널마다 값">선 프로파일</button><button id="qZprof" data-tip="고른 ROI(없으면 사진 전체)의 평균을 Z 또는 시간을 따라">Stack profile</button><button id="qHist" data-tip="고른 ROI(없으면 사진 전체)의 채널별 히스토그램">히스토그램</button></div>
+      <div class="row"><label data-tip="Histogram 구간 수 (정수 형식은 정수 폭으로 맞춤)">구간 수</label><input type="number" id="qBins" min="2" max="4096" step="1" value="256"></div>
+      <div class="btns"><button id="qProf" data-tip="선 ROI(직선·꺾은선)마다 채널별 값. 고른 선 ROI가 있으면 그것만">Line profile</button><button id="qZprof" data-tip="고른 ROI(없으면 사진 전체)의 평균을 Z 또는 시간을 따라">Stack profile</button><button id="qHist" data-tip="고른 ROI(없으면 사진 전체)의 채널별 Histogram">Histogram</button></div>
     </div>
     <div class="qsec"><h4>Colocalization</h4>
       <div class="row"><label>채널 A</label><select id="qCa" data-noi18n></select></div>
@@ -45,7 +61,7 @@
       <div class="row hide" id="qThrMan"><label>A · B 값</label><div class="pair"><input type="number" id="qTa" step="any" placeholder="A" data-tip="채널 A 임계값: 이 값보다 크면 신호"><input type="number" id="qTb" step="any" placeholder="B" data-tip="채널 B 임계값: 이 값보다 크면 신호"></div></div>
       <div class="row" id="qRangeRow"><label>범위</label><div id="qRangeBox"></div></div>
       <label class="chk" data-tip="두 채널 중 하나라도 포화된 화소는 빼고 계산 (권장)"><input type="checkbox" id="qCExcl" checked> 포화 화소 제외</label>
-      <div class="btns"><button class="go" id="qColoc" data-tip="ROI마다(없으면 사진 전체) Pearson·Manders M1/M2·Overlap coefficient·Colocalization rate·면적을 구하고 산점도를 그림">계산</button><button id="qColocAll" data-tip="목록에서 고른 사진마다 계산 (채널은 같은 형광끼리 맞춤)">고른 사진 모두</button></div>
+      <div class="btns"><button class="go" id="qColoc" data-tip="ROI마다(없으면 사진 전체) Pearson·Manders M1/M2·Overlap coefficient·Colocalization rate·면적을 구하고 Scatter plot을 그림">계산</button><button id="qColocAll" data-tip="목록에서 고른 사진마다 계산 (채널은 같은 형광끼리 맞춤)">고른 사진 모두</button></div>
     </div>
     <div class="qsec"><h4>그룹 비교</h4>
       <div class="row"><label>자료</label><div id="qGsrcBox"></div></div>
@@ -59,7 +75,8 @@
       <p class="note">그룹은 왼쪽 정보 칸의 ‘그룹’에서 정함. 표기: ** p &lt; 0.05 · *** p &lt; 0.005 · N.S. 유의하지 않음</p>
     </div>`;
   const tools = $q('#qTools');
-  for (const k of ['sel', 'rect', 'ellipse', 'poly', 'free', 'line']) { const b = el('button', 'qt-' + k); b.dataset.tool = k; b.innerHTML = ICO[k]; b.setAttribute('aria-label', TYPE[k] || '선택·이동'); tip(b, TOOLTIP[k]); b.onclick = () => setTool(k); tools.append(b); }
+  for (const k of ['sel', 'rect', 'ellipse', 'poly', 'free', 'line', 'polyline']) { const b = el('button', 'qt-' + k); b.dataset.tool = k; b.innerHTML = ICO[k]; b.setAttribute('aria-label', TYPE[k] || '선택·이동'); tip(b, TOOLTIP[k]); b.onclick = () => setTool(k); tools.append(b); }
+  { const b = el('button', 'qt-auto', 'AUTO'); b.id = 'qAutoBtn'; b.setAttribute('aria-pressed', 'false'); tip(b, 'AUTO ROI: 신호가 있는 곳을 찾아 ROI를 자동으로 만듦 (조직 윤곽이나 세포·핵 하나하나)'); b.onclick = () => toggleAuto(); tools.append(b); }
   const thrSel = mkSel([['costes', 'Costes 자동', 'Costes et al. (2004)처럼 두 채널 임계값을 자동으로 정함 (Fiji Coloc 2와 같은 방식): 임계값보다 낮은 화소끼리의 상관이 0이 되는 곳'], ['manual', '직접 입력', '채널마다 임계값을 직접 넣음'], ['none', '없음', '임계값 0: 값이 0보다 크면 신호로 봄']], 'costes', v => $q('#qThrMan').classList.toggle('hide', v !== 'manual'));
   $q('#qThrBox').append(thrSel);
   const rangeSel = mkSel([['plane', '지금 면', '지금 보이는 Z 면만'], ['stack', 'Z 전체', '모든 Z 면의 화소를 함께 계산 (면적 대신 부피 µm³)']], 'plane'); $q('#qRangeBox').append(rangeSel);
@@ -72,7 +89,7 @@
   // 결과 창 (사진 아래)
   const dock = $q('#aDock');
   dock.innerHTML = `<div class="dkgrip" id="dkGrip" data-tip="끌어서 높이 바꾸기"></div>
-    <div class="dkh"><div class="dktabs" role="tablist"><button data-dt="meas">측정</button><button data-dt="prof">선 프로파일</button><button data-dt="zprof">Stack profile</button><button data-dt="hist">히스토그램</button><button data-dt="coloc">Colocalization</button><button data-dt="group">그룹 비교</button></div>
+    <div class="dkh"><div class="dktabs" role="tablist"><button data-dt="meas">측정</button><button data-dt="prof">Line profile</button><button data-dt="zprof">Stack profile</button><button data-dt="hist">Histogram</button><button data-dt="coloc">Colocalization</button><button data-dt="group">그룹 비교</button></div>
     <span class="sp"></span><span id="dkOpts"></span><button id="dkCsv" data-tip="이 표를 CSV로 저장">CSV</button><button id="dkXlsx" data-tip="모든 결과를 시트별로 Excel(.xlsx) 파일 하나에 저장">Excel</button><button id="dkClear" data-tip="이 결과 지우기">지우기</button><button id="dkMin" aria-label="결과 창 접기" data-tip="결과 창 접기·펴기">▾</button></div>
     <div class="dkb" id="dkB"></div>`;
   dock.style.setProperty('--dkh', Q.h + 'px');
@@ -84,19 +101,42 @@
   const r2 = v => Math.round(v * 100) / 100;
   function bbox(r) { if (r.pts) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of r.pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return {x0: a, y0: b, x1: c, y1: d}; } return {x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h}; }
   const polyArea = p => { let s = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; s += x1 * y2 - x2 * y1; } return Math.abs(s) / 2; };
-  const geomArea = r => r.type === 'rect' ? r.w * r.h : r.type === 'ellipse' ? Math.PI * r.w * r.h / 4 : r.type === 'line' ? 0 : polyArea(r.pts);
-  const lineLen = r => r.type === 'line' ? Math.hypot(r.pts[1][0] - r.pts[0][0], r.pts[1][1] - r.pts[0][1]) : 0;
+  const geomArea = r => r.type === 'rect' ? r.w * r.h : r.type === 'ellipse' ? Math.PI * r.w * r.h / 4 : isLine(r) ? 0 : polyArea(r.pts);
+  const pathLen = (p, closed) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (closed && p.length > 2) L += Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]); return L; };
+  const lineLen = r => isLine(r) ? pathLen(r.type === 'line' ? r.pts.slice(0, 2) : r.pts) : 0;
+  const perim = r => r.type === 'rect' ? 2 * (r.w + r.h) : r.type === 'ellipse' ? (() => { const a = r.w / 2, b = r.h / 2, hh = ((a - b) / (a + b || 1)) ** 2; return Math.PI * (a + b) * (1 + 3 * hh / (10 + Math.sqrt(4 - 3 * hh))); })() : isLine(r) ? 0 : pathLen(r.pts, true);
   function sizeTxt(r, n) {
     const s = n.meta.sx > 0 ? n.meta.sx : 0;
-    if (r.type === 'line') return s ? nf(lineLen(r) * s, 3) + ' µm' : nf(lineLen(r), 3) + ' px';
+    if (isLine(r)) return s ? nf(lineLen(r) * s, 3) + ' µm' : nf(lineLen(r), 3) + ' px';
     return s ? nf(geomArea(r) * s * (n.meta.sy || s), 3) + ' µm²' : nf(geomArea(r), 3) + ' px²';
   }
   const selRoi = n => n && n.rois ? n.rois.find(r => r.uid === Q.selRoi) || null : null;
-  function addRoi(n, type, geo) { ensure(n); n.roiSeq = (n.roiSeq || 0) + 1; const r = {uid: Q.uid++, name: 'ROI ' + n.roiSeq, type, col: PAL[(n.roiSeq - 1) % PAL.length], ...geo}; n.rois.push(r); Q.selRoi = r.uid; changed(); return r; }
-  function delRoi(n, uid) { n.rois = n.rois.filter(r => r.uid !== uid); if (Q.selRoi === uid) Q.selRoi = null; changed(); }
-  function renameRoi(r) { const v = prompt(tr('ROI 이름'), r.name); if (v && v.trim()) { r.name = v.trim(); changed(); } }
-  function changed() { renderRois(); C.renderTree(); C.repaint(); }
-  function setSel(uid) { Q.selRoi = uid; renderRois(); C.repaint(); }
+  // 자동 이름(ROI 1, ROI 2 …)은 빈 번호 없이 1부터 차례로. 직접 바꾼 이름은 그대로
+  function renumber(n) { let k = 0; for (const r of n.rois) if (AUTO.test(r.name)) r.name = 'ROI ' + (++k); n.roiSeq = k; }
+  function freeCol(n) { const used = new Set(n.rois.map(r => r.col)); return PAL.find(c => !used.has(c)) || PAL[n.rois.length % PAL.length]; }
+  function addRoi(n, type, geo, opt = {}) { ensure(n); renumber(n); const r = {uid: Q.uid++, name: opt.name || 'ROI ' + (n.roiSeq + 1), type, col: opt.col || freeCol(n), ...geo}; n.rois.push(r); renumber(n); if (!opt.quiet) { Q.selRoi = r.uid; changed(); } return r; }
+  function delRoi(n, uid) { n.rois = n.rois.filter(r => r.uid !== uid); if (Q.selRoi === uid) Q.selRoi = null; renumber(n); changed(); }
+  // 이름 바꾸기 창 (그림 편집의 사진 정보 창과 같은 모양)
+  const RB = el('div', 'memobox hide'); RB.id = 'qRnBox'; RB.setAttribute('role', 'dialog'); RB.setAttribute('aria-label', 'ROI 이름');
+  RB.innerHTML = '<h3>ROI 이름</h3><input type="text" id="qRnIn" aria-label="ROI 이름"><div class="btns"><button class="pri" id="qRnOk">저장</button><span class="sp"></span><button id="qRnNo">취소</button></div><p>Enter: 저장 · Esc: 취소 · ‘ROI 숫자’ 이름은 번호가 자동으로 채워짐</p>';
+  document.body.append(RB);
+  let rnT = null;
+  function renameRoi(r, x, y) {
+    rnT = r; const n = curN(); if (n) setSel(r.uid); $('#qRnIn').value = r.name; RB.classList.remove('hide');
+    const b = C.wrapA.getBoundingClientRect(), w = RB.offsetWidth, h = RB.offsetHeight; x = x ?? b.left + b.width / 2 - w / 2; y = y ?? b.top + 60;
+    RB.style.left = Math.min(Math.max(8, x), window.innerWidth - w - 8) + 'px'; RB.style.top = Math.min(Math.max(8, y), window.innerHeight - h - 8) + 'px'; $('#qRnIn').focus(); $('#qRnIn').select();
+  }
+  function closeRn(save) { const r = rnT; if (!r) return; rnT = null; RB.classList.add('hide'); const v = $('#qRnIn').value.trim(); if (save && v && v !== r.name) { r.name = v; const n = curN(); if (n && n.rois.includes(r)) renumber(n); changed(); } }
+  $('#qRnOk').onclick = () => closeRn(true); $('#qRnNo').onclick = () => closeRn(false);
+  $('#qRnIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeRn(false); } else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); closeRn(true); } });
+  document.addEventListener('pointerdown', e => { if (rnT && !e.target.closest('#qRnBox')) closeRn(true); }, true);
+  function roiInfo() {
+    const n = curN(), r = selRoi(n), o = $('#aRoiInfo'); if (!o) return; if (!n || !r) { o.textContent = ''; return; }
+    const s = n.meta.sx > 0 ? n.meta.sx : 0, L = v => s ? nf(v * s, 4) + ' µm' : nf(v, 4) + ' px';
+    o.textContent = r.name + ' · ' + tr(TYPE[r.type]) + ' · ' + (isLine(r) ? tr('길이') + ' ' + L(lineLen(r)) : tr('면적') + ' ' + sizeTxt(r, n) + ' · ' + tr('둘레') + ' ' + L(perim(r)));
+  }
+  function changed() { renderRois(); C.renderTree(); C.repaint(); roiInfo(); C.commit(); }
+  function setSel(uid) { Q.selRoi = uid; renderRois(); C.repaint(); roiInfo(); }
   function setTool(k) { Q.tool = k; Q.drawing = null; tools.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === k ? 'true' : 'false')); cursor(); C.repaint(); }
   function cursor() { C.wrapA.classList.toggle('qdraw', C.atab() === 'quant' && Q.tool !== 'sel'); }
   // 자유곡선 점 줄이기 (Ramer–Douglas–Peucker, 0.3 px)
@@ -114,11 +154,11 @@
     g.beginPath();
     if (r.type === 'rect') g.rect(M.x(r.x), M.y(r.y), r.w * M.s, r.h * M.s);
     else if (r.type === 'ellipse') g.ellipse(M.x(r.x + r.w / 2), M.y(r.y + r.h / 2), Math.abs(r.w / 2 * M.s), Math.abs(r.h / 2 * M.s), 0, 0, 2 * Math.PI);
-    else { r.pts.forEach(([x, y], i) => i ? g.lineTo(M.x(x), M.y(y)) : g.moveTo(M.x(x), M.y(y))); if (r.type !== 'line' && !r.open) g.closePath(); }
+    else { r.pts.forEach(([x, y], i) => i ? g.lineTo(M.x(x), M.y(y)) : g.moveTo(M.x(x), M.y(y))); if (!isLine(r) && !r.open) g.closePath(); }
   }
   function handles(r) {
     if (r.type === 'rect' || r.type === 'ellipse') { const b = bbox(r); return [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]; }
-    if (r.type === 'line' || r.type === 'poly') return r.pts;
+    if (isLine(r) || r.type === 'poly') return r.pts;
     return [];
   }
   function overlay(g, M) {
@@ -127,9 +167,9 @@
     for (const r of n.rois) {
       const sel = r.uid === Q.selRoi;
       rpath(g, M, r); g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 3.4 * d; g.stroke(); g.strokeStyle = r.col; g.lineWidth = (sel ? 2.2 : 1.4) * d; g.stroke();
-      if (sel && r.type !== 'line') { g.globalAlpha = 0.14; g.fillStyle = r.col; g.fill(); g.globalAlpha = 1; }
-      if (r.type === 'line') { const [x, y] = r.pts[0]; g.beginPath(); g.arc(M.x(x), M.y(y), 3.2 * d, 0, 2 * Math.PI); g.fillStyle = r.col; g.fill(); }
-      const b = bbox(r), lx = M.x(r.type === 'line' ? r.pts[0][0] : b.x0), ly = M.y(r.type === 'line' ? r.pts[0][1] : b.y0) - 5 * d;
+      if (sel && !isLine(r)) { g.globalAlpha = 0.14; g.fillStyle = r.col; g.fill(); g.globalAlpha = 1; }
+      if (isLine(r)) { const [x, y] = r.pts[0]; g.beginPath(); g.arc(M.x(x), M.y(y), 3.2 * d, 0, 2 * Math.PI); g.fillStyle = r.col; g.fill(); }
+      const b = bbox(r), lx = M.x(isLine(r) ? r.pts[0][0] : b.x0), ly = M.y(isLine(r) ? r.pts[0][1] : b.y0) - 5 * d;
       g.font = (sel ? '600 ' : '') + (11.5 * d) + 'px system-ui,sans-serif'; const tw = g.measureText(r.name).width;
       g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(lx - 2 * d, ly - 12 * d, tw + 4 * d, 15 * d); g.fillStyle = r.col; g.fillText(r.name, lx, ly);
       if (sel && C.atab() === 'quant') for (const [x, y] of handles(r)) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 1.2 * d; g.fillRect(M.x(x) - 4 * d, M.y(y) - 4 * d, 8 * d, 8 * d); g.strokeRect(M.x(x) - 4 * d, M.y(y) - 4 * d, 8 * d, 8 * d); }
@@ -137,12 +177,14 @@
     const dr = Q.drawing;
     if (dr) {
       let r = null;
-      if (dr.type === 'poly' || dr.type === 'free') r = {type: dr.type, pts: dr.pts, open: dr.type === 'poly'};
+      if (dr.type === 'poly' || dr.type === 'free' || dr.type === 'polyline') r = {type: dr.type, pts: dr.pts, open: dr.type === 'poly'};
       else if (dr.type === 'line') r = {type: 'line', pts: [[dr.x0, dr.y0], [dr.x1, dr.y1]]};
       else r = {type: dr.type, x: Math.min(dr.x0, dr.x1), y: Math.min(dr.y0, dr.y1), w: Math.abs(dr.x1 - dr.x0), h: Math.abs(dr.y1 - dr.y0)};
       rpath(g, M, r); g.setLineDash([5 * d, 4 * d]); g.strokeStyle = '#000'; g.lineWidth = 3 * d; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.5 * d; g.stroke(); g.setLineDash([]);
       if (dr.type === 'poly') { const [x, y] = dr.pts[0]; g.beginPath(); g.arc(M.x(x), M.y(y), 5 * d, 0, 2 * Math.PI); g.strokeStyle = '#fff'; g.stroke(); }
     }
+    // AUTO ROI 미리 보기 (점선)
+    const ap = Q.autoPrev; if (ap && ap.img === n.id) { g.setLineDash([4 * d, 3 * d]); g.lineWidth = 1.4 * d; g.strokeStyle = '#7cff4f'; for (const q of ap.rois) { g.beginPath(); q.pts.forEach(([x, y], i) => i ? g.lineTo(M.x(x), M.y(y)) : g.moveTo(M.x(x), M.y(y))); g.closePath(); g.stroke(); } g.setLineDash([]); }
     g.restore();
   }
   /* ---------- 마우스 ---------- */
@@ -154,7 +196,7 @@
       const r = n.rois[k];
       if (r.type === 'rect') { if (x >= r.x - tl && x <= r.x + r.w + tl && y >= r.y - tl && y <= r.y + r.h + tl) return r; }
       else if (r.type === 'ellipse') { const rx = r.w / 2 + tl, ry = r.h / 2 + tl; if (((x - r.x - r.w / 2) / rx) ** 2 + ((y - r.y - r.h / 2) / ry) ** 2 <= 1) return r; }
-      else if (r.type === 'line') { if (segD(x, y, r.pts[0], r.pts[1]) <= tl) return r; }
+      else if (isLine(r)) { if (r.pts.some((p, i) => i > 0 && segD(x, y, r.pts[i - 1], p) <= tl)) return r; }
       else if (inPoly(r.pts, x, y) || r.pts.some((p, i) => segD(x, y, p, r.pts[(i + 1) % r.pts.length]) <= tl)) return r;
     }
     return null;
@@ -174,7 +216,8 @@
     r.pts = o.pts.map((q, i) => i === D.h ? [r2(p[0]), r2(p[1])] : q);
   }
   function finishPoly() {
-    const d = Q.drawing; if (!d || d.type !== 'poly') return; const p = d.pts.slice(0, -1);
+    const d = Q.drawing; if (!d || (d.type !== 'poly' && d.type !== 'polyline')) return; const p = d.pts.slice(0, -1);
+    if (d.type === 'polyline') { const u = p.filter((q, i) => i === 0 || Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > 1e-6); Q.drawing = null; if (u.length >= 2 && pathLen(u) * AN.v.s >= 3) addRoi(curN(), 'polyline', {pts: u.map(([x, y]) => [r2(x), r2(y)])}); else C.repaint(); return; }
     const uniq = p.filter((q, i) => i === 0 || Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > 1e-6);
     Q.drawing = null; if (uniq.length >= 3 && polyArea(uniq) > 0.5) addRoi(curN(), 'poly', {pts: uniq.map(([x, y]) => [r2(x), r2(y)])}); else C.repaint();
   }
@@ -186,9 +229,9 @@
         const hit = hitRoi(n, x, y, tol(5)); if (hit) { setSel(hit.uid); Q.drag = {kind: 'move', r: hit, x0: x, y0: y, orig: clone(hit)}; return true; }
         if (Q.selRoi) setSel(null); return false;
       }
-      if (Q.tool === 'poly') {
-        if (!Q.drawing) Q.drawing = {type: 'poly', pts: [[x, y], [x, y]]};
-        else { const p = Q.drawing.pts, f = p[0]; if (p.length > 3 && Math.hypot(x - f[0], y - f[1]) * AN.v.s < 9) { finishPoly(); return true; } p[p.length - 1] = [x, y]; p.push([x, y]); }
+      if (Q.tool === 'poly' || Q.tool === 'polyline') {
+        if (!Q.drawing) Q.drawing = {type: Q.tool, pts: [[x, y], [x, y]]};
+        else { const p = Q.drawing.pts, f = p[0]; if (Q.tool === 'poly' && p.length > 3 && Math.hypot(x - f[0], y - f[1]) * AN.v.s < 9) { finishPoly(); return true; } p[p.length - 1] = [x, y]; p.push([x, y]); }
         C.repaint(); return true;
       }
       Q.drawing = {type: Q.tool, x0: x, y0: y, x1: x, y1: y, pts: Q.tool === 'free' ? [[x, y]] : null}; return true;
@@ -198,7 +241,7 @@
       if (Q.drag) { applyDrag(x, y, e.shiftKey); C.repaint(); return true; }
       const d = Q.drawing;
       if (d) {
-        if (d.type === 'poly') d.pts[d.pts.length - 1] = [x, y];
+        if (d.type === 'poly' || d.type === 'polyline') d.pts[d.pts.length - 1] = [x, y];
         else if (d.type === 'free') { const l = d.pts[d.pts.length - 1]; if (Math.hypot(x - l[0], y - l[1]) * AN.v.s >= 2) d.pts.push([x, y]); }
         else if (d.type === 'line') { [d.x1, d.y1] = e.shiftKey ? snapLine(d.x0, d.y0, x, y) : [x, y]; }
         else { d.x1 = x; d.y1 = y; if (e.shiftKey) { const s = Math.max(Math.abs(x - d.x0), Math.abs(y - d.y0)); d.x1 = d.x0 + Math.sign(x - d.x0 || 1) * s; d.y1 = d.y0 + Math.sign(y - d.y0 || 1) * s; } }
@@ -209,7 +252,7 @@
     },
     up(e, x, y) {
       if (Q.drag) { Q.drag = null; changed(); return true; }
-      const d = Q.drawing; if (!d || d.type === 'poly') return !!d;
+      const d = Q.drawing; if (!d || d.type === 'poly' || d.type === 'polyline') return !!d;
       Q.drawing = null; const n = curN(), s = AN.v.s;
       if (d.type === 'free') { if (d.pts.length >= 3 && polyArea(d.pts) * s * s >= 16) addRoi(n, 'free', {pts: simplify(d.pts)}); else C.repaint(); }
       else if (d.type === 'line') { if (Math.hypot(d.x1 - d.x0, d.y1 - d.y0) * s >= 3) addRoi(n, 'line', {pts: [[r2(d.x0), r2(d.y0)], [r2(d.x1), r2(d.y1)]]}); else C.repaint(); }
@@ -217,15 +260,15 @@
       return true;
     },
     dbl(e, x, y) {
-      if (Q.drawing && Q.drawing.type === 'poly') { Q.drawing.pts.pop(); finishPoly(); return true; }
-      const n = curN(); if (Q.tool === 'sel' && n) { const r = hitRoi(n, x, y, tol(5)); if (r) { renameRoi(r); return true; } }
+      if (Q.drawing && (Q.drawing.type === 'poly' || Q.drawing.type === 'polyline')) { Q.drawing.pts.pop(); finishPoly(); return true; }
+      const n = curN(); if (Q.tool === 'sel' && n) { const r = hitRoi(n, x, y, tol(5)); if (r) { renameRoi(r, e.clientX, e.clientY + 12); return true; } }
       return false;
     },
     key(e) {
       const n = curN(); if (!n) return false;
       if (e.key === 'Escape') { if (Q.drawing) { Q.drawing = null; C.repaint(); return true; } if (Q.tool !== 'sel') { setTool('sel'); return true; } if (Q.selRoi) { setSel(null); return true; } return false; }
-      if (e.key === 'Enter' && Q.drawing && Q.drawing.type === 'poly') { finishPoly(); return true; }
-      if (e.key === 'Backspace' && Q.drawing && Q.drawing.type === 'poly') { const p = Q.drawing.pts; if (p.length > 2) p.splice(p.length - 2, 1); else Q.drawing = null; C.repaint(); return true; }
+      if (e.key === 'Enter' && Q.drawing && (Q.drawing.type === 'poly' || Q.drawing.type === 'polyline')) { finishPoly(); return true; }
+      if (e.key === 'Backspace' && Q.drawing && (Q.drawing.type === 'poly' || Q.drawing.type === 'polyline')) { const p = Q.drawing.pts; if (p.length > 2) p.splice(p.length - 2, 1); else Q.drawing = null; C.repaint(); return true; }
       if ((e.key === 'Delete' || e.key === 'Backspace') && Q.selRoi && !Q.drawing) { delRoi(n, Q.selRoi); return true; }
       return false;
     },
@@ -233,11 +276,11 @@
       const n = curN(); if (!n) return false; ensure(n); const r = hitRoi(n, x, y, tol(5)); if (!r) return false;
       setSel(r.uid);
       ctxMenu(e.clientX, e.clientY, [
-        {label: '이름 바꾸기', on: () => renameRoi(r)},
+        {label: '이름 바꾸기', on: () => renameRoi(r, e.clientX, e.clientY)},
         {label: '측정', on: () => measure([n.id])},
-        r.type === 'line' ? {label: '선 프로파일', on: () => profile()} : {label: '히스토그램', on: () => histo()},
-        r.type !== 'line' && {label: 'Stack profile', on: () => zprofile(), disabled: n.meta.dims.z < 2 && n.meta.dims.t < 2},
-        r.type !== 'line' && {label: 'Colocalization', on: () => colocRun([n.id], r), disabled: n.meta.dims.c < 2},
+        isLine(r) ? {label: 'Line profile', on: () => profile(r)} : {label: 'Histogram', on: () => histo()},
+        !isLine(r) && {label: 'Stack profile', on: () => zprofile(), disabled: n.meta.dims.z < 2 && n.meta.dims.t < 2},
+        !isLine(r) && {label: 'Colocalization', on: () => colocRun([n.id], r), disabled: n.meta.dims.c < 2},
         '-', {label: '이 ROI 지우기', on: () => delRoi(n, r.uid)},
       ]);
       return true;
@@ -248,15 +291,16 @@
   function renderRois() {
     const box = $q('#qRois'); box.textContent = ''; const n = curN();
     if (!n) return; ensure(n);
-    if (!n.rois.length) { box.append(el('p', 'note', 'ROI 없음 — 측정·히스토그램·Colocalization은 사진 전체로 함')); return; }
+    if (!n.rois.length) { box.append(el('p', 'note', 'ROI 없음 — 측정·Histogram·Colocalization은 사진 전체로 함')); return; }
     for (const r of n.rois) {
       const row = el('div', 'qroi' + (r.uid === Q.selRoi ? ' on' : '')); row.dataset.uid = r.uid;
       const sw = el('i', 'sw'); sw.style.background = r.col;
-      const nm = el('span', 'nm', r.name); nm.setAttribute('data-noi18n', ''); tip(nm, '더블클릭: 이름 바꾸기');
+      const nm = el('span', 'nm', r.name); nm.setAttribute('data-noi18n', ''); nm.style.color = r.col; tip(nm, '더블클릭·오른쪽 클릭: 이름 바꾸기');
       const ty = el('span', 'ty', TYPE[r.type]); const sz = el('span', 'sz', sizeTxt(r, n)); sz.setAttribute('data-noi18n', '');
       const x = el('button', 'x', '×'); tip(x, '이 ROI 지우기'); x.setAttribute('aria-label', '이 ROI 지우기');
       x.onclick = e => { e.stopPropagation(); delRoi(n, r.uid); };
-      row.onclick = () => setSel(r.uid === Q.selRoi ? null : r.uid); row.ondblclick = () => renameRoi(r);
+      row.onclick = () => setSel(r.uid === Q.selRoi ? null : r.uid); row.ondblclick = e => renameRoi(r, e.clientX - 40, e.clientY + 14);
+      row.oncontextmenu = e => { e.preventDefault(); setSel(r.uid); ctxMenu(e.clientX, e.clientY, [{label: '이름 바꾸기', on: () => renameRoi(r, e.clientX, e.clientY)}, isLine(r) ? {label: 'Line profile', on: () => profile(r)} : {label: 'Histogram', on: () => histo()}, '-', {label: '이 ROI 지우기', on: () => delRoi(n, r.uid)}]); };
       row.append(sw, nm, ty, sz, x); box.append(row);
     }
   }
@@ -266,7 +310,7 @@
     if (!others.length) return toast('목록에서 ROI를 넣을 사진을 Ctrl/⌘으로 함께 고르세요');
     if (!n.rois.length) return toast('이 사진에 ROI가 없음');
     for (const id of others) { const x = node(id); x.rois = n.rois.map(r => ({...clone(r), uid: Q.uid++})); x.roiSeq = n.roiSeq; }
-    C.renderTree(); toast('ROI를 복사함 (사진: ' + others.length + ', ROI: ' + n.rois.length + ')');
+    C.renderTree(); C.commit(); toast('ROI를 복사함 (사진: ' + others.length + ', ROI: ' + n.rois.length + ')');
   };
   $q('#qSaveR').onclick = async () => {
     const n = curN(); if (!n || !n.rois.length) return toast('저장할 ROI가 없음');
@@ -284,13 +328,38 @@
         for (const q of list) {
           if (!q || !TYPE[q.type] || q.type === 'all') continue; const geo = q.pts ? {pts: q.pts.map(([x, y]) => [+x, +y])} : {x: +q.x, y: +q.y, w: +q.w, h: +q.h};
           let nm = String(q.name || 'ROI'), s = 2; while (names.has(nm)) nm = (q.name || 'ROI') + ' (' + s++ + ')'; names.add(nm);
-          n.roiSeq = (n.roiSeq || 0) + 1; n.rois.push({uid: Q.uid++, name: nm, type: q.type, col: /^#[0-9a-f]{6}$/i.test(q.color || '') ? q.color : PAL[(n.roiSeq - 1) % PAL.length], ...geo}); k++;
+          n.rois.push({uid: Q.uid++, name: nm, type: q.type, col: /^#[0-9a-f]{6}$/i.test(q.color || '') ? q.color : freeCol(n), ...geo}); k++;
         }
       } catch (e) { toast(nameOf(p) + ': ' + errMsg(e)); }
     }
-    changed(); if (k) toast('ROI 불러옴: ' + k + '개');
+    renumber(n); changed(); if (k) toast('ROI 불러옴: ' + k + '개');
   }
   $q('#qLoadR').onclick = async () => { const r = await T.dialog.open({multiple: true, title: tr('ROI 불러오기'), defaultPath: lastDir || undefined, filters: [{name: 'ROI (JSON)', extensions: ['json']}]}); if (r) loadRoiFiles(Array.isArray(r) ? r : [r]); };
+
+  /* ---------- AUTO ROI: 부드럽게 → 임계값 → 구멍 메우기 → 크기로 거름 → 바깥 윤곽 ---------- */
+  const autoMSel = mkSel([['otsu', 'Otsu', '밝기 분포를 두 무리로 가장 잘 나누는 값 (흔히 씀)'], ['triangle', 'Triangle', '배경이 넓고 신호가 적을 때 (형광에 알맞음)'], ['li', 'Li', '교차 엔트로피 최소: Otsu보다 낮게 잡혀 약한 신호도 넣음'], ['yen', 'Yen', '최대 상관 기준'], ['isodata', 'IsoData', '두 무리 평균의 가운데 (Ridler–Calvard)']], 'otsu', () => { Q.autoPrev = null; C.repaint(); });
+  $q('#qAmBox').append(autoMSel);
+  function toggleAuto(on) { const box = $q('#qAuto'); on = on ?? box.classList.contains('hide'); box.classList.toggle('hide', !on); $q('#qAutoBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); if (!on) { Q.autoPrev = null; C.repaint(); } else autoUnits(); }
+  function autoUnits() { const n = curN(); for (const u of pane.querySelectorAll('.qau')) u.textContent = n && n.meta.sx > 0 ? '(µm²)' : '(px)'; chanSel('qAc', n, 0); }
+  pane.querySelectorAll('#qAuto [data-ap]').forEach(b => b.onclick = () => {
+    const n = curN(), sx = n && n.meta.sx > 0 ? n.meta.sx : 0, t = b.dataset.ap === 'tissue';
+    $q('#qAs').value = t ? (sx ? Math.min(60, Math.max(4, Math.round(8 / sx))) : 10) : 1;
+    $q('#qAmin').value = t ? (sx ? 10000 : 20000) : (sx ? 15 : 100); $q('#qAmax').value = 0; $q('#qAfill').checked = true; autoMSel.value = t ? 'triangle' : 'otsu'; Q.autoPrev = null; autoRun(false);
+  });
+  for (const id of ['#qAs', '#qAmin', '#qAmax', '#qAfill', '#qAdark', '#qAborder', '#qAc']) $q(id).addEventListener('change', () => { Q.autoPrev = null; C.repaint(); });
+  function autoRun(make) {
+    const n = curN(); if (!n) return;
+    return guard(tr('AUTO ROI 찾는 중…'), async () => {
+      const p = plane(n), o = await aj('autoroi', {id: n.id, ...p, c: +$q('#qAc').value || 0, sm: Math.max(0, +$q('#qAs').value || 0), method: autoMSel.value, dark: $q('#qAdark').checked, fill: $q('#qAfill').checked, border: $q('#qAborder').checked, min: Math.max(0, +$q('#qAmin').value || 0), max: Math.max(0, +$q('#qAmax').value || 0), eps: 0.7, limit: 2000});
+      const info = tr('찾은 영역') + ': ' + o.n + (o.more ? ' (' + tr('ROI로 만들 수 있는 수') + ': ' + o.rois.length + ')' : '') + ' · ' + tr('임계값') + ' ' + nf(o.t, 5);
+      $q('#qAinfo').textContent = info;
+      if (!make) { Q.autoPrev = {img: n.id, rois: o.rois}; C.repaint(); return; }
+      if (!o.rois.length) return toast('찾은 영역이 없음 — 임계값 방법이나 크기를 바꿔 보세요');
+      ensure(n); for (const q of o.rois) addRoi(n, 'poly', {pts: q.pts}, {quiet: true});
+      Q.autoPrev = null; Q.selRoi = null; changed(); toast(tr('AUTO ROI를 만듦') + ': ' + o.rois.length + (o.more ? ' (' + tr('영역이 많아 앞부분만') + ')' : ''));
+    });
+  }
+  $q('#qAprev').onclick = () => autoRun(false); $q('#qAadd').onclick = () => autoRun(true);
 
   /* ---------- 측정 ---------- */
   const plane = n => { const d = n.meta.dims; return {z: Math.min(AN.pos.z, d.z - 1), t: Math.min(AN.pos.t, d.t - 1), m: Math.min(AN.pos.m, d.m - 1)}; };
@@ -320,13 +389,15 @@
   $q('#qMeasAll').onclick = () => { const ids = C.selIds(); if (ids.length < 2) return toast('목록에서 측정할 사진을 Ctrl/⌘으로 함께 고르세요'); measure(ids); };
 
   /* ---------- 선 프로파일 · Stack profile · 히스토그램 ---------- */
-  const closedSel = n => { const s = selRoi(n); return s && s.type !== 'line' ? s : null; };
-  function profile() {
-    const n = curN(); if (!n) return; ensure(n); const s = selRoi(n), r = s && s.type === 'line' ? s : n.rois.find(x => x.type === 'line');
-    if (!r) return toast('직선 ROI를 먼저 그리세요 (ROI 도구의 직선)');
-    return guard(tr('선 프로파일 계산 중…'), async () => {
-      const p = plane(n), o = await aj('profile', {id: n.id, roi: roiJson(r), width: width(), ...p});
-      Q.prof = {img: n.id, imgName: C.fullName(n), roi: r.name, plane: planeTxt(n, p), width: width(), x: o.x, unit: o.unit, len: o.len, series: o.series.map(s => ({name: n.disp.ch[s.c].name, col: n.disp.ch[s.c].col, on: n.disp.ch[s.c].on, y: s.v}))};
+  const closedSel = n => { const s = selRoi(n); return s && !isLine(s) ? s : null; };
+  function profile(only) {
+    const n = curN(); if (!n) return; ensure(n); const s0 = selRoi(n), lines = only ? [only] : isLine(s0) ? [s0] : n.rois.filter(isLine);
+    if (!lines.length) return toast('선 ROI(직선·꺾은선)를 먼저 그리세요');
+    return guard(tr('Line profile 계산 중…'), async () => {
+      const p = plane(n), out = [];
+      for (const r of lines) { const o = await aj('profile', {id: n.id, roi: roiJson(r), width: width(), ...p}); out.push({roi: r.name, col: r.col, x: o.x, unit: o.unit, len: o.len, series: o.series.map(s => ({c: s.c, name: n.disp.ch[s.c].name, col: n.disp.ch[s.c].col, y: s.v, st: s.st}))}); }
+      const old = Q.prof || {};
+      Q.prof = {img: n.id, imgName: C.fullName(n), plane: planeTxt(n, p), width: width(), unit: out[0].unit, lines: out, offR: [], offC: n.disp.ch.map((c, i) => c.on ? -1 : i).filter(i => i >= 0), by: old.by || 'roi', view: old.view || 'graph'};
       showDock('prof');
     });
   }
@@ -343,13 +414,13 @@
   }
   function histo() {
     const n = curN(); if (!n) return; ensure(n); const r = closedSel(n);
-    return guard(tr('히스토그램 계산 중…'), async () => {
+    return guard(tr('Histogram 계산 중…'), async () => {
       const p = plane(n), o = await aj('hist', {id: n.id, roi: r ? roiJson(r) : null, ...p, bins: Math.max(2, Math.round(+$q('#qBins').value || 256)), excl: $q('#qExcl').checked});
       Q.hist = {img: n.id, imgName: C.fullName(n), roi: r ? r.name : '전체', plane: planeTxt(n, p), chans: o.chans.map(s => ({name: n.disp.ch[s.c].name, col: n.disp.ch[s.c].col, on: n.disp.ch[s.c].on, edges: s.edges, counts: s.counts, st: s.stats})), logy: Q.hist ? Q.hist.logy : false};
       showDock('hist');
     });
   }
-  $q('#qProf').onclick = profile; $q('#qZprof').onclick = zprofile; $q('#qHist').onclick = histo;
+  $q('#qProf').onclick = () => profile(); $q('#qZprof').onclick = zprofile; $q('#qHist').onclick = histo;
 
   /* ---------- Colocalization ---------- */
   function chanSel(id, n, def) { const s = $q('#' + id), v = s.value; s.textContent = ''; if (!n) return; n.disp.ch.forEach((c, i) => s.append(new Option((i + 1) + '. ' + c.name, i))); s.value = v !== '' && +v < n.disp.ch.length ? v : String(Math.min(def, n.disp.ch.length - 1)); }
@@ -363,7 +434,7 @@
         const n = node(id); if (!n) continue; ensure(n);
         const a = id === n0.id ? ca : n.disp.ch.findIndex(c => C.chKey(c) === ka), b = id === n0.id ? cb : n.disp.ch.findIndex(c => C.chKey(c) === kb);
         if (a < 0 || b < 0) { skip.push(n.name); continue; }
-        const rs = only ? [only] : n.rois.filter(r => r.type !== 'line'), list = rs.length ? rs : [null], p = plane(n);
+        const rs = only ? [only] : n.rois.filter(r => !isLine(r)), list = rs.length ? rs : [null], p = plane(n);
         for (const r of list) {
           const o = await aj('coloc', {id, roi: r ? roiJson(r) : null, ca: a, cb: b, ...p, stack: stack && n.meta.dims.z > 1, excl: $q('#qCExcl').checked, thr: mode, ta: +$q('#qTa').value || 0, tb: +$q('#qTb').value || 0});
           const nm = r ? r.name : '전체', pl = o.stack ? tr('Z 전체') : planeTxt(n, p), key = [id, nm, a, b, pl, mode].join('|');
@@ -445,10 +516,12 @@
   }
   function lineChart(cv, d, hover) {
     const {g, W, H: Hh} = cctx(cv); const ser = d.series.filter(s => s.y.some(v => v != null)); if (!ser.length || !d.x.length) return;
-    let lo = Infinity, hi = -Infinity; for (const s of ser) for (const v of s.y) if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-    const pad = (hi - lo) * 0.06 || Math.abs(hi) * 0.1 || 1, F = frame(g, W, Hh, [d.x[0], d.x[d.x.length - 1] > d.x[0] ? d.x[d.x.length - 1] : d.x[0] + 1], [lo - pad, hi + pad], {xlab: d.xlab, ylab: d.ylab});
+    const xs = s => s.x || d.x;
+    let lo = Infinity, hi = -Infinity, x0 = Infinity, x1 = -Infinity; for (const s of ser) { for (const v of s.y) if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const sx = xs(s); x0 = Math.min(x0, sx[0]); x1 = Math.max(x1, sx[sx.length - 1]); }
+    const pad = (hi - lo) * 0.06 || Math.abs(hi) * 0.1 || 1, F = frame(g, W, Hh, [x0, x1 > x0 ? x1 : x0 + 1], [lo - pad, hi + pad], {xlab: d.xlab, ylab: d.ylab});
+    if (d.title) { g.font = '600 12px system-ui,sans-serif'; g.fillStyle = d.tcol ? rgb(vis(d.tcol)) : css('--ink'); g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(d.title, F.x0 + 6, F.y0 + 4); }
     g.save(); g.beginPath(); g.rect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); g.clip();
-    for (const s of ser) { g.strokeStyle = rgb(vis(s.col)); g.lineWidth = 1.6; g.beginPath(); let on = false; s.y.forEach((v, i) => { if (v == null) { on = false; return; } const x = F.X(d.x[i]), y = F.Y(v); if (!on) g.moveTo(x, y); else g.lineTo(x, y); on = true; }); g.stroke(); if (d.x.length <= 60) { g.fillStyle = g.strokeStyle; s.y.forEach((v, i) => { if (v != null) { g.beginPath(); g.arc(F.X(d.x[i]), F.Y(v), 2.4, 0, 7); g.fill(); } }); } }
+    for (const s of ser) { const sx = xs(s); g.strokeStyle = rgb(vis(s.col)); g.lineWidth = 1.6; g.setLineDash(s.dash ? [6, 4] : []); g.beginPath(); let on = false; s.y.forEach((v, i) => { if (v == null) { on = false; return; } const x = F.X(sx[i]), y = F.Y(v); if (!on) g.moveTo(x, y); else g.lineTo(x, y); on = true; }); g.stroke(); g.setLineDash([]); if (d.x.length <= 60) { g.fillStyle = g.strokeStyle; s.y.forEach((v, i) => { if (v != null) { g.beginPath(); g.arc(F.X(d.x[i]), F.Y(v), 2.4, 0, 7); g.fill(); } }); } }
     g.restore(); legend(g, F, ser);
     if (hover != null && d.x[hover] != null) { const x = F.X(d.x[hover]); g.strokeStyle = css('--acc'); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x, F.y0); g.lineTo(x, F.y1); g.stroke(); g.setLineDash([]); g.font = '11.5px system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = css('--ink'); g.fillText(nf(d.x[hover], 4) + ' ' + (d.xu || '') + ' · ' + ser.map(s => s.name + ' ' + nf(s.y[hover], 5)).join(' · '), F.x0 + 6, F.y0 + 4); }
     cv._F = {F, x: d.x};
@@ -508,7 +581,7 @@
     {k: 'area', l: '면적', tip: 'µm² (화소 크기를 모르면 px)', f: r => r.area}, {k: 'len', l: '길이', tip: '직선 ROI: µm (모르면 px)'}, {k: 'mean', l: '평균'}, {k: 'sd', l: 'SD'}, {k: 'min', l: '최소'}, {k: 'max', l: '최대'}, {k: 'median', l: '중앙값'}, {k: 'sum', l: '합', tip: 'RawIntDen', d: 6}, {k: 'n', l: '화소 수', tip: '계산에 쓴 화소 수'}, {k: 'nsat', l: '포화', tip: 'ROI 안 포화 화소 수 (포화 화소 제외를 켜면 계산에서 뺌)'}];
   const CCOL = () => [
     {k: 'imgName', l: '사진', t: 1}, {k: 'group', l: '그룹', t: 1, f: r => (node(r.img) || {}).group ?? r.group}, {k: 'roi', l: 'ROI', t: 1, f: r => r.roi === '전체' ? tr('사진 전체') : r.roi}, {k: 'chA', l: '채널 A', t: 1}, {k: 'chB', l: '채널 B', t: 1}, {k: 'plane', l: '면', t: 1},
-    {k: 'pearson', l: 'Pearson'}, {k: 'm1', l: 'M1', tip: 'Manders M1'}, {k: 'm2', l: 'M2', tip: 'Manders M2'}, {k: 'moc', l: 'Overlap', tip: 'Manders overlap coefficient'}, {k: 'rate', l: 'Coloc. rate (%)', tip: '겹친 면적 ÷ 전경 면적 × 100'},
+    {k: 'pearson', l: 'Pearson', tip: 'Pearson 상관계수 (−1~1): 두 채널 밝기가 화소마다 함께 오르내리는 정도. 임계값과 상관없이 ROI의 모든 화소로 계산'}, {k: 'm1', l: 'M1', tip: 'Manders M1 (0~1): A 신호의 합 중에서 B가 임계값보다 큰 곳에 있는 비율'}, {k: 'm2', l: 'M2', tip: 'Manders M2 (0~1): B 신호의 합 중에서 A가 임계값보다 큰 곳에 있는 비율'}, {k: 'moc', l: 'Overlap', tip: 'Manders overlap coefficient (0~1): ΣAB / √(ΣA²·ΣB²). 밝기 비율에 덜 민감'}, {k: 'rate', l: 'Coloc. rate (%)', tip: 'Colocalization rate: 겹친 면적 ÷ 전경 면적 × 100. 전경 = 한 채널이라도 임계값보다 큰 곳'},
     {k: 'ta', l: '임계값 A', d: 5}, {k: 'tb', l: '임계값 B', d: 5}, {k: 'areaColoc', l: '겹친 면적', tip: '두 채널 모두 임계값보다 큰 곳'}, {k: 'areaFg', l: '전경 면적', tip: '한 채널이라도 임계값보다 큰 곳'}, {k: 'areaRoi', l: 'ROI 면적'}, {k: 'areaUnit', l: '단위', t: 1}, {k: 'n', l: '화소 수'}, {k: 'nexcl', l: '뺀 포화 화소'}];
   function sortRows(rows, cols) {
     const ord = new Map(C.allIds().map((id, i) => [id, i]));
@@ -541,9 +614,11 @@
       const s = el('select'); s.append(new Option(tr('사진·ROI 순'), 'roi'), new Option(tr('채널 순'), 'ch')); s.value = Q.sort; s.onchange = () => { Q.sort = s.value; Q.sortCol = null; renderDock(); }; tip(s, '표 정렬 (열 이름을 눌러도 정렬됨)'); O.append(s);
       if (!Q.meas.length) return empty('ROI를 그리고(없으면 사진 전체) 왼쪽 ‘측정’을 누르면 ROI·채널마다 값이 여기에 쌓임');
       const cols = MCOL(); B.append(table(cols, sortRows(Q.meas, cols), {sort: setSort, click: goRow, cls: r => r.img === AN.cur ? 'cur' : ''}));
-    } else if (Q.dt === 'prof' || Q.dt === 'zprof') {
-      const P = Q.dt === 'prof' ? Q.prof : Q.zprof;
-      if (!P) return empty(Q.dt === 'prof' ? '직선 ROI를 그리고 ‘선 프로파일’을 누름' : 'ROI를 고르고(없으면 사진 전체) ‘Stack profile’을 누름');
+    } else if (Q.dt === 'prof') {
+      renderProf(B, O, empty);
+    } else if (Q.dt === 'zprof') {
+      const P = Q.zprof;
+      if (!P) return empty('ROI를 고르고(없으면 사진 전체) ‘Stack profile’을 누름');
       const xl = Q.dt === 'prof' ? tr('선 위 거리') + ' (' + P.unit + ')' : (P.axis === 't' ? tr('시간') : 'Z') + ' (' + P.unit + ')';
       const d = {x: P.x, series: P.series, xlab: xl, ylab: Q.dt === 'prof' ? tr('값') : tr('ROI 평균'), xu: P.unit};
       const info = el('div', 'dkinfo'); info.setAttribute('data-noi18n', ''); info.textContent = P.imgName + ' · ' + (P.roi === '전체' ? tr('사진 전체') : P.roi) + (P.plane ? ' · ' + P.plane : '') + (Q.dt === 'prof' ? ' · ' + tr('굵기') + ' ' + P.width + ' px · ' + tr('길이') + ' ' + nf(P.len, 4) + ' ' + P.unit : '');
@@ -555,14 +630,14 @@
       cv.onmouseleave = () => lineChart(cv, d, null);
       B.append(cv.parentNode.parentNode);
     } else if (Q.dt === 'hist') {
-      const P = Q.hist; if (!P) return empty('ROI를 고르고(없으면 사진 전체) ‘히스토그램’을 누름');
-      const lg = el('label', 'chk'); const c = el('input'); c.type = 'checkbox'; c.checked = !!P.logy; c.onchange = () => { P.logy = c.checked; renderDock(); }; lg.append(c, el('span', '', tr('세로축 로그'))); O.append(lg);
+      const P = Q.hist; if (!P) return empty('ROI를 고르고(없으면 사진 전체) ‘Histogram’을 누름');
+      const lg = el('label', 'chk'); const c = el('input'); c.type = 'checkbox'; c.checked = !!P.logy; c.onchange = () => { P.logy = c.checked; renderDock(); }; lg.append(c, el('span', '', tr('세로축 log'))); O.append(lg);
       const info = el('div', 'dkinfo'); info.setAttribute('data-noi18n', ''); info.textContent = P.imgName + ' · ' + (P.roi === '전체' ? tr('사진 전체') : P.roi) + ' · ' + P.plane;
       const cols = [{k: 'name', l: '채널', t: 1}, {k: 'n', l: '화소 수'}, {k: 'mean', l: '평균'}, {k: 'sd', l: 'SD'}, {k: 'min', l: '최소'}, {k: 'max', l: '최대'}, {k: 'median', l: '중앙값'}, {k: 'nsat', l: '포화'}];
       const side = el('div'); side.append(info, table(cols, P.chans.map(c => ({name: c.name, ...c.st}))));
       const {w} = chartBox(cv => histChart(cv, P), side); B.append(w);
     } else if (Q.dt === 'coloc') {
-      if (!Q.coloc.length) return empty('채널 A·B를 고르고 ‘계산’을 누르면 ROI마다(없으면 사진 전체) 결과와 산점도가 나옴');
+      if (!Q.coloc.length) return empty('채널 A·B를 고르고 ‘계산’을 누르면 ROI마다(없으면 사진 전체) 결과와 Scatter plot이 나옴');
       const w = el('div', 'dkrow'); const cb = el('div', 'dkchart sq'), cv = el('canvas'); cb.append(cv); const s = el('div', 'dkside wide'); const cols = CCOL();
       if (Q.scat) s.append(scatterInfo(Q.scat));
       s.append(table(cols, sortRows(Q.coloc, cols), {sort: setSort, click: async r => { await goRow(r); }, cls: r => Q.scat && r.key === Q.scat.row.key ? 'cur' : ''}));
@@ -576,6 +651,42 @@
       const {w} = chartBox(cv => barChart(cv, G), side); w.lastChild.classList.add('grp'); B.append(w);
     }
   }
+  // LAS X처럼: ROI별(ROI마다 그래프, 채널은 색) · 채널별(채널마다 그래프, ROI는 ROI 색) · 한 그래프에 모두. 통계 표는 ROI마다
+  const STATS = [['n', '선 위 화소 수', 0], ['len', '선 길이', 1], ['mean', '평균'], ['var', '분산'], ['sd', 'SD'], ['adev', '평균 편차', 0, 'Average deviation: 평균과의 차이(절댓값)의 평균'], ['max', '최대'], ['posMax', '최대 위치', 1, '선 시작부터의 거리'], ['min', '최소'], ['posMin', '최소 위치', 1, '선 시작부터의 거리'], ['com', '세기 무게중심 위치', 1, 'Center of mass: 값으로 가중한 평균 위치 (선 시작부터)']];
+  function profUnit(P) { const mx = Math.max(...P.lines.map(l => l.len)); return P.unit === 'µm' && mx > 2000 ? ['mm', 1e-3] : [P.unit, 1]; }
+  function renderProf(B, O, empty) {
+    const P = Q.prof; if (!P) return empty('선 ROI(직선·꺾은선)를 그리고 ‘Line profile’을 누름');
+    const vs = el('select'); vs.append(new Option(tr('그래프'), 'graph'), new Option(tr('통계'), 'stat')); vs.value = P.view; vs.onchange = () => { P.view = vs.value; renderDock(); }; O.append(vs);
+    const bs = el('select'); bs.append(new Option(tr('ROI별'), 'roi'), new Option(tr('채널별'), 'ch'), new Option(tr('한 그래프에 모두'), 'all')); bs.value = P.by; bs.onchange = () => { P.by = bs.value; renderDock(); }; tip(bs, '그래프 나누기: ROI마다 · 채널마다 · 하나로'); if (P.view === 'graph') O.append(bs);
+    const [u, k] = profUnit(P), chs = P.lines[0].series.map(s => ({c: s.c, name: s.name, col: s.col}));
+    const onR = P.lines.filter(l => !P.offR.includes(l.roi)), onC = chs.filter(c => !P.offC.includes(c.c));
+    const w = el('div', 'dkrow'), main = el('div', 'dkcharts'), side = el('div', 'dkside');
+    const pick = el('div', 'dkpick'); pick.append(el('b', '', tr('ROI')));
+    for (const l of P.lines) { const lb = el('label', 'chk'), c = el('input'); c.type = 'checkbox'; c.checked = !P.offR.includes(l.roi); c.onchange = () => { P.offR = c.checked ? P.offR.filter(x => x !== l.roi) : [...P.offR, l.roi]; renderDock(); }; const t = el('span', '', l.roi); t.style.color = l.col; t.setAttribute('data-noi18n', ''); lb.append(c, t); pick.append(lb); }
+    pick.append(el('b', '', tr('채널')));
+    for (const ch of chs) { const lb = el('label', 'chk'), c = el('input'); c.type = 'checkbox'; c.checked = !P.offC.includes(ch.c); c.onchange = () => { P.offC = c.checked ? P.offC.filter(x => x !== ch.c) : [...P.offC, ch.c]; renderDock(); }; const t = el('span', '', ch.name); t.setAttribute('data-noi18n', ''); const sw = el('i', 'sw'); sw.style.background = rgb(ch.col); lb.append(c, sw, t); pick.append(lb); }
+    const info = el('div', 'dkinfo'); info.setAttribute('data-noi18n', ''); info.textContent = P.imgName + (P.plane && P.plane !== '-' ? ' · ' + P.plane : '') + ' · ' + tr('굵기') + ' ' + P.width + ' px';
+    side.append(info, pick);
+    if (P.view === 'stat') {
+      for (const l of onR) {
+        const h = el('div', 'dkst'); const t = el('div', 'dkstt', l.roi); t.style.color = l.col; t.setAttribute('data-noi18n', ''); h.append(t);
+        const cols = [{k: 'item', l: l.roi, t: 1}, ...onC.map(ch => ({k: 'c' + ch.c, l: ch.name}))];
+        const rows = STATS.map(([key, lab, isPos, tp]) => { const r = {item: tr(lab) + (isPos ? ' (' + u + ')' : '')}; for (const ch of onC) { const s = l.series.find(x => x.c === ch.c); const v = s && s.st ? s.st[key] : null; r['c' + ch.c] = v == null ? null : isPos ? v * k : v; } return r; });
+        const tb = table(cols, rows); STATS.forEach((st, i) => { if (st[3]) tip(tb.rows[i + 1].cells[0], st[3]); }); h.append(tb); main.append(h);
+      }
+      if (!onR.length || !onC.length) main.append(el('p', 'note', '오른쪽에서 ROI와 채널을 고르세요'));
+      w.append(main, side); B.append(w); return;
+    }
+    const charts = [];
+    if (P.by === 'roi') for (const l of onR) charts.push({title: l.roi, tcol: hexRgb(l.col), series: l.series.filter(s => !P.offC.includes(s.c)).map(s => ({name: s.name, col: s.col, y: s.y, x: l.x.map(v => v * k)}))});
+    else if (P.by === 'ch') for (const ch of onC) charts.push({title: ch.name, tcol: ch.col, series: onR.map(l => { const s = l.series.find(x => x.c === ch.c); return {name: l.roi, col: hexRgb(l.col), y: s.y, x: l.x.map(v => v * k)}; })});
+    else charts.push({title: '', series: onR.flatMap((l, li) => l.series.filter(s => !P.offC.includes(s.c)).map(s => ({name: l.roi + ' · ' + s.name, col: s.col, dash: li % 2 === 1, y: s.y, x: l.x.map(v => v * k)})))});
+    const xl = tr('선 위 거리') + ' (' + u + ')';
+    for (const c of charts) { const box = el('div', 'dkchart pc'), cv = el('canvas'); box.append(cv); main.append(box); const d = {x: c.series.length ? c.series[0].x : [0], series: c.series, xlab: xl, ylab: tr('값'), title: c.title, tcol: c.tcol}; requestAnimationFrame(() => lineChart(cv, d, null)); }
+    if (!charts.length) main.append(el('p', 'note', '오른쪽에서 ROI와 채널을 고르세요'));
+    w.append(main, side); B.append(w);
+  }
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(String(h).slice(i, i + 2), 16) || 0);
   function groupInfo(G) {
     const t = G.test === 'ttest' ? "Student's t-test (" + tr('양측, 대조군과 1:1') + ')' : 'ANOVA + Dunnett (' + tr('양측') + ')';
     const a = G.res.anova && G.res.anova.F != null ? ' · ANOVA F(' + G.res.anova.df1 + ', ' + G.res.anova.df2 + ') = ' + nf(G.res.anova.F, 4) + ', p = ' + pfmt(G.res.anova.p) : '';
@@ -587,20 +698,22 @@
   function sheet(k) {
     const T_ = s => tr(s);
     if (k === 'meas' && Q.meas.length) { const cols = MCOL(); return [cols.map(c => T_(c.l) + (c.k === 'area' ? ' (' + (Q.meas[0].unit === 'µm' ? 'µm²' : 'px') + ')' : '')), ...sortRows(Q.meas, cols).map(r => cols.map(c => c.f ? c.f(r) : r[c.k]))]; }
-    if ((k === 'prof' || k === 'zprof') && Q[k]) { const P = Q[k]; return [[(k === 'prof' ? T_('선 위 거리') : P.axis === 't' ? T_('시간') : 'Z') + ' (' + P.unit + ')', ...P.series.map(s => s.name)], ...P.x.map((x, i) => [x, ...P.series.map(s => s.y[i])]), [], [T_('사진'), P.imgName], ['ROI', P.roi === '전체' ? T_('사진 전체') : P.roi]]; }
+    if (k === 'prof' && Q.prof) { const P = Q.prof, chs = P.lines[0].series; const out = [['ROI', T_('선 위 거리') + ' (' + P.unit + ')', ...chs.map(s => s.name)]]; for (const l of P.lines) l.x.forEach((x, i) => out.push([l.roi, x, ...l.series.map(s => s.y[i])])); out.push([], [T_('사진'), P.imgName], [T_('굵기') + ' (px)', P.width]); return out; }
+    if (k === 'pstat' && Q.prof) { const P = Q.prof, chs = P.lines[0].series; const out = [['ROI', T_('항목'), ...chs.map(s => s.name)]]; for (const l of P.lines) for (const [key, lab, isPos] of STATS) out.push([l.roi, T_(lab) + (isPos ? ' (' + P.unit + ')' : ''), ...l.series.map(s => s.st ? s.st[key] : null)]); return out; }
+    if (k === 'zprof' && Q[k]) { const P = Q[k]; return [[(k === 'prof' ? T_('선 위 거리') : P.axis === 't' ? T_('시간') : 'Z') + ' (' + P.unit + ')', ...P.series.map(s => s.name)], ...P.x.map((x, i) => [x, ...P.series.map(s => s.y[i])]), [], [T_('사진'), P.imgName], ['ROI', P.roi === '전체' ? T_('사진 전체') : P.roi]]; }
     if (k === 'hist' && Q.hist) { const out = [[T_('채널'), T_('구간 시작'), T_('구간 끝'), T_('화소 수')]]; for (const c of Q.hist.chans) c.counts.forEach((v, i) => out.push([c.name, c.edges[i], c.edges[i + 1], v])); return out; }
     if (k === 'coloc' && Q.coloc.length) { const cols = CCOL(); return [cols.map(c => T_(c.l)), ...sortRows(Q.coloc, cols).map(r => cols.map(c => c.f ? c.f(r) : r[c.k]))]; }
     if (k === 'group' && Q.group) { const G = Q.group, r = G.res; return [[T_('그룹'), 'n', T_('평균'), 'SD', 'SEM', 'p', T_('표기'), T_('값')], ...G.names.map((nm, i) => { const g = r.groups[i], c = r.comps.find(x => x.g === i); return [nm, g.n, g.mean, g.sd, g.sem, i === G.ctl ? '' : c ? c.p : '', i === G.ctl ? T_('대조군') : c ? MARK(c.p) : '-', G.vals[i].join('; ')]; }), [], [groupInfo(G)]]; }
     return null;
   }
-  const SHEETS = [['meas', '측정'], ['prof', '선 프로파일'], ['zprof', 'Stack profile'], ['hist', '히스토그램'], ['coloc', 'Colocalization'], ['group', '그룹 비교']];
+  const SHEETS = [['meas', '측정'], ['prof', 'Line profile'], ['pstat', 'Line profile 통계'], ['zprof', 'Stack profile'], ['hist', 'Histogram'], ['coloc', 'Colocalization'], ['group', '그룹 비교']];
   const csvCell = v => { if (v == null || (typeof v === 'number' && !isFinite(v))) return ''; const s = String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   async function saveBytes(name, ext, bytes, fname) {
     const p = await T.dialog.save({title: tr(name), defaultPath: joinP(outDir || lastDir || '', fname), filters: [{name: ext.toUpperCase(), extensions: [ext]}]}); if (!p) return null;
     await T.fs.writeFile(p, bytes); return p;
   }
   $q('#dkCsv').onclick = async () => {
-    const rows = sheet(Q.dt); if (!rows) return toast('저장할 결과가 없음');
+    const rows = sheet(Q.dt === 'prof' && Q.prof && Q.prof.view === 'stat' ? 'pstat' : Q.dt); if (!rows) return toast('저장할 결과가 없음');
     const txt = '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n', nm = (SHEETS.find(s => s[0] === Q.dt) || [0, 'result'])[1];
     try { const p = await saveBytes('CSV로 저장', 'csv', new TextEncoder().encode(txt), C.safeName(tr(nm)) + '.csv'); if (p) toast('저장함: ' + p); } catch (e) { toast(errMsg(e)); }
   };
@@ -643,20 +756,24 @@
   function refreshPane() {
     const n = curN(); const d = n ? n.meta.dims : {z: 1, t: 1, c: 1};
     $q('#qAxisRow').classList.toggle('hide', !(d.z > 1 && d.t > 1)); $q('#qRangeRow').classList.toggle('hide', !(d.z > 1));
-    chanSel('qCa', n, 0); chanSel('qCb', n, 1); renderRois(); renderGroupForm();
+    chanSel('qCa', n, 0); chanSel('qCb', n, 1); renderRois(); renderGroupForm(); roiInfo(); if (!$q('#qAuto').classList.contains('hide')) autoUnits(); if (Q.autoPrev && (!n || Q.autoPrev.img !== n.id)) Q.autoPrev = null;
     pane.querySelectorAll('button').forEach(b => { if (!b.closest('.qtools')) b.disabled = !n; });
   }
   window.__anaQ = {
     overlay, down: H.down, move: H.move, up: H.up, dbl: H.dbl, key: H.key, ctx: H.ctx,
     onSelect(n) { Q.drawing = null; Q.drag = null; if (n && !(n.rois || []).some(r => r.uid === Q.selRoi)) Q.selRoi = null; refreshPane(); if (C.atab() === 'quant') renderDock(); },
     onTab(t) { const on = t === 'quant'; dock.classList.toggle('hide', !on); dock.classList.toggle('min', !Q.open); cursor(); if (!on) { Q.drawing = null; C.wrapA.dataset.qc = ''; } else { refreshPane(); renderDock(); } window.dispatchEvent(new Event('resize')); },
-    onRemove() { renderGroupForm(); },
+    onRemove() { renderGroupForm(); renderRois(); roiInfo(); },
+    pickRoi(k) { const n = curN(); if (!n) return; ensure(n); const r = n.rois[k]; if (r) setSel(r.uid); },
+    renameRoiAt(k) { const n = curN(); if (!n) return; ensure(n); const r = n.rois[k]; if (r) renameRoi(r); },
+    delRoiAt(k) { const n = curN(); if (!n) return; ensure(n); const r = n.rois[k]; if (r) delRoi(n, r.uid); },
+    rois: n => (ensure(n), n.rois), roiJson,
     onGroups() { renderGroupForm(); if (C.atab() === 'quant' && (Q.dt === 'meas' || Q.dt === 'coloc')) renderDock(); },
     onPlane() {}, onProg() {}, onBusy(on) { C.sec.classList.toggle('qbusy', !!on); },
     drop(ps) { if (ps.length && ps.every(p => /\.json$/i.test(p))) { loadRoiFiles(ps); return true; } return false; },
     save(keyOf) { const m = r => ({...r, img: keyOf.get(r.img) || 0}); return {meas: Q.meas.map(m), coloc: Q.coloc.map(m)}; },
     load(q, idOf) { Q.meas = []; Q.coloc = []; Q.scat = null; Q.prof = Q.zprof = Q.hist = Q.group = null; if (q) { const m = r => ({...r, img: idOf.get(r.img) || 0, key: String(r.key || '').replace(/^\d+/, idOf.get(r.img) || 0)}); Q.meas = (q.meas || []).map(m); Q.coloc = (q.coloc || []).map(m); } renderGroupForm(); },
   };
-  window.__quant = {Q, measure, profile, zprofile, histo, colocRun, groupRun, setTool, addRoi, xlsx, sheet, loadRoiFiles, renderDock, thrSel, rangeSel, gsrcSel, gunitSel, gtestSel, gmet: () => gmetSel};
+  window.__quant = {Q, measure, profile, zprofile, histo, colocRun, groupRun, setTool, addRoi, delRoi, renumber, renameRoi, closeRn, autoRun, toggleAuto, autoMSel, xlsx, sheet, loadRoiFiles, renderDock, thrSel, rangeSel, gsrcSel, gunitSel, gtestSel, gmet: () => gmetSel};
   setTool('sel'); renderGroupForm(); refreshPane(); dock.classList.toggle('min', !Q.open); $q('#dkMin').textContent = Q.open ? '▾' : '▴';
 })();
