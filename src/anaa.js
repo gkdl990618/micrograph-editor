@@ -45,7 +45,7 @@
     [10, '측정표', '객체마다·요약 측정'], [11, '설정 저장·리포트', '설정 파일, 여러 사진에 적용, Excel 리포트'],
   ];
   const pane = $a('#aAnal');
-  pane.innerHTML = '<div class="sghead" id="sgHead"></div><div class="sgsteps" id="sgSteps"></div><p class="note sgmsg" id="sgMsg" data-noi18n></p>';
+  pane.innerHTML = '<div class="sgtop"><div class="sghead" id="sgHead"></div><button class="sghelpb" id="sgHelpBtn" aria-label="분석 사용 설명서" data-tip="분석 사용 설명서: 쓰는 순서와 설정마다 설명">?</button></div><div class="sgsteps" id="sgSteps"></div><p class="note sgmsg" id="sgMsg" data-noi18n></p>';
   const dock = $a('#aDock2');
   dock.innerHTML = `<div class="dkgrip" id="sgGrip" data-tip="끌어서 높이 바꾸기"></div>
     <div class="dkh"><div class="dktabs" role="tablist"><button data-dt="obj">객체</button><button data-dt="sum">요약</button><button data-dt="par">부모 객체</button><button data-dt="img">사진별 요약</button></div>

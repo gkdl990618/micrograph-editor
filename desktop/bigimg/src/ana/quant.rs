@@ -15,12 +15,14 @@ pub enum Shape {
     Rect { x: f64, y: f64, w: f64, h: f64 },
     Ellipse { x: f64, y: f64, w: f64, h: f64 },
     Poly(Vec<(f64, f64)>),
+    /// 여러 조각으로 된 ROI (합친 ROI): 조각마다 닫힌 다각형, 마스크는 조각들의 합
+    Multi(Vec<Vec<(f64, f64)>>),
     /// 직선(점 2개) · 꺾은선(점 여러 개)
     Line(Vec<(f64, f64)>),
 }
 
 impl Shape {
-    /// {"type": "rect"|"ellipse", x, y, w, h} · {"type": "poly"|"free", pts} · {"type": "line", pts: [[x0,y0],[x1,y1]]} · 없음 = 사진 전체
+    /// {"type": "rect"|"ellipse", x, y, w, h} · {"type": "poly"|"free", pts} · {"type": "multi", parts: [pts, …]} · {"type": "line", pts: [[x0,y0],[x1,y1]]} · 없음 = 사진 전체
     pub fn parse(v: Option<&Value>) -> Result<Shape, Error> {
         let v = match v {
             None | Some(Value::Null) => return Ok(Shape::All),
@@ -28,18 +30,7 @@ impl Shape {
         };
         let t = v.get("type").and_then(|x| x.as_str()).unwrap_or("all");
         let f = |k: &str| v.get(k).and_then(|x| x.as_f64()).unwrap_or(0.0);
-        let pts: Vec<(f64, f64)> = v
-            .get("pts")
-            .and_then(|x| x.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|p| {
-                        let p = p.as_array()?;
-                        Some((p.first()?.as_f64()?, p.get(1)?.as_f64()?))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let pts: Vec<(f64, f64)> = v.get("pts").map(pts_of).unwrap_or_default();
         match t {
             "all" => Ok(Shape::All),
             "rect" => Ok(Shape::Rect { x: f("x"), y: f("y"), w: f("w").max(0.0), h: f("h").max(0.0) }),
@@ -49,6 +40,14 @@ impl Shape {
                     Ok(Shape::Poly(pts))
                 } else {
                     Err(Error::msg("다각형 ROI의 점이 3개보다 적음"))
+                }
+            }
+            "multi" => {
+                let parts: Vec<Vec<(f64, f64)>> = v.get("parts").and_then(|x| x.as_array()).map(|a| a.iter().map(pts_of).filter(|p| p.len() >= 3).collect()).unwrap_or_default();
+                if parts.is_empty() {
+                    Err(Error::msg("합친 ROI에 조각이 없음"))
+                } else {
+                    Ok(Shape::Multi(parts))
                 }
             }
             "line" | "polyline" => {
@@ -70,6 +69,31 @@ impl Shape {
     pub fn is_line(&self) -> bool {
         matches!(self, Shape::Line(_))
     }
+    /// 좌표를 1/f로 줄인 모양 (큰 ROI를 줄인 격자에서 다룰 때)
+    pub fn scaled(&self, f: f64) -> Shape {
+        let sc = |p: &Vec<(f64, f64)>| p.iter().map(|&(x, y)| (x / f, y / f)).collect::<Vec<_>>();
+        match self {
+            Shape::All => Shape::All,
+            Shape::Rect { x, y, w, h } => Shape::Rect { x: x / f, y: y / f, w: w / f, h: h / f },
+            Shape::Ellipse { x, y, w, h } => Shape::Ellipse { x: x / f, y: y / f, w: w / f, h: h / f },
+            Shape::Poly(p) => Shape::Poly(sc(p)),
+            Shape::Multi(ps) => Shape::Multi(ps.iter().map(sc).collect()),
+            Shape::Line(p) => Shape::Line(sc(p)),
+        }
+    }
+}
+
+fn pts_of(v: &Value) -> Vec<(f64, f64)> {
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|p| {
+                    let p = p.as_array()?;
+                    Some((p.first()?.as_f64()?, p.get(1)?.as_f64()?))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// ROI의 둘레 상자(x0, y0, w, h)와 상자 안 화소마다 포함 여부 (full = 상자 전체)
@@ -131,45 +155,57 @@ pub fn mask(s: &Shape, iw: usize, ih: usize) -> Mask {
             }
             Mask { x0: i0, y0: j0, w: bw, h: bh, full: false, m }
         }
-        Shape::Poly(pts) => {
-            let (mut xa, mut xb, mut ya, mut yb) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
-            for &(x, y) in pts {
-                xa = xa.min(x);
-                xb = xb.max(x);
-                ya = ya.min(y);
-                yb = yb.max(y);
-            }
-            let (i0, i1) = span(xa, xb + 1.0, iw);
-            let (j0, j1) = span(ya, yb + 1.0, ih);
-            let (bw, bh) = (i1 - i0, j1 - j0);
-            let mut m = vec![0u8; bw * bh];
-            let np = pts.len();
-            let mut xs: Vec<f64> = Vec::new();
-            for j in 0..bh {
-                let yc = (j0 + j) as f64 + 0.5;
-                xs.clear();
-                for k in 0..np {
-                    let (x1, y1) = pts[k];
-                    let (x2, y2) = pts[(k + 1) % np];
-                    // 반열린 규칙: 아래쪽 끝은 넣고 위쪽 끝은 뺌 (꼭짓점을 두 번 세지 않음)
-                    if (y1 <= yc && y2 > yc) || (y2 <= yc && y1 > yc) {
-                        xs.push(x1 + (yc - y1) * (x2 - x1) / (y2 - y1));
-                    }
+        Shape::Poly(pts) => rings_mask(std::slice::from_ref(pts), iw, ih),
+        Shape::Multi(ps) => rings_mask(ps, iw, ih),
+    }
+}
+
+/// 닫힌 다각형 여러 개의 합 (화소 가운데가 어느 한 다각형 안에 들면 넣음)
+fn rings_mask(rings: &[Vec<(f64, f64)>], iw: usize, ih: usize) -> Mask {
+    let (mut xa, mut xb, mut ya, mut yb) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+    for &(x, y) in rings.iter().flatten() {
+        xa = xa.min(x);
+        xb = xb.max(x);
+        ya = ya.min(y);
+        yb = yb.max(y);
+    }
+    if xa > xb {
+        return Mask { x0: 0, y0: 0, w: 0, h: 0, full: false, m: vec![] };
+    }
+    let (i0, i1) = span(xa, xb + 1.0, iw);
+    let (j0, j1) = span(ya, yb + 1.0, ih);
+    let (bw, bh) = (i1 - i0, j1 - j0);
+    let mut m = vec![0u8; bw * bh];
+    let mut xs: Vec<f64> = Vec::new();
+    for pts in rings {
+        let np = pts.len();
+        if np < 3 {
+            continue;
+        }
+        for j in 0..bh {
+            let yc = (j0 + j) as f64 + 0.5;
+            xs.clear();
+            for k in 0..np {
+                let (x1, y1) = pts[k];
+                let (x2, y2) = pts[(k + 1) % np];
+                // 반열린 규칙: 아래쪽 끝은 넣고 위쪽 끝은 뺌 (꼭짓점을 두 번 세지 않음)
+                if (y1 <= yc && y2 > yc) || (y2 <= yc && y1 > yc) {
+                    xs.push(x1 + (yc - y1) * (x2 - x1) / (y2 - y1));
                 }
-                xs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-                for pr in xs.chunks(2) {
-                    if pr.len() < 2 {
-                        break;
-                    }
-                    let (a0, a1) = span(pr[0], pr[1], iw);
-                    for i in a0.max(i0)..a1.min(i1) {
-                        m[j * bw + (i - i0)] = 1;
-                    }
+            }
+            xs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            for pr in xs.chunks(2) {
+                if pr.len() < 2 {
+                    break;
+                }
+                let (a0, a1) = span(pr[0], pr[1], iw);
+                for i in a0.max(i0)..a1.min(i1) {
+                    m[j * bw + (i - i0)] = 1;
                 }
             }
-            Mask { x0: i0, y0: j0, w: bw, h: bh, full: false, m }
         }
     }
+    Mask { x0: i0, y0: j0, w: bw, h: bh, full: false, m }
 }
 
 /// ROI 안 값 통계 (포화 화소 빼기 선택)

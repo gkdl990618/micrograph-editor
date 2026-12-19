@@ -32,7 +32,7 @@ ART_SEARCH = ('<meta name="claude:search" content="현미경 사진(TEM·SEM 등
 
 
 # 분석 작업 공간(.lif 등 다차원 사진 처리)은 데스크톱 앱에만 넣음 (계산은 앱의 Rust 엔진)
-ANA_JS = "\n".join((ROOT / "src" / f).read_text(encoding="utf-8") for f in ("ana.js", "anaq.js", "anaa.js"))   # 정량(Quantify)은 anaq.js, 분석(Analysis)은 anaa.js
+ANA_JS = "\n".join((ROOT / "src" / f).read_text(encoding="utf-8") for f in ("ana.js", "anaq.js", "anaa.js", "anah.js"))   # 정량(Quantify)은 anaq.js, 분석(Analysis)은 anaa.js
 ANA_CSS = (ROOT / "src" / "ana.css").read_text(encoding="utf-8")
 
 

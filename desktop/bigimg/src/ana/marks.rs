@@ -14,22 +14,24 @@ fn hexcol(s: &str) -> [u8; 3] {
     u32::from_str_radix(s, 16).ok().filter(|_| s.len() == 6).map(|v| [(v >> 16) as u8, (v >> 8) as u8, v as u8]).unwrap_or([255, 210, 0])
 }
 
-/// ROI 모양 → 점 (닫힌 모양이면 true)
-fn roi_path(r: &Value) -> (Vec<(f64, f64)>, bool) {
+/// ROI 모양 → 윤곽 선들 (점, 닫힌 모양이면 true). 합친 ROI는 조각마다 하나
+fn roi_paths(r: &Value) -> Vec<(Vec<(f64, f64)>, bool)> {
     let f = |k: &str| r.get(k).and_then(|v| v.as_f64()).unwrap_or(0.0);
-    let pts: Vec<(f64, f64)> = r.get("pts").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|p| { let p = p.as_array()?; Some((p.first()?.as_f64()?, p.get(1)?.as_f64()?)) }).collect()).unwrap_or_default();
+    let pts_of = |v: Option<&Value>| -> Vec<(f64, f64)> { v.and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|p| { let p = p.as_array()?; Some((p.first()?.as_f64()?, p.get(1)?.as_f64()?)) }).collect()).unwrap_or_default() };
+    let pts = pts_of(r.get("pts"));
     match ps(r, "type", "") {
         "rect" => {
             let (x, y, w, h) = (f("x"), f("y"), f("w"), f("h"));
-            (vec![(x, y), (x + w, y), (x + w, y + h), (x, y + h)], true)
+            vec![(vec![(x, y), (x + w, y), (x + w, y + h), (x, y + h)], true)]
         }
         "ellipse" => {
             let (cx, cy, rx, ry) = (f("x") + f("w") / 2.0, f("y") + f("h") / 2.0, f("w") / 2.0, f("h") / 2.0);
-            ((0..180).map(|k| { let t = k as f64 / 180.0 * std::f64::consts::TAU; (cx + rx * t.cos(), cy + ry * t.sin()) }).collect(), true)
+            vec![((0..180).map(|k| { let t = k as f64 / 180.0 * std::f64::consts::TAU; (cx + rx * t.cos(), cy + ry * t.sin()) }).collect(), true)]
         }
-        "line" => (pts.into_iter().take(2).collect(), false),
-        "polyline" => (pts, false),
-        _ => (pts, true),
+        "line" => vec![(pts.into_iter().take(2).collect(), false)],
+        "polyline" => vec![(pts, false)],
+        "multi" => r.get("parts").and_then(|v| v.as_array()).map(|a| a.iter().map(|p| (pts_of(Some(p)), true)).collect()).unwrap_or_default(),
+        _ => vec![(pts, true)],
     }
 }
 
@@ -81,8 +83,7 @@ pub fn draw(ana: &Ana, it: &Item, a: &Value, z: usize, rgb: &mut [u8], w: usize,
         }
     }
     if let Some(rs) = a.get("rois").and_then(|v| v.as_array()) {
-        for r in rs {
-            let (p, closed) = roi_path(r);
+        for (r, (p, closed)) in rs.iter().flat_map(|r| roi_paths(r).into_iter().map(move |q| (r, q))) {
             if p.len() < 2 {
                 continue;
             }

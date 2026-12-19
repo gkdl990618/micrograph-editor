@@ -1311,6 +1311,110 @@ pub fn autoroi(ana: &Ana, it: &Item, a: &Value, ctx: &Ctx) -> Result<Value, Erro
     Ok(json!({"rois": rs, "n": ob.n, "more": more, "t": th.t, "int": th.int}))
 }
 
+/// ROI 합치기: 닫힌 ROI 여러 개의 합을 다시 윤곽으로. 맞닿을 만큼 가까운(close px 이내) 틈은 메워 한 조각으로,
+/// 멀리 떨어진 것은 조각 여러 개인 ROI(parts)로. 아주 큰 ROI는 줄인 격자에서 다룸 (화소 1600만 개 이하)
+pub fn roi_union(it: &Item, a: &Value) -> Result<Value, Error> {
+    let d = it.meta.dims;
+    let rs: Vec<Value> = a.get("rois").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    if rs.len() < 2 {
+        return Err(Error::msg("합칠 ROI가 2개보다 적음"));
+    }
+    let shapes: Vec<Shape> = rs.iter().map(|r| Shape::parse(Some(r))).collect::<Result<_, _>>()?;
+    if shapes.iter().any(|s| matches!(s, Shape::All) || s.is_line()) {
+        return Err(Error::msg("닫힌 ROI만 합칠 수 있음 (선 ROI는 안 됨)"));
+    }
+    // 합의 둘레 상자 (사진 화소)
+    let full: Vec<quant::Mask> = shapes.iter().map(|s| quant::mask(s, d.x, d.y)).collect();
+    let (mut x0, mut y0, mut x1, mut y1) = (usize::MAX, usize::MAX, 0usize, 0usize);
+    for m in full.iter().filter(|m| m.w > 0 && m.h > 0) {
+        x0 = x0.min(m.x0);
+        y0 = y0.min(m.y0);
+        x1 = x1.max(m.x0 + m.w);
+        y1 = y1.max(m.y0 + m.h);
+    }
+    if x0 >= x1 || y0 >= y1 {
+        return Err(Error::msg("ROI가 사진 밖에 있음"));
+    }
+    drop(full);
+    let area = ((x1 - x0) * (y1 - y0)) as f64;
+    let f = if area > 16e6 { (area / 16e6).sqrt().ceil() } else { 1.0 };
+    let (sw, sh) = (((d.x as f64) / f).ceil() as usize, ((d.y as f64) / f).ceil() as usize);
+    let r = (pf(a, "close", 2.0) / f).clamp(0.0, 20.0);
+    let pad = r.ceil() as usize + 2;
+    let (gx0, gy0) = ((x0 as f64 / f).floor() as usize, (y0 as f64 / f).floor() as usize);
+    let (gx1, gy1) = (((x1 as f64) / f).ceil() as usize, ((y1 as f64) / f).ceil() as usize);
+    let (w, h) = (gx1 - gx0 + 2 * pad, gy1 - gy0 + 2 * pad);
+    let (ox, oy) = (gx0 as i64 - pad as i64, gy0 as i64 - pad as i64);
+    // 모양마다 격자 마스크
+    let each: Vec<Vec<u8>> = shapes
+        .iter()
+        .map(|s| {
+            let mk = quant::mask(&if f > 1.0 { s.scaled(f) } else { s.clone() }, sw, sh);
+            let mut g = vec![0u8; w * h];
+            for j in 0..mk.h {
+                for i in 0..mk.w {
+                    if mk.at(i, j) {
+                        let (gx, gy) = ((mk.x0 + i) as i64 - ox, (mk.y0 + j) as i64 - oy);
+                        if gx >= 0 && gy >= 0 && (gx as usize) < w && (gy as usize) < h {
+                            g[gy as usize * w + gx as usize] = 1;
+                        }
+                    }
+                }
+            }
+            g
+        })
+        .collect();
+    let mut u = vec![0u8; w * h];
+    for g in &each {
+        for (x, &b) in u.iter_mut().zip(g) {
+            *x |= b;
+        }
+    }
+    // 틈 메우기 (이미 한 조각이면 하지 않음): 닫힘(closing)으로 생긴 화소 중 두 ROI 모두에서 r 안인 곳만 더함 (다른 오목한 곳은 그대로)
+    let mut bridged = 0usize;
+    if r > 0.0 && salg::label(&u, salg::Grid { w, h, nz: 1 }, true).1 > 1 {
+        let mut cl = u.clone();
+        salg::dilate(&mut cl, w, h, r);
+        salg::erode(&mut cl, w, h, r);
+        let mut near = vec![0u8; w * h];
+        for g in &each {
+            let mut dg = g.clone();
+            salg::dilate(&mut dg, w, h, r);
+            for (n, &b) in near.iter_mut().zip(&dg) {
+                *n = n.saturating_add(b);
+            }
+        }
+        for k in 0..w * h {
+            if u[k] == 0 && cl[k] != 0 && near[k] >= 2 {
+                u[k] = 1;
+                bridged += 1;
+            }
+        }
+    }
+    let (lab, n) = salg::label(&u, salg::Grid { w, h, nz: 1 }, true);
+    let eps = if f > 1.0 { 0.5 } else { pf(a, "eps", 0.05) };
+    let (cs, _) = contours(&lab, w, h, n, eps, 10000);
+    let mut parts: Vec<(f64, Vec<(f64, f64)>)> = cs
+        .iter()
+        .filter_map(|c| {
+            let p: Vec<(f64, f64)> = c.get("pts")?.as_array()?.iter().filter_map(|q| Some(((q.get(0)?.as_f64()? + ox as f64) * f, (q.get(1)?.as_f64()? + oy as f64) * f))).collect();
+            let mut s2 = 0.0;
+            for i in 0..p.len() {
+                let (a1, b1) = p[i];
+                let (a2, b2) = p[(i + 1) % p.len()];
+                s2 += a1 * b2 - a2 * b1;
+            }
+            Some((s2.abs() / 2.0, p))
+        })
+        .collect();
+    parts.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    let px = u.iter().filter(|&&b| b != 0).count() as f64 * f * f;
+    Ok(json!({
+        "parts": parts.iter().map(|(_, p)| p.iter().map(|&(x, y)| json!([(x * 1000.0).round() / 1000.0, (y * 1000.0).round() / 1000.0])).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        "n": parts.len(), "px": px, "bridged": bridged as f64 * f * f, "scale": f
+    }))
+}
+
 /* ---------- 명령: 객체를 사진 사본으로 (번호 사진 · 마스크) ---------- */
 pub fn to_item(ana: &Ana, it: &Item, a: &Value, ctx: &Ctx) -> Result<Arc<Item>, Error> {
     let p = a.get("p").cloned().unwrap_or(json!({}));

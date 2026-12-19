@@ -5,7 +5,7 @@
   const {AN, aj, el, tip, mkSel, ctxMenu, nf, nv, errMsg, node, curN} = C;
   const $q = s => C.sec.querySelector(s);
   const PAL = ['#ffd400', '#00e5ff', '#ff4fd8', '#7cff4f', '#ff8a00', '#5b8cff', '#ff5757', '#c7ff3d'];
-  const TYPE = {rect: '사각형', ellipse: '타원', poly: '다각형', free: '자유곡선', line: '직선', polyline: '꺾은선', all: '사진 전체'};
+  const TYPE = {rect: '사각형', ellipse: '타원', poly: '다각형', free: '자유곡선', multi: '여러 조각', line: '직선', polyline: '꺾은선', all: '사진 전체'};
   const isLine = r => r && (r.type === 'line' || r.type === 'polyline');
   const AUTO = /^ROI \d+$/;
   const MARK = p => p == null || !isFinite(p) ? '-' : p < 0.005 ? '***' : p < 0.05 ? '**' : 'N.S.';
@@ -23,10 +23,11 @@
     line: '<svg viewBox="0 0 24 24"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.8"/></svg>',
     polyline: '<svg viewBox="0 0 24 24"><path d="M3 18l6-9 5 6 7-10"/><circle cx="3" cy="18" r="1.8"/></svg>',
   };
-  const TOOLTIP = {sel: '선택·이동: ROI를 눌러 고르고 끌어 옮김. 고른 ROI의 손잡이로 크기를 바꿈. 빈 곳을 끌면 사진을 옮김. Delete: 지우기', rect: '사각형 (Shift: 정사각형)', ellipse: '타원 (Shift: 원)', poly: '다각형: 눌러서 꼭짓점 추가, 첫 점을 누르거나 더블클릭·Enter로 닫기, Backspace: 마지막 점 빼기, Esc: 취소', free: '자유곡선: 누른 채로 그림', line: '직선: Line profile용 (Shift: 0°·45°·90°)', polyline: '꺾은선: Line profile용. 눌러서 점 추가, 더블클릭·Enter로 끝내기, Backspace: 마지막 점 빼기, Esc: 취소'};
+  const TOOLTIP = {sel: '선택·이동: ROI를 눌러 고르고 끌어 옮김. 다른 ROI 위에 끌어다 놓으면 하나로 합침. 고른 ROI의 손잡이로 크기를 바꿈. 빈 곳을 끌면 사진을 옮김. Delete: 지우기', rect: '사각형 (Shift: 정사각형)', ellipse: '타원 (Shift: 원)', poly: '다각형: 눌러서 꼭짓점 추가, 첫 점을 누르거나 더블클릭·Enter로 닫기, Backspace: 마지막 점 빼기, Esc: 취소', free: '자유곡선: 누른 채로 그림', line: '직선: Line profile용 (Shift: 0°·45°·90°)', polyline: '꺾은선: Line profile용. 눌러서 점 추가, 더블클릭·Enter로 끝내기, Backspace: 마지막 점 빼기, Esc: 취소'};
   const pane = $q('#aQuant');
   pane.innerHTML = `
-    <div class="qsec"><h4>ROI</h4>
+    <div class="tabs qtabs" role="tablist" aria-label="정량 항목"><button role="tab" data-qs="roi">ROI</button><button role="tab" data-qs="meas">측정</button><button role="tab" data-qs="prof">Profile · Histogram</button><button role="tab" data-qs="coloc">Colocalization</button><button role="tab" data-qs="group">그룹 비교</button></div>
+    <div class="qsec" data-qs="roi">
       <div class="qtools" id="qTools" role="toolbar" aria-label="ROI 도구"></div>
       <div class="qauto hide" id="qAuto">
         <div class="btns"><button data-ap="tissue" data-tip="조직 단면처럼 큰 영역의 윤곽: 많이 부드럽게 하고 작은 것은 뺌">조직 윤곽</button><button data-ap="cell" data-tip="세포·핵 하나하나: 조금만 부드럽게 하고 아주 작은 점만 뺌">세포·핵</button></div>
@@ -42,19 +43,20 @@
         <div class="btns"><button id="qAprev" data-tip="찾은 윤곽을 점선으로 보여 줌 (ROI는 아직 만들지 않음)">미리 보기</button><button class="go" id="qAadd">ROI 만들기</button></div>
       </div>
       <div class="qrois" id="qRois"></div>
+      <p class="note">ROI를 다른 ROI 위에 끌어다 놓으면 하나로 합쳐짐 (떨어져 있으면 여러 조각인 ROI 하나). Ctrl+Z로 되돌림</p>
       <div class="btns"><button id="qCopy" data-tip="이 사진의 ROI를 목록에서 함께 고른 사진에 똑같이 넣음 (고른 사진에 있던 ROI는 바뀜)">고른 사진에 복사</button><button id="qSaveR" data-tip="이 사진의 ROI를 파일(.json)로 저장">저장</button><button id="qLoadR" data-tip="ROI 파일(.json)을 이 사진에 불러옴">불러오기</button><button id="qClearR" data-tip="이 사진의 ROI를 모두 지움">모두 지우기</button></div>
     </div>
-    <div class="qsec"><h4>측정</h4>
+    <div class="qsec" data-qs="meas">
       <label class="chk" data-tip="포화 화소(형식의 최댓값, 예: 12-bit 4095)를 측정에서 뺌. 뺀 화소 수는 표에 남음"><input type="checkbox" id="qExcl"> 포화 화소 제외</label>
       <div class="btns"><button class="go" id="qMeas" data-tip="ROI마다·채널마다 면적·평균·SD·최소·최대·중앙값·합을 구함. ROI가 없으면 사진 전체. 지금 보이는 Z·T·타일 면">측정</button><button id="qMeasAll" data-tip="목록에서 고른 사진마다 그 사진의 ROI로 측정 (ROI가 없는 사진은 사진 전체)">고른 사진 모두</button></div>
     </div>
-    <div class="qsec"><h4>Profile · Histogram</h4>
+    <div class="qsec" data-qs="prof">
       <div class="row"><label data-tip="선 ROI의 굵기: 수직 방향으로 이만큼 평균">선 굵기 (px)</label><input type="number" id="qWidth" min="1" max="200" step="1" value="1"></div>
       <div class="row" id="qAxisRow"><label>Stack 축</label><select id="qAxis"><option value="z">Z</option><option value="t">시간</option></select></div>
       <div class="row"><label data-tip="Histogram 구간 수 (정수 형식은 정수 폭으로 맞춤)">구간 수</label><input type="number" id="qBins" min="2" max="4096" step="1" value="256"></div>
       <div class="btns"><button id="qProf" data-tip="선 ROI(직선·꺾은선)마다 채널별 값. 고른 선 ROI가 있으면 그것만">Line profile</button><button id="qZprof" data-tip="고른 ROI(없으면 사진 전체)의 평균을 Z 또는 시간을 따라">Stack profile</button><button id="qHist" data-tip="고른 ROI(없으면 사진 전체)의 채널별 Histogram">Histogram</button></div>
     </div>
-    <div class="qsec"><h4>Colocalization</h4>
+    <div class="qsec" data-qs="coloc">
       <div class="row"><label>채널 A</label><select id="qCa" data-noi18n></select></div>
       <div class="row"><label>채널 B</label><select id="qCb" data-noi18n></select></div>
       <div class="row"><label data-tip="Manders M1·M2와 Colocalization rate에 쓰는 임계값">임계값</label><div id="qThrBox"></div></div>
@@ -63,7 +65,7 @@
       <label class="chk" data-tip="두 채널 중 하나라도 포화된 화소는 빼고 계산 (권장)"><input type="checkbox" id="qCExcl" checked> 포화 화소 제외</label>
       <div class="btns"><button class="go" id="qColoc" data-tip="ROI마다(없으면 사진 전체) Pearson·Manders M1/M2·Overlap coefficient·Colocalization rate·면적을 구하고 Scatter plot을 그림">계산</button><button id="qColocAll" data-tip="목록에서 고른 사진마다 계산 (채널은 같은 형광끼리 맞춤)">고른 사진 모두</button></div>
     </div>
-    <div class="qsec"><h4>그룹 비교</h4>
+    <div class="qsec" data-qs="group">
       <div class="row"><label>자료</label><div id="qGsrcBox"></div></div>
       <div class="row"><label>값</label><div id="qGmetBox"></div></div>
       <div class="row" id="qGchRow"><label>채널</label><select id="qGch" data-noi18n></select></div>
@@ -74,6 +76,19 @@
       <div class="btns"><button class="go" id="qGroup">그룹 비교</button></div>
       <p class="note">그룹은 왼쪽 정보 칸의 ‘그룹’에서 정함. 표기: ** p &lt; 0.05 · *** p &lt; 0.005 · N.S. 유의하지 않음</p>
     </div>`;
+  // 하위 탭: 누른 항목의 창만 보이고, 아래 결과 창도 그 결과로
+  let qs = 'roi'; try { qs = localStorage.getItem('ana.qtab') || 'roi'; } catch (e) {}
+  function setQs(k, dock = true) {
+    if (!pane.querySelector('.qsec[data-qs="' + k + '"]')) k = 'roi'; qs = k;
+    pane.querySelectorAll('.qtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.qs === k ? 'true' : 'false'));
+    pane.querySelectorAll('.qsec[data-qs]').forEach(x => x.classList.toggle('hide', x.dataset.qs !== k));
+    try { localStorage.setItem('ana.qtab', k); } catch (e) {}
+    if (k !== 'roi' && !$q('#qAuto').classList.contains('hide')) toggleAuto(false);
+    const dt = k === 'prof' ? (['prof', 'zprof', 'hist'].includes(Q.dt) ? Q.dt : 'prof') : {meas: 'meas', coloc: 'coloc', group: 'group'}[k];
+    if (dock && dt && Q.dt !== dt) { Q.dt = dt; Q.sortCol = null; renderDock(); }
+  }
+  pane.querySelectorAll('.qtabs button').forEach(b => b.onclick = () => setQs(b.dataset.qs));
+  setQs(qs, false);
   const tools = $q('#qTools');
   for (const k of ['sel', 'rect', 'ellipse', 'poly', 'free', 'line', 'polyline']) { const b = el('button', 'qt-' + k); b.dataset.tool = k; b.innerHTML = ICO[k]; b.setAttribute('aria-label', TYPE[k] || '선택·이동'); tip(b, TOOLTIP[k]); b.onclick = () => setTool(k); tools.append(b); }
   { const b = el('button', 'qt-auto', 'AUTO'); b.id = 'qAutoBtn'; b.setAttribute('aria-pressed', 'false'); tip(b, 'AUTO ROI: 신호가 있는 곳을 찾아 ROI를 자동으로 만듦 (조직 윤곽이나 세포·핵 하나하나)'); b.onclick = () => toggleAuto(); tools.append(b); }
@@ -96,15 +111,15 @@
 
   /* ---------- ROI 기본 ---------- */
   const ensure = n => { if (!n.rois) n.rois = []; for (const r of n.rois) if (!r.uid) r.uid = Q.uid++; if (!n.roiSeq) n.roiSeq = n.rois.length; return n.rois; };
-  const roiJson = r => r.type === 'rect' || r.type === 'ellipse' ? {type: r.type, x: r.x, y: r.y, w: r.w, h: r.h} : {type: r.type, pts: r.pts};
+  const roiJson = r => r.type === 'rect' || r.type === 'ellipse' ? {type: r.type, x: r.x, y: r.y, w: r.w, h: r.h} : r.type === 'multi' ? {type: 'multi', parts: r.parts} : {type: r.type, pts: r.pts};
   const clone = r => JSON.parse(JSON.stringify(r));
   const r2 = v => Math.round(v * 100) / 100;
-  function bbox(r) { if (r.pts) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of r.pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return {x0: a, y0: b, x1: c, y1: d}; } return {x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h}; }
+  function bbox(r) { if (r.parts) { const bs = r.parts.map(p => bbox({pts: p})); return {x0: Math.min(...bs.map(b => b.x0)), y0: Math.min(...bs.map(b => b.y0)), x1: Math.max(...bs.map(b => b.x1)), y1: Math.max(...bs.map(b => b.y1))}; } if (r.pts) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of r.pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return {x0: a, y0: b, x1: c, y1: d}; } return {x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h}; }
   const polyArea = p => { let s = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; s += x1 * y2 - x2 * y1; } return Math.abs(s) / 2; };
-  const geomArea = r => r.type === 'rect' ? r.w * r.h : r.type === 'ellipse' ? Math.PI * r.w * r.h / 4 : isLine(r) ? 0 : polyArea(r.pts);
+  const geomArea = r => r.type === 'rect' ? r.w * r.h : r.type === 'ellipse' ? Math.PI * r.w * r.h / 4 : isLine(r) ? 0 : r.type === 'multi' ? r.parts.reduce((s, p) => s + polyArea(p), 0) : polyArea(r.pts);
   const pathLen = (p, closed) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (closed && p.length > 2) L += Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]); return L; };
   const lineLen = r => isLine(r) ? pathLen(r.type === 'line' ? r.pts.slice(0, 2) : r.pts) : 0;
-  const perim = r => r.type === 'rect' ? 2 * (r.w + r.h) : r.type === 'ellipse' ? (() => { const a = r.w / 2, b = r.h / 2, hh = ((a - b) / (a + b || 1)) ** 2; return Math.PI * (a + b) * (1 + 3 * hh / (10 + Math.sqrt(4 - 3 * hh))); })() : isLine(r) ? 0 : pathLen(r.pts, true);
+  const perim = r => r.type === 'rect' ? 2 * (r.w + r.h) : r.type === 'ellipse' ? (() => { const a = r.w / 2, b = r.h / 2, hh = ((a - b) / (a + b || 1)) ** 2; return Math.PI * (a + b) * (1 + 3 * hh / (10 + Math.sqrt(4 - 3 * hh))); })() : isLine(r) ? 0 : r.type === 'multi' ? r.parts.reduce((s, p) => s + pathLen(p, true), 0) : pathLen(r.pts, true);
   function sizeTxt(r, n) {
     const s = n.meta.sx > 0 ? n.meta.sx : 0;
     if (isLine(r)) return s ? nf(lineLen(r) * s, 3) + ' µm' : nf(lineLen(r), 3) + ' px';
@@ -154,6 +169,7 @@
     g.beginPath();
     if (r.type === 'rect') g.rect(M.x(r.x), M.y(r.y), r.w * M.s, r.h * M.s);
     else if (r.type === 'ellipse') g.ellipse(M.x(r.x + r.w / 2), M.y(r.y + r.h / 2), Math.abs(r.w / 2 * M.s), Math.abs(r.h / 2 * M.s), 0, 0, 2 * Math.PI);
+    else if (r.type === 'multi') for (const p of r.parts) { p.forEach(([x, y], i) => i ? g.lineTo(M.x(x), M.y(y)) : g.moveTo(M.x(x), M.y(y))); g.closePath(); }
     else { r.pts.forEach(([x, y], i) => i ? g.lineTo(M.x(x), M.y(y)) : g.moveTo(M.x(x), M.y(y))); if (!isLine(r) && !r.open) g.closePath(); }
   }
   function handles(r) {
@@ -173,6 +189,12 @@
       g.font = (sel ? '600 ' : '') + (11.5 * d) + 'px system-ui,sans-serif'; const tw = g.measureText(r.name).width;
       g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(lx - 2 * d, ly - 12 * d, tw + 4 * d, 15 * d); g.fillStyle = r.col; g.fillText(r.name, lx, ly);
       if (sel && C.atab() === 'quant') for (const [x, y] of handles(r)) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 1.2 * d; g.fillRect(M.x(x) - 4 * d, M.y(y) - 4 * d, 8 * d, 8 * d); g.strokeRect(M.x(x) - 4 * d, M.y(y) - 4 * d, 8 * d, 8 * d); }
+    }
+    const D = Q.drag;
+    if (D && D.target) {
+      g.save(); g.setLineDash([5 * d, 4 * d]); g.lineWidth = 2 * d; g.strokeStyle = '#fff';
+      for (const q of [D.target, D.orig]) { rpath(g, M, q); g.globalAlpha = 0.22; g.fillStyle = '#fff'; g.fill(); g.globalAlpha = 1; g.stroke(); }
+      g.restore();
     }
     const dr = Q.drawing;
     if (dr) {
@@ -197,15 +219,40 @@
       if (r.type === 'rect') { if (x >= r.x - tl && x <= r.x + r.w + tl && y >= r.y - tl && y <= r.y + r.h + tl) return r; }
       else if (r.type === 'ellipse') { const rx = r.w / 2 + tl, ry = r.h / 2 + tl; if (((x - r.x - r.w / 2) / rx) ** 2 + ((y - r.y - r.h / 2) / ry) ** 2 <= 1) return r; }
       else if (isLine(r)) { if (r.pts.some((p, i) => i > 0 && segD(x, y, r.pts[i - 1], p) <= tl)) return r; }
+      else if (r.type === 'multi') { if (r.parts.some(q => inPoly(q, x, y) || q.some((p, i) => segD(x, y, p, q[(i + 1) % q.length]) <= tl))) return r; }
       else if (inPoly(r.pts, x, y) || r.pts.some((p, i) => segD(x, y, p, r.pts[(i + 1) % r.pts.length]) <= tl)) return r;
     }
     return null;
+  }
+  // 닫힌 ROI 안 (선 ROI는 아님)
+  function inside(r, x, y) {
+    if (r.type === 'rect') return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    if (r.type === 'ellipse') return ((x - r.x - r.w / 2) / (r.w / 2 || 1e-9)) ** 2 + ((y - r.y - r.h / 2) / (r.h / 2 || 1e-9)) ** 2 <= 1;
+    if (r.type === 'multi') return r.parts.some(p => inPoly(p, x, y));
+    return !isLine(r) && inPoly(r.pts, x, y);
+  }
+  // 끌고 있는 ROI를 놓으면 합칠 ROI: 커서 아래의 다른 닫힌 ROI. 처음부터 그 ROI 안에서 끌기 시작했으면(안에서 옮기기) 합치지 않음
+  function mergeTarget(n, D, x, y) {
+    if (isLine(D.r) || Math.hypot(x - D.x0, y - D.y0) * AN.v.s < 4) return null;
+    for (let k = n.rois.length - 1; k >= 0; k--) { const t = n.rois[k]; if (t === D.r || isLine(t)) continue; if (inside(t, x, y)) return inside(t, D.x0, D.y0) ? null : t; }
+    return null;
+  }
+  async function mergeRois(n, t, r) {
+    Q.merging = true;
+    try {
+      const o = await aj('roi_union', {id: n.id, rois: [roiJson(t), roiJson(r)]}); if (!o.n) throw new Error(tr('합칠 영역이 없음'));
+      for (const k of ['x', 'y', 'w', 'h', 'pts', 'parts']) delete t[k];
+      if (o.n === 1) { t.type = 'poly'; t.pts = o.parts[0]; } else { t.type = 'multi'; t.parts = o.parts; }
+      n.rois = n.rois.filter(q => q !== r); renumber(n); Q.selRoi = t.uid; changed();
+      toast(tr('ROI를 합침') + ': ' + t.name + (o.n > 1 ? ' (' + tr('조각') + ' ' + o.n + ')' : '') + ' · ' + tr('되돌리기') + ': Ctrl+Z');
+    } catch (e) { changed(); toast(errMsg(e)); }
+    Q.merging = false;
   }
   const hitHandle = (r, x, y, tl) => { const hs = handles(r); for (let i = 0; i < hs.length; i++) if (Math.abs(hs[i][0] - x) <= tl && Math.abs(hs[i][1] - y) <= tl) return i; return null; };
   function snapLine(x0, y0, x1, y1) { const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), s = Math.round(a / (Math.PI / 4)) * Math.PI / 4; return [x0 + L * Math.cos(s), y0 + L * Math.sin(s)]; }
   function applyDrag(x, y, shift) {
     const D = Q.drag, r = D.r, o = D.orig, dx = x - D.x0, dy = y - D.y0;
-    if (D.kind === 'move') { if (r.pts) r.pts = o.pts.map(([a, b]) => [r2(a + dx), r2(b + dy)]); else { r.x = Math.round(o.x + dx); r.y = Math.round(o.y + dy); } return; }
+    if (D.kind === 'move') { if (r.parts) r.parts = o.parts.map(q => q.map(([a, b]) => [r2(a + dx), r2(b + dy)])); else if (r.pts) r.pts = o.pts.map(([a, b]) => [r2(a + dx), r2(b + dy)]); else { r.x = Math.round(o.x + dx); r.y = Math.round(o.y + dy); } return; }
     if (r.type === 'rect' || r.type === 'ellipse') {
       const b = bbox(o), fix = [[b.x1, b.y1], [b.x0, b.y1], [b.x0, b.y0], [b.x1, b.y0]][D.h]; let nx = x, ny = y;
       if (shift) { const s = Math.max(Math.abs(nx - fix[0]), Math.abs(ny - fix[1])); nx = fix[0] + Math.sign(nx - fix[0] || 1) * s; ny = fix[1] + Math.sign(ny - fix[1] || 1) * s; }
@@ -238,7 +285,11 @@
     },
     move(e, x, y) {
       const n = curN(); if (!n) return false;
-      if (Q.drag) { applyDrag(x, y, e.shiftKey); C.repaint(); return true; }
+      if (Q.drag) {
+        applyDrag(x, y, e.shiftKey); const D = Q.drag;
+        if (D.kind === 'move') { const t = mergeTarget(n, D, x, y); if (t !== D.target) { D.target = t; const o = $('#aRoiInfo'); if (t && o) o.textContent = tr('놓으면 합침') + ': ' + t.name + ' + ' + D.r.name; else roiInfo(); } }
+        C.repaint(); return true;
+      }
       const d = Q.drawing;
       if (d) {
         if (d.type === 'poly' || d.type === 'polyline') d.pts[d.pts.length - 1] = [x, y];
@@ -251,7 +302,11 @@
       return false;
     },
     up(e, x, y) {
-      if (Q.drag) { Q.drag = null; changed(); return true; }
+      if (Q.drag) {
+        const D = Q.drag; Q.drag = null; const n = curN();
+        if (D.kind === 'move' && D.target && n) { Object.assign(D.r, clone(D.orig)); C.repaint(); mergeRois(n, D.target, D.r); return true; }
+        changed(); return true;
+      }
       const d = Q.drawing; if (!d || d.type === 'poly' || d.type === 'polyline') return !!d;
       Q.drawing = null; const n = curN(), s = AN.v.s;
       if (d.type === 'free') { if (d.pts.length >= 3 && polyArea(d.pts) * s * s >= 16) addRoi(n, 'free', {pts: simplify(d.pts)}); else C.repaint(); }
@@ -326,7 +381,7 @@
         if (!Array.isArray(list)) throw new Error(tr('ROI 파일이 아님'));
         const names = new Set(n.rois.map(r => r.name));
         for (const q of list) {
-          if (!q || !TYPE[q.type] || q.type === 'all') continue; const geo = q.pts ? {pts: q.pts.map(([x, y]) => [+x, +y])} : {x: +q.x, y: +q.y, w: +q.w, h: +q.h};
+          if (!q || !TYPE[q.type] || q.type === 'all') continue; const geo = q.type === 'multi' ? {parts: (q.parts || []).map(p => p.map(([x, y]) => [+x, +y]))} : q.pts ? {pts: q.pts.map(([x, y]) => [+x, +y])} : {x: +q.x, y: +q.y, w: +q.w, h: +q.h}; if (q.type === 'multi' && !geo.parts.length) continue;
           let nm = String(q.name || 'ROI'), s = 2; while (names.has(nm)) nm = (q.name || 'ROI') + ' (' + s++ + ')'; names.add(nm);
           n.rois.push({uid: Q.uid++, name: nm, type: q.type, col: /^#[0-9a-f]{6}$/i.test(q.color || '') ? q.color : freeCol(n), ...geo}); k++;
         }
@@ -774,6 +829,6 @@
     save(keyOf) { const m = r => ({...r, img: keyOf.get(r.img) || 0}); return {meas: Q.meas.map(m), coloc: Q.coloc.map(m)}; },
     load(q, idOf) { Q.meas = []; Q.coloc = []; Q.scat = null; Q.prof = Q.zprof = Q.hist = Q.group = null; if (q) { const m = r => ({...r, img: idOf.get(r.img) || 0, key: String(r.key || '').replace(/^\d+/, idOf.get(r.img) || 0)}); Q.meas = (q.meas || []).map(m); Q.coloc = (q.coloc || []).map(m); } renderGroupForm(); },
   };
-  window.__quant = {Q, measure, profile, zprofile, histo, colocRun, groupRun, setTool, addRoi, delRoi, renumber, renameRoi, closeRn, autoRun, toggleAuto, autoMSel, xlsx, sheet, loadRoiFiles, renderDock, thrSel, rangeSel, gsrcSel, gunitSel, gtestSel, gmet: () => gmetSel};
+  window.__quant = {Q, setQs, mergeRois, roiJson, measure, profile, zprofile, histo, colocRun, groupRun, setTool, addRoi, delRoi, renumber, renameRoi, closeRn, autoRun, toggleAuto, autoMSel, xlsx, sheet, loadRoiFiles, renderDock, thrSel, rangeSel, gsrcSel, gunitSel, gtestSel, gmet: () => gmetSel};
   setTool('sel'); renderGroupForm(); refreshPane(); dock.classList.toggle('min', !Q.open); $q('#dkMin').textContent = Q.open ? '▾' : '▴';
 })();

@@ -80,19 +80,27 @@
 
   /* ---------- 오른쪽 클릭 메뉴 ---------- */
   let ctxOpen = null;
-  function ctxClose() { if (ctxOpen) { ctxOpen.remove(); ctxOpen = null; } }
+  function ctxClose(save = true) { if (ctxOpen) { const m = ctxOpen; ctxOpen = null; try { if (m._close) m._close(save); } finally { m.remove(); } } }
   document.addEventListener('pointerdown', e => { if (ctxOpen && !ctxOpen.contains(e.target)) ctxClose(); }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ctxOpen) { e.preventDefault(); ctxClose(); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ctxOpen) { e.preventDefault(); ctxClose(false); } }, true);
   window.addEventListener('blur', ctxClose); window.addEventListener('resize', ctxClose);
-  function ctxMenu(x, y, items) {
-    ctxClose(); hideTip(); const m = el('div', 'actx'); m.setAttribute('role', 'menu');
+  // items: {label, tip, on} · '-' · 입력 칸 {field: 'name'|'memo', label, value, ph}. 입력 칸은 메뉴를 닫을 때 opt.onSave({name, memo})로 저장 (Esc는 취소)
+  function ctxMenu(x, y, items, opt = {}) {
+    ctxClose(); hideTip(); const m = el('div', 'actx'); m.setAttribute('role', 'menu'); const fields = [];
     for (const it of items.filter(Boolean)) {
       if (it === '-') { m.append(el('div', 'sep')); continue; }
+      if (it.field) {
+        const w = el('div', 'cfield'), lb = el('label', '', it.label), inp = el(it.field === 'memo' ? 'textarea' : 'input'); if (it.field !== 'memo') inp.type = 'text';
+        inp.value = it.value || ''; if (it.ph) inp.placeholder = it.ph; inp.setAttribute('aria-label', it.label);
+        inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing && (it.field !== 'memo' || !e.shiftKey)) { e.preventDefault(); ctxClose(true); } });
+        w.append(lb, inp); m.append(w); fields.push([it.field, inp, it.value || '']); m.classList.add('wide'); continue;
+      }
       const b = el('button', '', it.label); b.setAttribute('role', 'menuitem'); tip(b, it.tip); if (it.disabled) b.disabled = true;
-      b.onclick = () => { ctxClose(); it.on(); }; m.append(b);
+      b.onclick = () => { ctxClose(true); it.on(); }; m.append(b);
     }
+    if (fields.length && opt.onSave) m._close = save => { if (!save) return; const v = {}; let ch = false; for (const [k, inp, v0] of fields) { v[k] = k === 'memo' ? inp.value.replace(/\s+$/, '') : inp.value.trim(); if (v[k] !== v0) ch = true; } if (ch) opt.onSave(v); };
     document.body.append(m); m.style.left = Math.max(4, Math.min(x, innerWidth - m.offsetWidth - 4)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - m.offsetHeight - 4)) + 'px';
-    ctxOpen = m; const f = m.querySelector('button:not(:disabled)'); if (f) f.focus();
+    ctxOpen = m; const fi = fields.find(f => f[0] === opt.focus); if (fi) { fi[1].focus(); fi[1].select(); } else { const f = m.querySelector('button:not(:disabled)'); if (f) f.focus(); }
     m.addEventListener('keydown', e => { const bs = [...m.querySelectorAll('button:not(:disabled)')], i = bs.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const j = (i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; bs[j].focus(); } });
   }
 
@@ -428,6 +436,7 @@
   $('#aMemoOk').onclick = () => closeMemo(true); $('#aMemoDel').onclick = () => closeMemo(true, true); $('#aMemoNo').onclick = () => closeMemo(false);
   for (const id of ['#aMemoName', '#aMemoTa']) $(id).addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeMemo(false); } else if (e.key === 'Enter' && !e.isComposing && (id === '#aMemoName' || !e.shiftKey)) { e.preventDefault(); closeMemo(true); } });
   document.addEventListener('pointerdown', e => { if (memoT && !e.target.closest('#aMemoBox')) closeMemo(true); }, true);
+  function saveNameMemo(o, v) { const nm = (v.name ?? o.name) || o.name, mm = v.memo ?? (o.memo || ''); if (nm === o.name && mm === (o.memo || '')) return; o.name = nm; o.memo = mm; renderTree(); renderInfo(); commit(); }
   function renameNode(n) { const r = ($('#aTree').querySelector('.anode[data-id="' + n.id + '"]') || $('#aTree')).getBoundingClientRect(); openMemo({n}, r.left + 20, r.bottom, true); }
   $('#aTree').addEventListener('click', e => {
     const d = e.target.closest('.anode[data-id]'); if (!d) return;
@@ -445,7 +454,7 @@
   // 오른쪽 클릭: 같은 형광(파장)끼리 표시 설정 맞추기 · 이름 · 지우기
   $('#aTree').addEventListener('contextmenu', async e => {
     e.preventDefault(); const fd = e.target.closest('.anode.file');
-    if (fd) { const f = AN.files.find(x => x.path === fd.dataset.file); return ctxMenu(e.clientX, e.clientY, [{label: '메모·이름…', tip: '목록에 보이는 파일 이름과 메모 (파일 자체는 바뀌지 않음)', on: () => openMemo({f}, e.clientX, e.clientY)}, '-', {label: '파일 닫기', tip: '이 파일과 사본을 목록에서 닫음 (뒤로로 되돌릴 수 있음)', on: () => closeFile(fd.dataset.file)}]); }
+    if (fd) { const f = AN.files.find(x => x.path === fd.dataset.file); return ctxMenu(e.clientX, e.clientY, [{field: 'name', label: '이름', value: f.name}, '-', {label: '파일 닫기', tip: '이 파일과 사본을 목록에서 닫음 (뒤로로 되돌릴 수 있음)', on: () => closeFile(fd.dataset.file)}, '-', {field: 'memo', label: '메모', value: f.memo || '', ph: '간단한 메모 (예: 샘플 조건, 대표 사진 후보)'}], {focus: 'name', onSave: v => saveNameMemo(f, v)}); }
     const d = e.target.closest('.anode[data-id]'); if (!d) return; const id = +d.dataset.id;
     const chip = e.target.closest('.rchip');
     if (chip) { if (AN.cur !== id) { AN.sel = new Set([id]); AN.anchor = id; await select(id); } const k = +chip.dataset.k; if (Q()) Q().pickRoi(k); return ctxMenu(e.clientX, e.clientY, [{label: '이름 바꾸기', on: () => Q() && Q().renameRoiAt(k)}, {label: '이 ROI 지우기', on: () => Q() && Q().delRoiAt(k)}]); }
@@ -453,13 +462,16 @@
     if (AN.cur !== id) await select(id, false, true); else renderTree();
     const n = node(id), others = selIds().filter(i => i !== id);
     ctxMenu(e.clientX, e.clientY, [
+      {field: 'name', label: '이름', value: n.name},
+      '-',
       {label: '모든 사진에 같은 min·max 적용', tip: '이 사진의 min·max·gamma를 목록의 모든 사진에 맞춤 (같은 형광 채널끼리 — 들뜸 파장이 같은 채널, 파장을 모르면 이름이 같은 채널)', on: () => applyDisp(n, allIds())},
       others.length && {label: '고른 사진에만 같은 min·max 적용', tip: '목록에서 함께 고른 사진에만 맞춤 (같은 형광 채널끼리)', on: () => applyDisp(n, others)},
       {label: '색까지 모든 사진에 맞추기', tip: 'min·max·gamma와 함께 채널 색·켜기/끄기도 같은 형광끼리 맞춤', on: () => applyDisp(n, allIds(), true)},
       '-',
-      {label: '메모·이름…', tip: '이름 바꾸기와 메모 (그림 편집의 사진 정보와 같음)', on: () => openMemo({n}, e.clientX, e.clientY)},
+      {field: 'memo', label: '메모', value: n.memo || '', ph: '간단한 메모 (예: 샘플 조건, 대표 사진 후보)'},
+      n.parent && '-',
       n.parent && {label: '이 사본 지우기', tip: '아래 사본도 함께 지움 (뒤로로 되돌릴 수 있음)', on: () => removeNode(n.id)},
-    ]);
+    ], {focus: 'name', onSave: v => saveNameMemo(n, v)});
   });
   const chKey = ch => ch.wl ? 'wl' + ch.wl : 'nm' + String(ch.name || '').trim().toLowerCase();
   function applyDisp(src, ids, withColor) {
@@ -520,7 +532,7 @@
     const pz = el('input'); pz.type = 'number'; pz.step = 'any'; pz.min = '0'; pz.placeholder = 'Z µm'; pz.value = m.sz > 0 ? nv(m.sz) : ''; tip(pz, 'Z 간격 (µm)');
     const ok = el('button', '', '화소 크기 바꾸기'); ok.onclick = async () => { try { const nm = await aj('setmeta', {id: n.id, sx: +px.value || 0, sz: +pz.value || 0}); n.meta = nm; renderInfo(); renderForm(); toast('화소 크기를 바꿈 (이 사진의 계산에 씀)'); } catch (e) { toast(errMsg(e)); } };
     r1.append(px); if (d.z > 1) r1.append(pz); r1.append(ok); box.append(r1);
-    const r2 = el('div', 'pair'); const gi = el('input'); gi.type = 'text'; gi.placeholder = '그룹 (예: PBS, PFF)'; gi.value = n.group; gi.setAttribute('list', 'aGroups'); tip(gi, '그룹 이름 — 정량 탭의 그룹 비교에 씀. 목록에서 여러 사진을 함께 고르고 입력하면 한 번에 바뀜');
+    const r2 = el('div', 'pair'); const gi = el('input'); gi.type = 'text'; gi.placeholder = '그룹명'; gi.value = n.group; gi.setAttribute('list', 'aGroups'); tip(gi, '그룹 이름 — 정량 탭의 그룹 비교에 씀. 목록에서 여러 사진을 함께 고르고 입력하면 한 번에 바뀜');
     gi.onchange = () => { const v = gi.value.trim(); for (const id of AN.sel.size > 1 ? AN.sel : [n.id]) { const x = node(id); if (x) x.group = v; } renderTree(); groupsList(); if (Q()) Q().onGroups(); commit(); };
     r2.append(el('span', '', '그룹'), gi); box.append(r2); groupsList();
     const steps = m.hist.filter(h => h.op !== 'open');
@@ -981,7 +993,7 @@
   // 그림에 넣을 윤곽: ROI(색 그대로) · 분석 객체
   function marks(n) {
     const o = {};
-    if ($('#aSendRoi').checked && n.rois && n.rois.length) o.rois = n.rois.map(r => ({...(r.type === 'rect' || r.type === 'ellipse' ? {type: r.type, x: r.x, y: r.y, w: r.w, h: r.h} : {type: r.type, pts: r.pts}), col: r.col}));
+    if ($('#aSendRoi').checked && n.rois && n.rois.length) o.rois = n.rois.map(r => ({...(r.type === 'rect' || r.type === 'ellipse' ? {type: r.type, x: r.x, y: r.y, w: r.w, h: r.h} : r.type === 'multi' ? {type: 'multi', parts: r.parts} : {type: r.type, pts: r.pts}), col: r.col}));
     if ($('#aSendObj').checked && S()) { const g = S().exportSpec(n); if (g) o.seg = g; }
     return o;
   }

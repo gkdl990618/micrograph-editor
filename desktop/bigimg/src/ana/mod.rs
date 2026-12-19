@@ -476,6 +476,7 @@ impl Ana {
                 }
                 r
             }
+            "roi_union" => Ok(Out::Json(seg::roi_union(&*self.get(u("id") as u32)?, a)?)),
             "seg_clear" => {
                 self.seg.drop_id(u("id") as u32);
                 Ok(Out::Json(json!({})))
