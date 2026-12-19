@@ -13,6 +13,8 @@ use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 struct Big(Arc<Engine>);
+/// 분석(다차원 사진 처리) 엔진
+struct AnaS(Arc<bigimg::ana::Ana>);
 
 fn e2s(e: bigimg::Error) -> String {
     e.0
@@ -107,6 +109,45 @@ async fn big_cache_clear(st: State<'_, Big>) -> Result<Value, String> {
     run(move || Ok(e.cache_clear())).await
 }
 
+/// 분석 기능 (JSON 결과): 명령 이름 + 인자. 처리 진행률은 "ana-progress" 이벤트로 보냄
+#[tauri::command]
+async fn ana_json(app: AppHandle, st: State<'_, AnaS>, cmd: String, args: Value) -> Result<Value, String> {
+    let e = st.0.clone();
+    let job = args.get("job").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
+    run(move || {
+        let last = std::sync::atomic::AtomicU32::new(u32::MAX);
+        let prog = move |p: f64| {
+            let pc = (p * 1000.0).floor() as u32;
+            if last.swap(pc, std::sync::atomic::Ordering::Relaxed) != pc {
+                let _ = app.emit("ana-progress", json!({"job": job, "p": p}));
+            }
+        };
+        match e.call(&cmd, &args, &prog) {
+            Ok(bigimg::ana::Out::Json(v)) => Ok(v),
+            Ok(bigimg::ana::Out::Bin(_)) => Err("이 명령은 ana_bin으로 불러야 함".into()),
+            Err(err) => Err(err.0),
+        }
+    })
+    .await
+}
+
+/// 분석 기능 (이진 결과: 화면 그림, 면 값)
+#[tauri::command]
+async fn ana_bin(st: State<'_, AnaS>, cmd: String, args: Value) -> Result<Response, String> {
+    let e = st.0.clone();
+    run(move || match e.call(&cmd, &args, &|_p| {}) {
+        Ok(bigimg::ana::Out::Bin(b)) => Ok(Response::new(b)),
+        Ok(bigimg::ana::Out::Json(v)) => Ok(Response::new(serde_json::to_vec(&v).unwrap_or_default())),
+        Err(err) => Err(err.0),
+    })
+    .await
+}
+
+#[tauri::command]
+fn ana_cancel(st: State<'_, AnaS>, job: u32) {
+    st.0.cancel(job);
+}
+
 fn main() {
     tauri::Builder::default()
         // 파일 선택 창(이미지·폴더 열기, 저장 폴더 선택)
@@ -118,6 +159,9 @@ fn main() {
             // 대용량 사진 빠른 읽기 캐시 위치: 사용자 캐시 폴더 (Windows: AppData\Local, Mac: Library/Caches)
             let root = app.path().app_cache_dir().unwrap_or_else(|_| std::env::temp_dir().join("micrograph-editor")).join("large-cache");
             app.manage(Big(Arc::new(Engine::new(root))));
+            // 분석 처리 결과(사본) 임시 파일: 같은 캐시 폴더 아래 analysis (끝난 실행이 남긴 것은 다음 실행 때 지움)
+            let aroot = app.path().app_cache_dir().unwrap_or_else(|_| std::env::temp_dir().join("micrograph-editor"));
+            app.manage(AnaS(Arc::new(bigimg::ana::Ana::new(aroot))));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -131,7 +175,10 @@ fn main() {
             big_cancel,
             big_close,
             big_cache_info,
-            big_cache_clear
+            big_cache_clear,
+            ana_json,
+            ana_bin,
+            ana_cancel
         ])
         .run(tauri::generate_context!())
         .expect("현미경 사진 편집기를 실행하지 못했습니다");

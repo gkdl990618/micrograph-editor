@@ -203,6 +203,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
 .lzwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lzhint{padding:6px 12px;font-size:13px;color:var(--stmute);background:var(--stbar);border-top:1px solid var(--stline)}
 @media(max-width:900px){.edge{display:none}main{grid-template-columns:minmax(0,1fr);height:auto}main.lay{grid-template-columns:minmax(0,1fr)}.stage{order:0}.lst,.panel{border-right:0}.lst{overflow:visible}.lst .list{max-height:240px}.laypane{overflow:visible}.stage{height:68vh}.panel{border-left:0;overflow:visible}.tabbody{overflow:visible}.tabs{position:sticky;top:0;z-index:2}header .sub{display:none}}
+<!--ANA_CSS-->
 </style>
 </head>
 <body>
@@ -764,6 +765,7 @@ async function loadFiles(list, metaFor) {
     try {
       toast('작업 파일 여는 중…'); const m = await readZip(z), j = m.get('project.json'), PJ = j && openProject(new TextDecoder().decode(j)); if (!PJ) continue;
       const imgs = []; for (const [k, v] of m) if (k.startsWith('images/')) imgs.push(new File([v], k.split('/').pop())); files = imgs.concat(files);
+      if (DESK && PJ.ana && anaHook) await anaHook.load(PJ.ana, z.path || '');
       if (DESK) for (const x of PJ.items) if (x.big && x.path) { try { if (await T.fs.exists(x.path)) files.push({bigPath: x.path, name: x.path.replace(/^.*[\\/]/, ''), path: x.path}); } catch (e) {} }   // 대용량 사진은 작업 파일에 넣지 않고 원래 위치에서 다시 엶
     } catch (e) { toast('작업 파일을 열 수 없음: ' + z.name); }
   }
@@ -1586,7 +1588,7 @@ document.addEventListener('mousedown', e => { if (e.shiftKey && e.target.closest
 let tab = 'cal', sub = 'len';
 function setTab(t, sb) {
   tab = t; if (sb) sub = sb;
-  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  for (const b of document.querySelectorAll('main .tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
   for (const el of document.querySelectorAll('.pane')) el.classList.toggle('on', el.dataset.pane === tab);
   for (const b of $('#subSeg').children) b.setAttribute('aria-pressed', String(b.dataset.sub === sub));
   for (const el of document.querySelectorAll('.subpane')) el.classList.toggle('on', el.dataset.subpane === sub);
@@ -2169,6 +2171,7 @@ new ResizeObserver(() => { if (LZ.open && LZ.c) { const r = LZ.s / LZ.fit; LZ.fi
 
 /* ---------- 작업 저장 / 열기 (설정만 저장, 원본 사진은 파일 이름으로 다시 연결) ---------- */
 let pendingProj = null, projArm = 0;
+let anaHook = null;   // 분석 작업 공간(데스크톱): 작업 파일 저장·열기, 끌어다 놓기
 function projData() {
   for (const it of items) cropRect(it);
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
@@ -2184,7 +2187,7 @@ function openProject(text) {
   for (const k in D) if (!PER.includes(k) && P.settings && P.settings[k]) Object.assign(S[k], P.settings[k]);
   if (Array.isArray(P.groups) && P.groups.length) { groups = P.groups.map(g => { const o = {id: g.id, name: g.name}; for (const k of PER) o[k] = Object.assign(JSON.parse(JSON.stringify(D[k])), g[k] || {}); return o; }); gid = Math.max(...groups.map(g => g.id)); }
   useGroup(null);
-  pendingProj = {items: P.items.map((x, i) => ({...x, idx: i, done: false})), current: P.current || 0};
+  pendingProj = {items: P.items.map((x, i) => ({...x, idx: i, done: false})), current: P.current || 0, ana: P.ana || null};
   hist.u = []; hist.r = []; hist.last = null; histUI();
   renderList(); sync(); update();
   if (layOn) scheduleLayout(0);
@@ -2222,16 +2225,17 @@ async function readZip(file) {   // 이 프로그램이 만든 무압축 ZIP 읽
   return out;
 }
 $('#projSave').onclick = async () => {   // 작업 파일 = ZIP(무압축): project.json + images/번호/원본 파일
-  const list = items.filter(it => !it.sample); if (!list.length) return toast('저장할 작업 없음 (사진을 먼저 추가)');
+  const list = items.filter(it => !it.sample), hasAna = DESK && anaHook && anaHook.has(); if (!list.length && !hasAna) return toast('저장할 작업 없음 (사진을 먼저 추가)');
   let path = ''; const name = projName();
   if (DESK) { path = await T.dialog.save({title: '작업 저장', defaultPath: outDir ? joinP(outDir, name) : name, filters: [{name: '작업 파일', extensions: ['mgproj']}]}); if (!path) return toast('저장 취소됨'); }
-  toast('작업 저장 중… (원본 사진 ' + list.length + '장 포함)'); await new Promise(r => setTimeout(r, 30));
+  toast('작업 저장 중… (원본 사진 ' + list.length + '장 포함' + (hasAna ? ', 분석 데이터 포함' : '') + ')'); await new Promise(r => setTimeout(r, 30));
   const P = projData(), files = [{name: 'project.json', data: null}];
+  if (hasAna) { try { P.ana = await anaHook.save(path); } catch (e) { return toast('분석 데이터를 저장하지 못함: ' + errText(e)); } }
   for (let i = 0; i < list.length; i++) { const it = list[i]; if (it.big) continue; const f = 'images/' + (i + 1) + '/' + (it.orig || it.name).replace(/[\\/]/g, '_'); P.items[i].file = f; files.push({name: f, data: new Uint8Array(await it.src.arrayBuffer())}); }   // 대용량 사진은 넣지 않고 위치(path)만
   files[0].data = new TextEncoder().encode(JSON.stringify(P));
   const blob = makeZip(files), mb = fmt(blob.size / 1048576, 1) + ' MB';
   const nb = list.filter(it => it.big).length;
-  if (DESK) { await T.fs.writeFile(path, new Uint8Array(await blob.arrayBuffer())); return toast('작업 저장함 (' + mb + '): ' + path + (nb ? ' · 원래 위치만 저장한 대용량 사진 ' + nb + '장' : '')); }
+  if (DESK) { await T.fs.writeFile(path, new Uint8Array(await blob.arrayBuffer())); return toast('작업 저장함 (' + mb + '): ' + path + (nb ? ' · 원래 위치만 저장한 대용량 사진 ' + nb + '장' : '') + (P.ana ? ' · 분석 데이터 ' + P.ana.nodes.length + '개 · 처리한 사본은 옆 폴더에 OME-TIFF로 저장: ' + P.ana.dir : '')); }
   if (BUILD === 'web') { downloadBlob(blob, name); return toast('작업 파일 다운로드 시작함 (' + mb + ')'); }
   return save(name, blob, []);
 };
@@ -2604,10 +2608,11 @@ if (DESK) {
     else if (!/^(Tab|Enter| )$/.test(e.key)) e.stopImmediatePropagation();
   }, true);
   if (T.event) {   // 파일·폴더 끌어다 놓기: 앱이 위치를 알려 줌 (큰 사진도 통째로 읽지 않고 엶). 담기 창이 열려 있으면 목록에 담음
-    const dropOn = v => (pickOpen() ? $('#pickList') : wrap).classList.toggle('drop', v);
+    const dropOn = v => (pickOpen() ? $('#pickList') : anaHook && anaHook.wrap && anaHook.wrap() || wrap).classList.toggle('drop', v);
+    const dropOff = () => { wrap.classList.remove('drop'); $('#pickList').classList.remove('drop'); const a = $('#aWrap'); if (a) a.classList.remove('drop'); };
     T.event.listen('tauri://drag-enter', () => dropOn(true));
-    T.event.listen('tauri://drag-leave', () => { wrap.classList.remove('drop'); $('#pickList').classList.remove('drop'); });
-    T.event.listen('tauri://drag-drop', e => { wrap.classList.remove('drop'); $('#pickList').classList.remove('drop'); const ps = (e.payload && e.payload.paths) || []; if (!ps.length) return; if (pickOpen()) pickAdd(ps); else loadPaths(ps); });
+    T.event.listen('tauri://drag-leave', dropOff);
+    T.event.listen('tauri://drag-drop', e => { dropOff(); const ps = (e.payload && e.payload.paths) || []; if (!ps.length) return; if (pickOpen()) pickAdd(ps); else if (!(anaHook && anaHook.drop(ps))) loadPaths(ps); });
     T.event.listen('big-progress', e => { const q = e.payload || {}, f = BIGP.get(q.job); if (f) f(q.p); });
   }
   $('#cacheRow').classList.remove('hide'); $('#cacheNote').classList.remove('hide');   // 설정: 대용량 사진 임시 파일 크기·비우기
@@ -2624,6 +2629,7 @@ if (DESK) {
     if (ps.length) { toast(ps.length + '장 다시 불러오는 중…'); await loadPaths(ps); }
     if (pendingProj) toast('원래 위치에 없는 사진 ' + pendingProj.items.filter(x => !x.done).length + '장: “사진 추가”로 선택하면 설정이 복원됨');
   };
+/*ANA_JS*/
 }
 renderTicks(); setTab('cal', 'len'); sample(); histUI();
 }

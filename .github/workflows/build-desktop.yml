@@ -4,7 +4,8 @@ name: 데스크톱 앱 빌드
 
 on:
   push:
-    branches: [main]
+    # main: 설치 파일을 만들어 Releases에 올림 / test/…: 설치 파일만 만들어 Actions 실행 결과(Artifacts)에 둠 (사용 전 시험용)
+    branches: [main, "test/**"]
     paths:
       - "desktop/**"
       - ".github/workflows/**"
@@ -79,6 +80,7 @@ jobs:
 
   release:
     needs: build
+    if: github.ref == 'refs/heads/main'   # 시험용 브랜치(test/…)는 Releases에 올리지 않음
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4   # 업데이트 내용(RELEASE_NOTES.md)을 읽기 위해

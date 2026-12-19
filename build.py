@@ -31,10 +31,16 @@ ART_SEARCH = ('<meta name="claude:search" content="현미경 사진(TEM·SEM 등
               '왼쪽 사진 목록, 가운데 설정 탭, 오른쪽 큰 미리보기 화면으로 된 데스크톱 프로그램 형태의 화면. Micrograph scale bar editor.">')
 
 
+# 분석 작업 공간(.lif 등 다차원 사진 처리)은 데스크톱 앱에만 넣음 (계산은 앱의 Rust 엔진)
+ANA_JS = (ROOT / "src" / "ana.js").read_text(encoding="utf-8")
+ANA_CSS = (ROOT / "src" / "ana.css").read_text(encoding="utf-8")
+
+
 def make(build: str, libs: str, ocr: str = "vendor/ocr/") -> str:
     # Google Fonts는 인터넷이 없으면 시스템 글꼴로 자동 대체됩니다.
     # ocr: 숫자 인식(Tesseract.js) 파일 위치. 빈 문자열이면 CDN에서 불러옵니다.
-    return SRC.replace("<!--LIBS-->", libs).replace("'__BUILD__'", f"'{build}'").replace("'__OCR_BASE__'", f"'{ocr}'").replace("<!--I18N-->", I18N_TAG).replace("'__BUILD_DATE__'", f"'{BUILD_DATE}'")
+    desk = build == "desktop"
+    return SRC.replace("<!--ANA_CSS-->", ANA_CSS if desk else "").replace("/*ANA_JS*/", ANA_JS if desk else "").replace("<!--LIBS-->", libs).replace("'__BUILD__'", f"'{build}'").replace("'__OCR_BASE__'", f"'{ocr}'").replace("<!--I18N-->", I18N_TAG).replace("'__BUILD_DATE__'", f"'{BUILD_DATE}'")
 
 
 targets = {

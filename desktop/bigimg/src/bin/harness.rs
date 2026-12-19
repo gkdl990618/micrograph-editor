@@ -29,12 +29,14 @@ fn main() {
     let port: u16 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(8790);
     let www = PathBuf::from(args.get(2).cloned().unwrap_or_else(|| ".".into()));
     let cache = PathBuf::from(args.get(3).cloned().unwrap_or_else(|| "/tmp/bigimg-cache".into()));
-    let eng = Arc::new(Engine::new(cache));
+    let eng = Arc::new(Engine::new(cache.clone()));
+    let ana = Arc::new(bigimg::ana::Ana::new(cache));
     let server = Server::http(("127.0.0.1", port)).expect("포트를 열 수 없음");
     eprintln!("harness http://127.0.0.1:{}/", port);
     // 요청마다 따로 처리 (저장 중에도 화면 요청을 받을 수 있게)
     for mut req in server.incoming_requests() {
         let eng = eng.clone();
+        let ana = ana.clone();
         let www = www.clone();
         std::thread::spawn(move || {
             let url = req.url().to_string();
@@ -53,7 +55,14 @@ fn main() {
             } else {
                 json!({})
             };
-            let res = if let Some(cmd) = path.strip_prefix("/api/") {
+            let res = if let Some(cmd) = path.strip_prefix("/api/ana/") {
+                let a: Value = serde_json::from_slice(&body).unwrap_or(json!({}));
+                match ana.call(cmd, &a, &|_p| {}) {
+                    Ok(bigimg::ana::Out::Json(v)) => js(v),
+                    Ok(bigimg::ana::Out::Bin(b)) => bin(b),
+                    Err(e) => Err((500, e.0)),
+                }
+            } else if let Some(cmd) = path.strip_prefix("/api/") {
                 handle(&eng, cmd, &body, &q)
             } else if req.method() == &Method::Get {
                 let p = if path == "/" { "/index.html".to_string() } else { path.clone() };

@@ -5,6 +5,7 @@
 //! - 화면: 축소본 + 확대한 부분만 원본에서 다시 계산
 //! - 저장: 원본 화소에서 바로 계산해 파일에 씀 (16-bit 유지, 스케일바 등은 프로그램이 그린 조각을 합성)
 
+pub mod ana;
 pub mod build;
 pub mod export;
 pub mod io;
