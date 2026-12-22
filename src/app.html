@@ -53,7 +53,8 @@ main{display:grid;--lw:clamp(240px,18vw,300px);--pw:400px;grid-template-columns:
 .imgs h2{margin-bottom:6px}.imgs h2 .nav{height:30px;padding:0 10px;font-size:13px;font-weight:400}
 .grp{display:flex;gap:6px;align-items:center;margin:4px 0 8px}.grp select{flex:1;min-width:90px}.grp input{flex:1}.grp .lab{flex:none;width:58px}.grp button{flex:none;padding:0 9px}
 main.lay .panel .confirm .pair{flex-wrap:wrap}main.lay .panel .confirm .pair button{flex:1 1 100%!important}
-.gtag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.gtag{--gc:var(--mute);font-size:11px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--gc) 20%,var(--panel));border:1px solid var(--gc);color:color-mix(in srgb,var(--gc) 45%,var(--ink));font-weight:600;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.gbar{position:relative}.gbar::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:4px;border-radius:0 3px 3px 0;background:var(--gc);pointer-events:none}
 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-radius:0;height:46px;background:transparent;font-size:12.5px;padding:0 2px;white-space:normal;word-break:keep-all;line-height:1.15;letter-spacing:-.02em;color:var(--mute);border-bottom:2px solid transparent;padding:0 4px;position:relative;white-space:nowrap}
 :root:not([lang=ko]) .tabs button,:root:not([lang=ko]) main.lay .panel .tabs button{white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:11.5px;line-height:1.1;padding:0 3px} /* 번역된 탭 이름이 길면 줄바꿈 */
@@ -127,6 +128,7 @@ button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);fon
 .item[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .item .memo{font-size:9px;line-height:1.35;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}   /* 메모: 9px 회색 */
 .item img{-webkit-user-drag:none}
+.item .iend{display:flex;align-items:center;gap:2px;min-width:0}.item .gtag{font-size:10.5px;padding:0 6px;max-width:84px}main.lay .item .gtag{max-width:56px}
 .item.dragging{opacity:.4}
 .list{position:relative}
 .dropline{position:absolute;left:2px;right:2px;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;z-index:3}
@@ -266,7 +268,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
     </div>
     <div class="tabbody">
       <div class="pane" data-pane="cal" role="tabpanel">
-        <p class="note">이 이미지에만 적용됨.</p>
+        <p class="note">이 이미지에만 적용됨. 배율이 같은 사진은 아래 버튼으로 한 번에 맞춤.</p>
         <div class="confirm hide" id="confirmBox">
           <div>원본 스케일에 적힌 값을 확인하고, 다르면 수정.</div>
           <div class="pair" style="margin-top:8px"><input type="number" id="cfNm" data-k="cal.nm" data-hold="1" step="any" min="0" aria-label="원본 스케일 값"><select data-k="cal.unit" data-hold="1" style="flex:none;width:76px" aria-label="단위"><option>nm</option><option value="um">µm</option></select><button class="pri" id="okNext" style="flex:none">확인 → 다음 이미지</button></div>
@@ -280,6 +282,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <div class="row"><label for="calPx">측정 길이</label><div class="pair"><input type="number" id="calPx" data-k="cal.px" step="0.01" min="0"><span class="u">px</span></div></div>
         <div class="row"><label for="calNm">기존 스케일 값</label><div class="pair"><input type="number" id="calNm" data-k="cal.nm" step="any" min="0"><select data-k="cal.unit" style="flex:none;width:76px"><option>nm</option><option value="um">µm</option></select></div></div>
         <div class="out" id="calOut">보정 전</div>
+        <div class="btns"><button id="calAll" title="이 사진의 보정(측정 길이 px = 스케일 값)을 다른 사진에도 똑같이 넣음. 같은 배율로 찍은 사진에만 씀">모든 사진에 같은 보정 적용</button></div>
         <label class="chk"><input type="checkbox" data-k="opt.hlock">측정 시 수평 고정</label>
       </div>
 
@@ -295,7 +298,7 @@ main.lay .panel .tabs button{font-size:12.5px;white-space:normal;word-break:keep
         <input type="range" data-k="rot.deg" min="-180" max="180" step="0.1" aria-label="회전 각도">
         <div class="btns"><button id="rotM90" title="반시계 방향 90° 회전"><i data-ico="rotl"></i><span>90°</span></button><button id="rotP90" title="시계 방향 90° 회전"><i data-ico="rotr"></i><span>90°</span></button><button id="rot0" title="회전 0°로 되돌림"><i data-ico="zero"></i><span>0°</span></button></div>
         <p class="note" id="rotNote"></p>
-        <div class="btns"><button id="cropCenter" class="ib" title="가운데로" aria-label="가운데로"><i data-ico="center"></i></button></div>
+        <div class="btns"><button id="cropCenter" class="ib" title="가운데로" aria-label="가운데로"><i data-ico="center"></i></button><button id="posAll" title="이 사진의 자르기 중심 위치를 다른 사진에도 넣음. 사진 크기가 다르면 같은 비율의 위치로">모든 사진에 같은 위치 적용</button></div>
         <h2 style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">테두리 <small>이 사진만</small></h2>
         <label class="chk"><input type="checkbox" data-k="bd.on">테두리 넣기</label>
         <div class="row"><label for="bdW">두께 / 색</label><div class="pair"><input type="number" id="bdW" data-k="bd.w" min="0" step="1"><span class="u">px</span><input type="color" data-k="bd.color" aria-label="테두리 색"></div></div>
@@ -539,6 +542,15 @@ const normDeg = d => ((d % 360) + 540) % 360 - 180;
 const PER = ['crop', 'bar', 'label', 'bg'];
 let groups = [{id: 1, name: '기본', crop: S.crop, bar: S.bar, label: S.label, bg: S.bg}], gid = 1;
 const grp = it => (it && groups.find(g => g.id === it.gid)) || groups[0];
+/* 그룹 색: 이름마다 하나 (분석과 그림 편집에서 이름이 같으면 색도 같음). '기본'은 회색 */
+const GPAL = ['#2f7de1', '#e08a00', '#2e9e5b', '#d6409f', '#8e4ec6', '#00a2a8', '#e5484d', '#8a7a00', '#5b5bd6', '#a5673f'], GCOL = new Map();
+function grpColor(name) { if (!name || name === '기본') return ''; if (!GCOL.has(name)) { const u = new Set(GCOL.values()); let k = 0; while (u.has(k)) k++; GCOL.set(name, k); } return GPAL[GCOL.get(name) % GPAL.length]; }
+function grpRename(a, b) { if (a === b || !GCOL.has(a) || GCOL.has(b)) return; GCOL.set(b, GCOL.get(a)); GCOL.delete(a); }   // 이름을 바꿔도 색은 그대로
+function grpMark(row, tag, name) { const c = grpColor(name); tag.textContent = name; tag.title = name; for (const e of [row, tag]) if (c) e.style.setProperty('--gc', c); else e.style.removeProperty('--gc'); row.classList.toggle('gbar', !!c); }
+function groupByName(name) {   // 이름이 같은 그룹 (없으면 기본 설정을 복사해 만듦)
+  let g = groups.find(x => x.name === name); if (g) return g;
+  g = {id: ++gid, name}; for (const k of PER) g[k] = {...groups[0][k]}; groups.push(g); return g;
+}
 function useGroup(it) { const g = grp(it); for (const k of PER) S[k] = g[k]; }
 let items = [], ci = -1, mode = 'pan', show = 'edit', drag = null, spaceDown = false, raf = 0, dl = null, saveT = 0, armAll = 0;
 const outCache = {key: '', c: null};
@@ -879,7 +891,7 @@ function sample() {
 
 /* ---------- list ---------- */
 function statusOf(it) { if (!nmpp(it)) return ['need', '보정 필요']; if (!it.ok) return ['need', '값 확인']; return ['ok', '확인됨']; }
-function metaOf(it) { const q = nmpp(it); return (groups.length > 1 ? '[' + grp(it).name + '] ' : '') + (q ? fmt(it.cal.px, 1) + ' px = ' + fmt(it.cal.nm, 3) + (it.cal.unit === 'um' ? ' µm' : ' nm') + (normDeg(it.r.deg) ? ' · 회전 ' + fmt(normDeg(it.r.deg), 1) + '°' : '') : '스케일 미지정'); }
+function metaOf(it) { const q = nmpp(it); return (q ? fmt(it.cal.px, 1) + ' px = ' + fmt(it.cal.nm, 3) + (it.cal.unit === 'um' ? ' µm' : ' nm') + (normDeg(it.r.deg) ? ' · 회전 ' + fmt(normDeg(it.r.deg), 1) + '°' : '') : '스케일 미지정'); }
 function renderList() {
   const L = $('#list'); L.textContent = '';
   $('#listCount').textContent = items.length ? items.length + '장' : '';
@@ -891,7 +903,8 @@ function renderList() {
     const meta = document.createElement('div'); meta.className = 'meta'; const b = document.createElement('span'); const t = document.createElement('span');
     const lx = document.createElement('span'); lx.className = 'lx'; lx.textContent = '레이아웃 제외'; meta.append(b, t, lx); const mo = document.createElement('div'); mo.className = 'memo'; mid.append(nm, meta, mo);
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', it.name + ' 삭제'); x.dataset.rm = i;
-    row.append(im, mid, x); L.appendChild(row);
+    const gt = document.createElement('span'); gt.className = 'gtag'; gt.setAttribute('data-noi18n', ''); const end = document.createElement('div'); end.className = 'iend'; end.append(gt, x);
+    row.append(im, mid, end); L.appendChild(row);
   });
   updateList(); markSel();
 }
@@ -899,6 +912,7 @@ function updateList() {
   for (const row of document.querySelectorAll('.item')) {
     const it = items[+row.dataset.i]; if (!it) continue; const [cls, txt] = statusOf(it), sp = row.querySelectorAll('.meta span');
     sp[0].className = 'badge ' + cls; sp[0].textContent = txt; sp[1].textContent = metaOf(it); sp[2].classList.toggle('hide', !(layOn && it.lay === false && nmpp(it)));
+    const gt = row.querySelector('.gtag'), gn = grp(it).name; grpMark(row, gt, gn); gt.classList.toggle('hide', groups.length < 2 && gn === '기본');
     const mo = row.querySelector('.memo'); mo.textContent = it.memo || ''; mo.classList.toggle('hide', !it.memo); row.title = it.memo ? '메모: ' + it.memo : '';
   }
 }
@@ -2086,8 +2100,12 @@ function renderGroups() {
   const sel = $('#grpSel'), it = cur(), g = grp(it), L = selList(), mixed = new Set(L.map(x => grp(x).id)).size > 1; sel.textContent = '';
   if (mixed) { const o = document.createElement('option'); o.value = ''; o.textContent = '선택한 ' + L.length + '장: 여러 그룹 (옮길 그룹 선택)'; sel.appendChild(o); }
   for (const x of groups) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name + ' (' + items.filter(i => grp(i) === x).length + tr('장') + ')'; sel.appendChild(o); }   /* 그룹 이름은 번역하지 않음 */
-  sel.value = mixed ? '' : g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name;
+  sel.value = mixed ? '' : g.id; if (document.activeElement !== $('#grpName')) $('#grpName').value = g.name; $('#grpName').style.boxShadow = grpColor(g.name) && it ? 'inset 5px 0 0 ' + grpColor(g.name) : '';
   $('#bdAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 테두리 적용' : '모든 사진에 같은 테두리 적용';
+  $('#calAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 보정 적용' : '모든 사진에 같은 보정 적용';
+  $('#posAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 위치 적용' : '모든 사진에 같은 위치 적용';
+  $('#adjAll').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 같은 값 적용' : '모든 사진에 같은 값 적용';
+  $('#calAll').disabled = !it || items.length < 2 || !nmpp(it); $('#posAll').disabled = !it || items.length < 2 || !nmpp(it) || !S.crop.on;
   $('#grpHint').textContent = L.length > 1 ? '선택한 ' + L.length + '장에 적용' : '자르기 크기·스케일바 공유';
   sel.disabled = !it; $('#grpNew').disabled = !it; $('#grpDel').disabled = !it || groups.length < 2; $('#grpName').disabled = !it;
   $('#cropScope').textContent = '자르기 크기는 “' + g.name + '” 그룹 사진에 공통이고, 위치와 회전은 사진마다 따로 저장됨.';
@@ -2103,10 +2121,25 @@ $('#grpDel').onclick = () => {
   const it = cur(); if (!it || groups.length < 2) return; const g = grp(it), to = groups.find(x => x !== g);
   for (const x of items) if (grp(x) === g) x.gid = to.id; groups = groups.filter(x => x !== g); useGroup(it); sync(); update(); toast('“' + g.name + '” 그룹 삭제: 사진은 “' + to.name + '” 그룹으로 옮김');
 };
-$('#grpName').addEventListener('input', e => { const g = grp(cur()); g.name = e.target.value.trim() || '이름 없음'; renderGroups(); updateList(); scheduleCommit(); if (layOn) scheduleLayout(); });
-$('#bdAll').onclick = () => { const it = cur(); if (!it) return; const L = selList(), T = L.length > 1 ? L : items; for (const x of T) Object.assign(x.bd, it.bd); sync(); update(); toast(T.length + '장에 같은 테두리를 적용함'); };
+$('#grpName').addEventListener('input', e => { const g = grp(cur()), n0 = g.name; g.name = e.target.value.trim() || '이름 없음'; grpRename(n0, g.name); renderGroups(); updateList(); scheduleCommit(); if (layOn) scheduleLayout(); });
+const applyTo = () => { const L = selList(); return L.length > 1 ? L : items; };   // 여러 장을 골랐으면 고른 사진, 아니면 모든 사진
+$('#bdAll').onclick = () => { const it = cur(); if (!it) return; const T = applyTo(); for (const x of T) Object.assign(x.bd, it.bd); sync(); update(); toast(T.length + '장에 같은 테두리를 적용함'); };
 $('#adjReset').onclick = () => { const it = cur(); if (!it) return; it.adj.b = 0; it.adj.c = 0; sync(); update(); };
-$('#adjAll').onclick = () => { const it = cur(); if (!it) return; for (const x of items) { x.adj.b = it.adj.b; x.adj.c = it.adj.c; } sync(); update(); toast(items.length + '장에 밝기 ' + it.adj.b + ', 대비 ' + it.adj.c + '를 적용함'); };
+$('#calAll').onclick = () => {   // 보정 통일: 측정 길이·스케일 값·단위. 손으로 잰 선은 길이가 다르면 지움
+  const it = cur(); if (!it || !nmpp(it)) return; const T = applyTo(), q = nmpp(it); let diff = 0; it.ok = true;
+  for (const x of T) {
+    if (x === it) continue; const q0 = nmpp(x); if (x.ok && q0 && Math.abs(q0 / q - 1) > 0.02) diff++;
+    if (x.M && Math.abs(Math.hypot(x.M.x2 - x.M.x1, x.M.y2 - x.M.y1) - it.cal.px) > 1.5) x.M = null;
+    Object.assign(x.cal, it.cal); x.ok = true; x.ocrJob = 0; x.msg = '“' + it.name + '”의 보정을 똑같이 적용함.'; x.msgWarn = false;
+  }
+  sync(); update(); toast(T.length + '장에 같은 보정을 적용함 (1 px = ' + fmt(q, 4) + ' nm)' + (diff ? ' · 원래 보정 값과 달랐던 사진: ' + diff : ''));
+};
+$('#posAll').onclick = () => {   // 자르기 중심 위치 통일 (크기가 다른 사진은 같은 비율의 위치)
+  const it = cur(); if (!it || !nmpp(it)) return; cropRect(it); const T = applyTo(), fx = it.pos.x / it.w, fy = it.pos.y / it.h;
+  for (const x of T) { if (x === it) continue; const same = x.w === it.w && x.h === it.h; x.pos.x = same ? it.pos.x : fx * x.w; x.pos.y = same ? it.pos.y : fy * x.h; cropRect(x); }
+  sync(); update(); toast(T.length + '장에 같은 자르기 위치를 적용함');
+};
+$('#adjAll').onclick = () => { const it = cur(); if (!it) return; const T = applyTo(); for (const x of T) { x.adj.b = it.adj.b; x.adj.c = it.adj.c; } sync(); update(); toast(T.length + '장에 밝기 ' + it.adj.b + ', 대비 ' + it.adj.c + '를 적용함'); };
 $('#laySave').onclick = async () => {
   const list = layItems(), G = layGeom(list); if (!G) return toast('보정된 사진 없음');
   if (G.W > 16000 || G.H > 16000 || G.W * G.H > 250e6) return toast('레이아웃이 너무 큼 (' + G.W + ' × ' + G.H + ' px). 6. 내보내기에서 해상도를 낮춰야 함.');
@@ -2176,7 +2209,7 @@ function projData() {
   for (const it of items) cropRect(it);
   const s = {}; for (const k in D) if (!PER.includes(k)) s[k] = S[k];
   const list = items.filter(it => !it.sample);
-  return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, current: Math.max(0, list.indexOf(cur())),
+  return {app: 'micrograph-editor', type: 'project', ver: 1, saved: new Date().toISOString(), settings: s, groups, gcol: [...GCOL], current: Math.max(0, list.indexOf(cur())),
     items: list.map(it => ({name: it.name, orig: it.orig || it.name, w: it.w, h: it.h, path: it.path || '', big: !!it.big, gid: it.gid, cal: it.cal, pos: it.pos, r: it.r, ok: it.ok, M: it.M, msg: it.msg, msgWarn: it.msgWarn, adj: it.adj, lay: it.lay !== false, memo: it.memo || '', bd: it.bd, shapes: it.shapes || []}))};
 }
 function openProject(text) {
@@ -2186,6 +2219,7 @@ function openProject(text) {
   for (const [id, x] of REG) { if (x.big) bigCall('big_close', {id: x.big.id}).catch(() => {}); REG.delete(id); }   // 이전 작업의 사진 정리 (되돌리기 기록도 지움)
   for (const k in D) if (!PER.includes(k) && P.settings && P.settings[k]) Object.assign(S[k], P.settings[k]);
   if (Array.isArray(P.groups) && P.groups.length) { groups = P.groups.map(g => { const o = {id: g.id, name: g.name}; for (const k of PER) o[k] = Object.assign(JSON.parse(JSON.stringify(D[k])), g[k] || {}); return o; }); gid = Math.max(...groups.map(g => g.id)); }
+  if (Array.isArray(P.gcol)) { GCOL.clear(); for (const [n, k] of P.gcol) GCOL.set(String(n), k | 0); }
   useGroup(null);
   pendingProj = {items: P.items.map((x, i) => ({...x, idx: i, done: false})), current: P.current || 0, ana: P.ana || null};
   hist.u = []; hist.r = []; hist.last = null; histUI();
@@ -2475,6 +2509,7 @@ function applyLang() {
   document.documentElement.lang = UI.lang; document.title = tr('현미경 사진 편집기') + (UI.lang === 'ko' ? '' : ' (Micrograph Editor)');
   if (trMap) trMO.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label']});
   if (typeof renderList === 'function') { renderList(); if (cur()) { sync(); update(); } }
+  if (anaHook && anaHook.lang) anaHook.lang();
 }
 $('#langSel').addEventListener('change', e => { UI.lang = e.target.value; saveUI(); applyLang(); });
 applyTheme(); applyLang(); shpUI();

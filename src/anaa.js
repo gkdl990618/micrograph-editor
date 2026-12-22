@@ -27,11 +27,11 @@
     const cls = SG.classes.map(c => ({name: c.name, col: c.col, rules: c.rules.filter(r => r.f && (isFinite(parseFloat(r.lo)) || isFinite(parseFloat(r.hi)))).map(r => ({f: r.f.replace(/^(mean|sum|max|min|sd)@(.+)$/, (m, f, k) => f + idxOf(n, k, 0)), lo: isFinite(parseFloat(r.lo)) ? +r.lo : null, hi: isFinite(parseFloat(r.hi)) ? +r.hi : null}))}));
     return {
       mode: d3(n) ? '3d' : '2d', z: AN.pos.z, t: AN.pos.t, m: AN.pos.m, proj: SG.proj, align: {on: SG.align, ref: idxOf(n, SG.aref, 0)},
-      chans: n.disp.ch.map(ch => SG.ch[C.chKey(ch)] || defCh()), obj: {a, op: SG.obj.op, b}, edits: n.segEdits || [],
+      chans: n.disp.ch.map(ch => { const c = SG.ch[C.chKey(ch)] || defCh(); return c.thr.m === 'disp' ? {...c, thr: {...c.thr, v: ch.lo}} : c; }), obj: {a, op: SG.obj.op, b}, edits: n.segEdits || [],
       frame: {roi: roi && QM() ? QM().roiJson(roi) : null, border: SG.frame.border, zborder: SG.frame.zborder}, size: {min: +SG.size.min || 0, max: +SG.size.max || 0},
       conn: d3(n) ? (SG.conn === 'full' ? 26 : 6) : (SG.conn === 'full' ? 8 : 4),
       ref: {on: SG.ref.on, a: idxOf(n, SG.ref.a, Math.min(1, d.c - 1)), op: SG.ref.op, b: idxOf(n, SG.ref.b, 0), min: +SG.ref.min || 0, max: +SG.ref.max || 0, need: SG.ref.need},
-      classes: cls, mch: SG.mch ? n.disp.ch.map((ch, i) => SG.mch.includes(C.chKey(ch)) ? i : -1).filter(i => i >= 0) : null,
+      classes: cls, ...C.lvArgs(n), mch: SG.mch ? n.disp.ch.map((ch, i) => SG.mch.includes(C.chKey(ch)) ? i : -1).filter(i => i >= 0) : null,
     };
   }
   const stageFor = s => s <= 3 ? 'thr' : s === 4 ? 'bin' : s === 5 ? 'mask' : s <= 8 ? 'obj' : 'meas';
@@ -42,7 +42,7 @@
     [1, '이미지 등록', '분석할 사진의 면(Z 면·Z 투영·3D)과 채널 정렬'], [2, 'Pre-filter', '배경 빼기·부드럽게 (채널마다)'], [3, 'Threshold', '신호와 배경을 나누는 값 (채널마다)'],
     [4, 'Binary', 'Opening·Closing·Fill holes·Split touching (채널마다)'], [5, '채널 논리', '객체로 쓸 채널 또는 두 채널의 AND·OR·빼기'], [6, '수동 편집', '객체 지우기·자르기·더하기·지우개'],
     [7, '측정 범위·테두리', '측정할 영역(ROI)과 가장자리에 닿은 객체 빼기, 크기 거르기'], [8, 'Reference', '부모 객체(예: 세포) 안의 자식 객체(예: 점) 세기'], [9, '분류', '크기·원형도·세기 규칙으로 객체 나누기'],
-    [10, '측정표', '객체마다·요약 측정'], [11, '설정 저장·리포트', '설정 파일, 여러 사진에 적용, Excel 리포트'],
+    [10, '측정표', '객체마다·요약 측정'], [11, '설정 저장·리포트', '설정 파일, Excel 리포트, 객체를 ROI·사본으로'],
   ];
   const pane = $a('#aAnal');
   pane.innerHTML = '<div class="sgtop"><div class="sghead" id="sgHead"></div><button class="sghelpb" id="sgHelpBtn" aria-label="분석 사용 설명서" data-tip="분석 사용 설명서: 쓰는 순서와 설정마다 설명">?</button></div><div class="sgsteps" id="sgSteps"></div><p class="note sgmsg" id="sgMsg" data-noi18n></p>';
@@ -64,7 +64,7 @@
     return w;
   }
   const OPS = [['only', '하나만', '채널 A의 객체만'], ['and', 'A AND B', '두 채널 모두 신호인 곳'], ['or', 'A OR B', '한 채널이라도 신호인 곳'], ['sub', 'A − B', 'A에서 B가 있는 곳을 뺌'], ['xor', 'A XOR B', '한 채널에만 신호인 곳']];
-  const MTH = [['otsu', 'Otsu', '밝기 분포를 두 무리로 가장 잘 나누는 값'], ['triangle', 'Triangle', '배경이 넓고 신호가 적을 때 (형광에 알맞음)'], ['li', 'Li', '교차 엔트로피 최소: 약한 신호도 넣는 편'], ['yen', 'Yen', '최대 상관 기준'], ['isodata', 'IsoData', '두 무리 평균의 가운데 (Ridler–Calvard)'], ['manual', '직접 입력', '값을 직접 넣거나 아래 Histogram을 눌러 정함']];
+  const MTH = [['otsu', 'Otsu', '밝기 분포를 두 무리로 가장 잘 나누는 값'], ['triangle', 'Triangle', '배경이 넓고 신호가 적을 때 (형광에 알맞음)'], ['li', 'Li', '교차 엔트로피 최소: 약한 신호도 넣는 편'], ['yen', 'Yen', '최대 상관 기준'], ['isodata', 'IsoData', '두 무리 평균의 가운데 (Ridler–Calvard)'], ['disp', '보이는 곳 전부', 'min보다 밝은 곳 전부 (화면에서 검지 않은 곳). 왼쪽 막대의 min이 곧 임계값'], ['manual', '직접 입력', '값을 직접 넣거나 아래 Histogram을 눌러 정함']];
 
   function head(n) {
     const h = $a('#sgHead'); h.textContent = ''; if (!n) return;
@@ -86,7 +86,7 @@
         if (SG.align) L('기준 채널', chanSelect(n, SG.aref, 0, v => { SG.aref = v; }));
         const sh = ST.last && ST.last.n === n.id && ST.last.r.shifts; if (SG.align && sh) { const p = el('p', 'note'); p.setAttribute('data-noi18n', ''); p.textContent = Object.entries(sh).map(([c, s]) => n.disp.ch[+c].name + ': x ' + (s[0] >= 0 ? '+' : '') + nf(s[0], 3) + ', y ' + (s[1] >= 0 ? '+' : '') + nf(s[1], 3) + ' px').join(' · '); B.append(p); }
       }
-      B.append(el('p', 'note', '여러 사진: 목록에서 함께 고른 뒤 11단계의 ‘고른 사진 모두’. 채널 설정은 형광(파장·이름)마다 저장돼 같은 형광이면 그대로 씀.'));
+      B.append(el('p', 'note', '여러 사진: 목록에서 함께 고르면 ‘측정’이 고른 사진 모두에 적용됨. 채널 설정은 형광(파장·이름)마다 저장돼 같은 형광이면 그대로 씀.'));
     } else if (k === 2) {
       B.append(chanTabs(n));
       L('배경 빼기 (Rolling ball, px)', num(cs.pre.bg, v => cs.pre.bg = Math.max(0, v), {min: 0, step: 1}), '공 반지름 (px). 0이면 하지 않음. 가장 큰 객체보다 크게');
@@ -96,7 +96,7 @@
     } else if (k === 3) {
       B.append(chanTabs(n));
       L('방법', mkSel(MTH, cs.thr.m, v => { cs.thr.m = v; if (v === 'manual' && !(cs.thr.v > 0)) { const t = lastThr(n, ST.cc); if (t) cs.thr.v = +nf(t.t, 6).replace(/,/g, ''); } changed(); render(); }));
-      if (cs.thr.m === 'manual') L('값', num(cs.thr.v, v => cs.thr.v = v), '이 값보다 크면 신호 (어두운 객체면 이 값 이하)');
+      if (cs.thr.m === 'manual') L('값', num(cs.thr.v, v => cs.thr.v = v), '이 값보다 크면 신호 (어두운 객체면 이 값 이하). 계산 기준이 보이는 사진이면 min을 0으로 본 값');
       B.append(chk('어두운 객체 (밝은 바탕)', cs.thr.dark, v => { cs.thr.dark = v; }, '명시야처럼 배경보다 어두운 것을 객체로'));
       const hc = el('canvas', 'sghist'); hc.height = 110; tip(hc, '눌러서 임계값을 직접 정함 (방법이 ‘직접 입력’으로 바뀜). 세로축은 log'); B.append(hc);
       hc.onpointerdown = e => { const t = lastThr(n, ST.cc); if (!t) return; const r = hc.getBoundingClientRect(); cs.thr.m = 'manual'; cs.thr.v = +(t.lo + (t.hi - t.lo) * Math.min(1, Math.max(0, (e.clientX - r.left - 6) / (r.width - 12)))).toPrecision(6); changed(); render(); };
@@ -161,13 +161,11 @@
       const mc = el('div', 'sgmch'); mc.append(el('span', '', tr('세기를 잴 채널')));
       n.disp.ch.forEach(ch => { const k2 = C.chKey(ch), l = el('label', 'chk'), c = el('input'); c.type = 'checkbox'; c.checked = !SG.mch || SG.mch.includes(k2); c.onchange = () => { const all = n.disp.ch.map(x => C.chKey(x)); let cur = SG.mch || all.slice(); cur = c.checked ? [...new Set([...cur, k2])] : cur.filter(x => x !== k2); SG.mch = cur.length === all.length ? null : cur; changed(); }; const t = el('span', '', ch.name); t.setAttribute('data-noi18n', ''); l.append(c, t); mc.append(l); });
       B.append(mc);
-      const bb = el('div', 'btns'), m1 = el('button', 'go', '측정'); tip(m1, '이 사진의 객체마다 모양·세기 측정 (원래 값으로, Pre-filter 전)'); m1.onclick = () => run(true, 'meas'); bb.append(m1); B.append(bb);
-      B.append(el('p', 'note', '세기는 Pre-filter 전 원래 값(정렬했으면 맞춘 채널)으로 잼. 결과는 아래 결과 창에.'));
+      const bb = el('div', 'btns'), m1 = el('button', 'go', tr('측정') + C.cntTxt()); m1.setAttribute('data-noi18n', ''); tip(m1, '객체마다 모양·세기 측정. 목록에서 여러 장을 고르면 사진마다 같은 설정으로 (채널은 같은 형광끼리 맞춤)'); m1.onclick = measureAll; bb.append(m1); B.append(bb);
+      B.append(el('p', 'note', '세기는 ‘계산 기준’에서 고른 값으로 잼 (Pre-filter는 객체를 찾는 데만 씀). 결과는 아래 결과 창에.'));
     } else if (k === 11) {
       const bb = el('div', 'btns');
-      const all = el('button', 'go', '고른 사진 모두'); tip(all, '목록에서 Ctrl/⌘으로 함께 고른 사진마다 같은 설정으로 분석 (채널은 같은 형광끼리 맞춤)'); all.onclick = batch;
-      const xr = el('button', '', 'Excel 리포트'); xr.onclick = () => $a('#sgXlsx').click();
-      bb.append(all, xr); B.append(bb);
+      const xr = el('button', 'go', 'Excel 리포트'); xr.onclick = () => $a('#sgXlsx').click(); bb.append(xr); B.append(bb);
       const b2 = el('div', 'btns'), sv = el('button', '', '설정 저장'), ld = el('button', '', '설정 불러오기'); tip(sv, '분석 설정을 파일(.json)로 저장 (다른 실험에도 그대로 씀)'); sv.onclick = saveSettings; ld.onclick = loadSettings; b2.append(sv, ld); B.append(b2);
       const b3 = el('div', 'btns'), tr_ = el('button', '', '객체 → ROI'), cp = el('button', '', '객체 사진 사본'), cm = el('button', '', '마스크 사본');
       tip(tr_, '찾은 객체의 윤곽을 이 사진의 ROI로 만듦 (정량 탭에서 측정·Colocalization)'); tip(cp, '객체 번호 사진(16-bit)을 목록에 사본으로 추가 (OME-TIFF로 저장 가능)'); tip(cm, '객체 마스크(0/255, 8-bit)를 목록에 사본으로 추가');
@@ -219,6 +217,8 @@
 
   /* ---------- 계산 ---------- */
   let runT = 0, runK = 0;
+  const resOf = (n, r, p) => ({img: n.id, name: C.fullName(n), group: n.group || '', unit: r.unit, d3: r.d3, rows: r.rows, nrows: r.nrows, prows: r.prows, summary: r.summary, mch: (p.mch || n.disp.ch.map((x, i) => i)).map(i => ({c: i, name: n.disp.ch[i].name, lv: p.lv ? p.lv[i] : null}))});
+  const measureAll = () => C.selIds().length > 1 ? batch() : run(true, 'meas');
   function changed() { ST.ver++; C.schedule(); clearTimeout(runT); runT = setTimeout(() => run(), 280); }
   async function run(force, stage) {
     const n = curN(); if (!n || C.atab() !== 'anal') return; const k = ++runK, ver = ST.ver; stage = stage || stageFor(ST.step);
@@ -227,10 +227,10 @@
     ST.busy = true; C.sec.classList.add('sgbusy'); msg(tr('계산 중…'));
     const t0 = performance.now();
     try {
-      const r = await aj('seg_run', {id: n.id, p: spec(n), stage, c: ST.cc, job, rows: 3000});
+      await C.ready(n); const p = spec(n), r = await aj('seg_run', {id: n.id, p, stage, c: ST.cc, job, rows: 3000});
       if (k !== runK) return;
       ST.last = {n: n.id, stage, r}; ST.okVer = ver;
-      if (stage === 'meas') ST.res.set(n.id, {img: n.id, name: C.fullName(n), group: n.group || '', unit: r.unit, d3: r.d3, rows: r.rows, nrows: r.nrows, prows: r.prows, summary: r.summary, mch: (spec(n).mch || n.disp.ch.map((x, i) => i)).map(i => ({c: i, name: n.disp.ch[i].name}))});
+      if (stage === 'meas') ST.res.set(n.id, resOf(n, r, p));
       msg(info(n, r) + ' · ' + nf((performance.now() - t0) / 1000, 2) + ' s');
       render(); if (stage === 'meas' || ST.dt !== 'obj' || ST.res.has(n.id)) renderDock(); C.draw();
     } catch (e) { if (k === runK) { msg(errMsg(e)); ST.okVer = -1; C.draw(); } }
@@ -329,6 +329,13 @@
     ST.sel = r.id; const n = node(R.img); if (n && n.id === AN.cur && r.bw) { const cx = r.bx + r.bw / 2, cy = r.by + r.bh / 2; AN.v.cx = cx; AN.v.cy = cy; const P = C.panels()[0]; const s = Math.min(P.w / (r.bw * 4), P.h / (r.bh * 4)); if (AN.v.s < s * 0.5 || AN.v.s > s * 4) AN.v.s = Math.min(16, Math.max(0.02, s)); if (R.d3 && r.bz != null) { AN.pos.z = Math.round(r.bz + (r.bd || 1) / 2 - 0.5); } }
     ST.selPt = null; C.draw(); renderDock();
   }
+  function lvWarn(all, redo) {   // 사진마다 min·max가 다름 · max로 잘린 화소가 많음
+    const by = new Map(); let clip = 0; for (const R of all) { for (const m of R.mch) { if (!by.has(m.name)) by.set(m.name, new Set()); by.get(m.name).add(JSON.stringify(m.lv || null)); } for (const c of R.summary.chans || []) clip = Math.max(clip, c.clip || 0); }
+    const a = [], diff = all.length > 1 && [...by.values()].some(x => x.size > 1); if (diff) a.push(tr('사진마다 min·max(계산 기준)가 다름. 값을 서로 비교하려면 min·max를 같게 맞춰야 함.'));
+    if (clip > 0.01) a.push(tr('max보다 밝아 max 값으로 계산된 화소가 많은 곳이 있음. 세기를 비교하려면 max를 올려야 함. 가장 많은 곳') + ': ' + nf(clip * 100, 3) + '%');
+    if (!a.length) return null; const p = el('p', 'dkwarn', a.join(' ')); p.setAttribute('data-noi18n', ''); if (diff && AN.basis === 'disp') { const b = el('button', '', tr('같은 min·max로 다시 계산')); tip(b, '지금 보고 있는 사진의 min·max를 표에 있는 사진 모두에 맞춘 뒤(같은 형광 채널끼리) 다시 계산함'); b.onclick = () => { const n = curN(); if (!n) return; const ids = [...new Set(all.map(R => R.img))].filter(i => node(i)); C.applyDisp(n, ids); redo(ids); }; p.append(b); } return p;
+  }
+  const lvAll = R => R.mch.every(m => !m.lv) ? tr('원래 값') : R.mch.map(m => m.name + ' ' + (m.lv ? nf(m.lv[0], 5) + '–' + nf(m.lv[1], 5) : tr('원래 값'))).join(', ');
   function sumRows(R) {
     const S = R.summary, u = R.unit === 'µm', A = R.d3 ? (u ? 'µm³' : 'px³') : (u ? 'µm²' : 'px²'), out = [];
     const add = (k, v, tp) => out.push({k: tr(k), v, tp});
@@ -338,7 +345,7 @@
     for (const c of S.chans || []) { const m = R.mch.find(x => x.c === c.c); out.push({k: tr('객체 평균 세기') + ' · ' + (m ? m.name : c.c), v: c.mean}); }
     if (S.classes && S.classes.length) { for (const c of S.classes) out.push({k: tr('분류') + ': ' + c.name, v: c.n + ' (' + nf(c.pct, 3) + '%)'}); add('미분류', S.none); }
     if (S.parents) { add('부모 객체 수', S.parents.n); add('자식이 있는 부모', S.parents.withChild); add('부모당 평균 자식 수', S.parents.meanChild); }
-    return out;
+    add('계산 기준', lvAll(R)); return out;
   }
   function renderDock() {
     dock.querySelectorAll('.dktabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.dt === ST.dt ? 'true' : 'false'));
@@ -346,7 +353,7 @@
     const n = curN(), R = n && ST.res.get(n.id), empty = t => B.append(el('p', 'note dkempty', t));
     if (ST.dt === 'obj') {
       if (!R) return empty('10단계 ‘측정’을 누르거나 9단계 이후로 가면 객체마다 값이 여기에 나옴');
-      const cols = objCols(R), info = el('div', 'dkinfo'); info.setAttribute('data-noi18n', ''); info.textContent = R.name + ' · ' + tr('객체 수') + ': ' + R.summary.n + (R.nrows > R.rows.length ? ' · ' + tr('표에 보이는 수') + ': ' + R.rows.length + ' (' + tr('Excel에는 모두') + ')' : '');
+      const cols = objCols(R), info = el('div', 'dkinfo'); info.setAttribute('data-noi18n', ''); info.textContent = R.name + ' · ' + tr('객체 수') + ': ' + R.summary.n + (R.nrows > R.rows.length ? ' · ' + tr('표에 보이는 수') + ': ' + R.rows.length + ' (' + tr('Excel에는 모두') + ')' : '') + ' · ' + tr('계산 기준') + ': ' + lvAll(R); const w = lvWarn([R]); if (w) B.append(w);
       B.append(info, table(cols, sorted(R.rows, cols), {sort: setSort, click: r => goObj(R, r), cls: r => r.id === ST.sel ? 'cur' : ''}));
       const cur = B.querySelector('tr.cur'); if (cur) cur.scrollIntoView({block: 'nearest'});
     } else if (ST.dt === 'sum') {
@@ -358,17 +365,17 @@
       const cols = [{k: 'id', l: 'ID'}, {k: 'area', l: tr(R.d3 ? '부피' : '면적') + ' (' + A + ')'}, {k: 'nchild', l: tr('자식 수')}, {k: 'carea', l: tr('자식 합') + ' (' + A + ')'}, {k: 'cfrac', l: tr('자식 비율') + ' (%)'}, {k: 'x', l: 'X'}, {k: 'y', l: 'Y'}];
       B.append(table(cols, sorted(R.prows, cols), {sort: setSort}));
     } else if (ST.dt === 'img') {
-      const all = [...ST.res.values()]; if (!all.length) return empty('11단계 ‘고른 사진 모두’로 여러 사진을 분석하면 사진마다 요약이 나옴');
-      const cols = imgCols(all); B.append(table(cols, sorted(all.map(imgRow), cols), {sort: setSort, click: r => node(r.img) && C.select(r.img), cls: r => r.img === AN.cur ? 'cur' : ''}));
+      const all = [...ST.res.values()]; if (!all.length) return empty('목록에서 여러 장을 함께 고르고 10단계 ‘측정’을 누르면 사진마다 요약이 나옴');
+      const cols = imgCols(all), w = lvWarn(all, batch); if (w) B.append(w); B.append(table(cols, sorted(all.map(imgRow), cols), {sort: setSort, click: r => node(r.img) && C.select(r.img), cls: r => r.img === AN.cur ? 'cur' : ''}));
     }
   }
   function imgCols(all) {
     const d3_ = all.some(r => r.d3), chs = [...new Set(all.flatMap(r => r.mch.map(m => m.name)))], cls = SG.classes.map(c => c.name);
     return [{k: 'name', l: tr('사진'), t: 1}, {k: 'group', l: tr('그룹'), t: 1}, {k: 'n', l: tr('객체 수')}, {k: 'total', l: tr(d3_ ? '총 부피' : '총 면적')}, {k: 'mean', l: tr(d3_ ? '평균 부피' : '평균 면적')}, {k: 'frac', l: tr(d3_ ? '부피 비율' : '면적 비율') + ' (%)'}, {k: 'dens', l: tr('밀도')},
-      ...chs.map(c => ({k: 'm:' + c, l: tr('평균 세기') + ' ' + c})), ...cls.map(c => ({k: 'c:' + c, l: c})), {k: 'np', l: tr('부모 수')}];
+      ...chs.map(c => ({k: 'm:' + c, l: tr('평균 세기') + ' ' + c})), ...cls.map(c => ({k: 'c:' + c, l: c})), {k: 'np', l: tr('부모 수')}, {k: 'lv', l: tr('계산 기준'), t: 1}];
   }
   function imgRow(R) {
-    const S = R.summary, o = {img: R.img, name: R.name, group: (node(R.img) || {}).group ?? R.group, n: S.n, total: S.total, mean: S.mean, frac: S.frac, dens: S.dens, np: S.parents ? S.parents.n : null};
+    const S = R.summary, o = {img: R.img, name: R.name, group: (node(R.img) || {}).group ?? R.group, n: S.n, total: S.total, mean: S.mean, frac: S.frac, dens: S.dens, np: S.parents ? S.parents.n : null, lv: lvAll(R)};
     for (const c of S.chans || []) { const m = R.mch.find(x => x.c === c.c); if (m) o['m:' + m.name] = c.mean; }
     for (const c of S.classes || []) o['c:' + c.name] = c.n;
     return o;
@@ -381,17 +388,16 @@
   $a('#sgGrip').addEventListener('pointerup', () => { if (gy) { gy = null; try { localStorage.setItem('ana.dock2h', ST.h); } catch (e) {} renderDock(); } });
 
   /* ---------- 여러 사진 · 저장 · 리포트 ---------- */
-  async function batch() {
-    const ids = C.selIds(); if (ids.length < 2) return toast('목록에서 분석할 사진을 Ctrl/⌘으로 함께 고르세요');
-    if (ST.busy) return; ST.busy = true; C.sec.classList.add('sgbusy'); let ok = 0; const fails = [];
+  async function batch(ids) {
+    ids = Array.isArray(ids) ? ids : C.selIds(); if (!ids.length || ST.busy) return; ST.busy = true; C.sec.classList.add('sgbusy'); let ok = 0; const fails = [];
     for (let i = 0; i < ids.length; i++) {
       const n = node(ids[i]); if (!n) continue; msg('(' + (i + 1) + '/' + ids.length + ') ' + n.name);
       const miss = [SG.obj.a, SG.obj.op !== 'only' ? SG.obj.b : '', SG.ref.on ? SG.ref.a : ''].filter(k => k && idxOf(n, k, -1) < 0 && !n.disp.ch.some(ch => C.chKey(ch) === k));
       if (miss.length) { fails.push(n.name + ': ' + tr('맞는 형광 채널이 없음')); continue; }
-      try { const r = await aj('seg_run', {id: n.id, p: spec(n), stage: 'meas', c: 0, rows: 100000}); ST.res.set(n.id, {img: n.id, name: C.fullName(n), group: n.group || '', unit: r.unit, d3: r.d3, rows: r.rows, nrows: r.nrows, prows: r.prows, summary: r.summary, mch: (spec(n).mch || n.disp.ch.map((x, k) => k)).map(k => ({c: k, name: n.disp.ch[k].name}))}); ok++; }
+      try { await C.ready(n); const p = spec(n), r = await aj('seg_run', {id: n.id, p, stage: 'meas', c: 0, rows: 100000}); ST.res.set(n.id, resOf(n, r, p)); ok++; }
       catch (e) { fails.push(n.name + ': ' + errMsg(e)); }
     }
-    ST.busy = false; C.sec.classList.remove('sgbusy'); msg(''); ST.dt = 'img'; if (!ST.open) setOpen(true); renderDock(); render();
+    ST.busy = false; C.sec.classList.remove('sgbusy'); msg(''); ST.dt = 'img'; if (!ST.open) setOpen(true); renderDock(); render(); run();
     toast(tr('분석함') + ' — ' + tr('사진') + ': ' + ok + '/' + ids.length + (fails.length ? ' · ' + fails.join(' / ') : ''));
   }
   function settingsJson() { return {format: 'micrograph-editor-analysis', version: 1, settings: SG}; }
@@ -432,7 +438,7 @@
     par.push([T_('사진'), 'ID', T_('면적·부피'), T_('자식 수'), T_('자식 합'), T_('자식 비율') + ' (%)', 'X', 'Y']);
     for (const R of all) for (const r of R.prows || []) par.push([R.name, r.id, r.area, r.nchild, r.carea, r.cfrac, r.x, r.y]);
     const cls = [[T_('사진'), T_('분류'), T_('객체 수'), '%']]; for (const R of all) { for (const c of R.summary.classes || []) cls.push([R.name, c.name, c.n, c.pct]); if ((R.summary.classes || []).length) cls.push([R.name, T_('미분류'), R.summary.none, null]); }
-    const set = [[T_('항목'), T_('값')], ...flat(SG)];
+    const set = [[T_('항목'), T_('값')], [T_('계산 기준'), AN.basis === 'disp' ? T_('보이는 사진 (min·max 적용)') : T_('원래 값')], ...flat(SG)];
     return [{name: T_('사진별 요약'), rows: [ic.map(c => c.l), ...all.map(imgRow).map(r => ic.map(c => r[c.k]))]}, {name: T_('객체'), rows: objs}, par.length > 1 && {name: T_('부모 객체'), rows: par}, cls.length > 1 && {name: T_('분류'), rows: cls}, {name: T_('설정'), rows: set}].filter(Boolean);
   }
   $a('#sgXlsx').onclick = async () => {
@@ -458,6 +464,7 @@
     onSelect(n) { ST.dr = null; ST.sel = 0; ST.okVer = -1; if (C.atab() === 'anal') { render(); renderDock(); run(); } },
     onTab(t) { const on = t === 'anal'; dock.classList.toggle('hide', !on); dock.classList.toggle('min', !ST.open); C.wrapA.classList.toggle('qdraw', on && ST.step === 6 && !!ST.tool); if (on) { render(); renderDock(); run(); } else { ST.dr = null; msg(''); } window.dispatchEvent(new Event('resize')); },
     onPlane() { const n = curN(); if (C.atab() !== 'anal' || !n) return; if (!d3(n) && SG.proj === 'none') { ST.okVer = -1; run(); } else C.draw(); },
+    onLevels(all) { if (C.atab() !== 'anal' || !curN()) return; if (all || AN.basis === 'disp' || Object.values(SG.ch).some(c => c.thr.m === 'disp')) changed(); },
     onRemove(ids) { for (const i of ids) ST.res.delete(i); if (C.atab() === 'anal') renderDock(); },
     snap: () => SG,
     restore(o) { if (o) SG = JSON.parse(JSON.stringify(o)); ST.okVer = -1; if (C.atab() === 'anal') { render(); run(); } },

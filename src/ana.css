@@ -1,5 +1,5 @@
 /* ===== 분석 작업 공간 (데스크톱 전용) ===== */
-.modeSeg{flex:none}.modeSeg button{height:34px;padding:0 14px;font-size:14px}
+.modeSeg{flex:none}.modeSeg button{flex:0 0 auto;height:34px;padding:0 14px;font-size:14px;white-space:nowrap}
 .ana{display:grid;--lw:clamp(250px,19vw,320px);--pw:400px;grid-template-columns:var(--lw) var(--pw) minmax(0,1fr);height:calc(100dvh - 56px)}
 .ana .alst{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;padding:12px 12px 10px}
 .ana .alst h2{margin-bottom:6px;white-space:nowrap}.ana .alst h2 button{height:30px;padding:0 10px;font-size:13px;font-weight:400}
@@ -32,7 +32,6 @@
 .achan{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0;background:var(--soft)}
 .achan.off{opacity:.55}
 .achan .l1{display:flex;align-items:center;gap:6px}
-.achan .l1 input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--acc)}
 .achan .l1 input[type=color]{width:30px;height:26px;padding:0 2px;flex:none;border:1px solid var(--line);border-radius:5px;background:var(--panel)}
 .achan .l1 input[type=text]{height:28px;font-size:13.5px;flex:1;padding:0 6px}
 .achan .l1 select{height:28px;font-size:12px;width:112px;flex:none;padding:0 4px}
@@ -75,7 +74,8 @@
 @media (max-width:1100px){.ana{--pw:340px}}
 
 /* 표시 설정: 채널 줄 (min·max는 사진 왼쪽 막대에서) */
-.achan{cursor:pointer}.achan.act{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.achan{cursor:pointer;user-select:none;-webkit-user-select:none}.achan.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.achan:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.achan .mmb{height:20px;padding:0 7px;font-size:11px;border-radius:99px;color:var(--mute);background:var(--panel)}.achan .mmb[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .achan .l2{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-height:16px}
 .achan .l2 .sat{color:var(--warn)}
 /* 마우스를 올리면 보이는 설명 */
@@ -157,8 +157,8 @@
 /* 3차: 목록의 ROI 이름 · 메모 · 나눠 보기 · 뒤로/앞으로 · AUTO ROI · 여러 선 프로파일 · 분석(Analysis) */
 .anode .memo{display:block;font-size:9px;line-height:1.35;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1px}
 .anode .rchips{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 1px;white-space:normal}
-.anode .rchip{font-size:10.5px;line-height:16px;padding:0 6px;border-radius:4px;background:rgba(0,0,0,.72);color:var(--rc);border:1px solid var(--rc);cursor:pointer;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.anode .rchip:hover{outline:1px solid var(--rc)}
+.anode .rchip{font-size:10.5px;line-height:16px;padding:0 6px;border-radius:4px;background:var(--panel);color:var(--mute);border:1px solid var(--line);cursor:pointer;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anode .rchip:hover{color:var(--ink);border-color:var(--mute)}
 .anode .rmore{font-size:10.5px;color:var(--mute);line-height:16px}
 .anode.file .nm .memo{font-weight:400}
 .ana .tools .ib{width:34px;padding:0;display:grid;place-items:center}
@@ -248,3 +248,19 @@
 .sghbody ol{margin:4px 0 4px 18px;padding:0;font-size:13px;line-height:1.6}
 .sghbody dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:5px 12px;margin:6px 0 2px;font-size:13px;line-height:1.5}
 .sghbody dt{font-weight:600}.sghbody dd{margin:0;color:var(--ink)}
+/* 계산 기준 (정량·분석 공통) */
+.abasis{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin:4px 0 8px}.abasis label{font-size:13px;color:var(--mute);white-space:nowrap}.abasis .dsel{height:32px;font-size:13.5px}
+/* 내보내기: 채널 고르기 → 등록 → 저장 */
+.expick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.expick .exch{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;font-size:13px;border-radius:8px;background:var(--panel)}
+.expick .exch i,.exrow .nm i{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0004;display:inline-block}
+.expick .exch[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--accsoft);font-weight:600}
+.explist{margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:170px;overflow:auto}.explist .note{margin:0;padding:8px 10px}
+.exrow{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-bottom:1px solid var(--line);font-size:13px}.exrow:last-child{border-bottom:0}
+.exrow .nm{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.exrow .nm i{margin:0 6px 0 0;vertical-align:-1px}
+.exrow .x{width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--mute);font-size:16px}.exrow .x:hover{color:var(--warn)}
+.exmark{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0}.exmark .chk{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}.exmark .chk input{width:17px;height:17px;accent-color:var(--acc)}
+.exfmt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}.exfmt>label{font-size:13px;color:var(--mute)}
+.exbox .btns .go{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.qroi{user-select:none;-webkit-user-select:none}.qroi.drag{opacity:.45}.qroi.drop{background:var(--accsoft);box-shadow:inset 0 0 0 2px var(--acc)}.qrois.dragging,.qrois.dragging .qroi{cursor:grabbing}
+.dkwarn{font-size:12px;color:var(--warn);margin:0 0 6px;line-height:1.5}.dkwarn button{height:24px;padding:0 9px;font-size:12px;margin-left:8px;vertical-align:1px}

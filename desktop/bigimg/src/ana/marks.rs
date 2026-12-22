@@ -1,12 +1,9 @@
-//! 내보내는 그림에 윤곽 넣기 (ROI 색 그대로 · 분석 객체) · 채널 나란히 붙인 그림(montage)
-
-use std::path::PathBuf;
+//! 내보내는 그림에 윤곽 넣기 (ROI 색 그대로 · 분석 객체)
 
 use serde_json::{json, Value};
 
-use super::meta::P;
-use super::ops::{pf, ps, pu};
-use super::{otif, seg, view, Ana, Ctx, Item};
+use super::ops::{pf, ps};
+use super::{seg, Ana, Ctx, Item};
 use crate::Error;
 
 fn hexcol(s: &str) -> [u8; 3] {
@@ -103,63 +100,4 @@ pub fn draw(ana: &Ana, it: &Item, a: &Value, z: usize, rgb: &mut [u8], w: usize,
         }
     }
     Ok(())
-}
-
-/// 채널 나란히 붙인 그림: a.cells = [{name, ch}], cols(0=자동), gap(px), scale(1·2·4), bg, path(없으면 임시 파일)
-pub fn montage(ana: &Ana, it: &Item, a: &Value, base: P, ctx: &Ctx, tmp: &dyn Fn(&str) -> PathBuf) -> Result<(PathBuf, usize, usize), Error> {
-    let d = it.meta.dims;
-    let cells: Vec<Value> = a.get("cells").and_then(|v| v.as_array()).cloned().unwrap_or_default();
-    if cells.is_empty() {
-        return Err(Error::msg("붙일 채널이 없음"));
-    }
-    let sc = pu(a, "scale", 1).clamp(1, 16);
-    let (cw, ch) = (d.x.div_ceil(sc), d.y.div_ceil(sc));
-    let n = cells.len();
-    let mut cols = pu(a, "cols", 0);
-    if cols == 0 {
-        cols = if n <= 3 { n } else if n == 4 { 2 } else { (n as f64).sqrt().ceil() as usize };
-    }
-    let cols = cols.clamp(1, n);
-    let rows = n.div_ceil(cols);
-    let gap = pu(a, "gap", 8).min(2000) / sc.max(1);
-    let (w, h) = (cols * cw + (cols - 1) * gap, rows * ch + (rows - 1) * gap);
-    if (w as u64) * (h as u64) > 1_500_000_000 {
-        return Err(Error::msg("그림이 너무 큼 — 크기를 1/2·1/4로 줄이세요"));
-    }
-    let bg: Vec<u8> = a.get("bg").and_then(|v| v.as_array()).map(|v| v.iter().map(|x| x.as_u64().unwrap_or(255) as u8).collect()).unwrap_or(vec![255, 255, 255]);
-    let mut out = vec![0u8; w * h * 3];
-    for px in out.chunks_mut(3) {
-        px.copy_from_slice(&[bg[0], bg.get(1).copied().unwrap_or(bg[0]), bg.get(2).copied().unwrap_or(bg[0])]);
-    }
-    for (k, cell) in cells.iter().enumerate() {
-        ctx.check()?;
-        let disp = view::parse_disp(cell.get("ch").unwrap_or(&json!([])), d.c);
-        let mut rgb = vec![0u8; cw * ch * 3];
-        let band = 1024usize;
-        let mut y = 0usize;
-        while y < ch {
-            let bh = band.min(ch - y);
-            let px = view::render(ana, it, base, &disp, [0.0, (y * sc) as f64, d.x as f64, (bh * sc) as f64], cw, bh, false, [0, 0, 0])?;
-            for i in 0..cw * bh {
-                rgb[(y * cw + i) * 3..(y * cw + i) * 3 + 3].copy_from_slice(&px[i * 4..i * 4 + 3]);
-            }
-            y += bh;
-        }
-        draw(ana, it, a, base.z, &mut rgb, cw, ch, 1.0 / sc as f64, ctx)?;
-        let (ox, oy) = ((k % cols) * (cw + gap), (k / cols) * (ch + gap));
-        for j in 0..ch {
-            let s0 = j * cw * 3;
-            let t0 = ((oy + j) * w + ox) * 3;
-            out[t0..t0 + cw * 3].copy_from_slice(&rgb[s0..s0 + cw * 3]);
-        }
-        (ctx.progress)((k + 1) as f64 / n as f64);
-    }
-    let q = it.meta.sx * 1000.0 * sc as f64;
-    let desc = if q > 0.0 { format!("Micrograph Editor\nPixelSize = {:.6} nm\nMPP = {:.8}", q, q / 1000.0) } else { String::new() };
-    let path = match a.get("path").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
-        Some(p) => PathBuf::from(p),
-        None => tmp(ps(a, "name", "montage")),
-    };
-    otif::write_rgb(&path, w, h, &out, &desc)?;
-    Ok((path, w, h))
 }

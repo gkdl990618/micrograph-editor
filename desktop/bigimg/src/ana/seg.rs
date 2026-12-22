@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use super::meta::{Chan, DType, Dims, P};
 use super::ops::filt::{self, Rank};
 use super::ops::{fft, pb, pf, ps, pu};
-use super::quant::{self, Shape};
+use super::quant::{self, Lv, Shape};
 use super::salg::{self, Grid};
 use super::{Ana, Ctx, Item};
 use crate::Error;
@@ -134,6 +134,8 @@ pub struct Spec {
     sx: f64,
     sy: f64,
     sz: f64,
+    /// 채널마다 화면 min·max (값 기준이 '화면에 보이는 대로'일 때)
+    lv: Vec<Option<Lv>>,
 }
 
 impl Spec {
@@ -181,6 +183,7 @@ impl Spec {
             sx,
             sy,
             sz,
+            lv: (0..d.c).map(|c| Lv::of(p, c)).collect(),
         })
     }
     fn ch(&self, c: usize) -> Value {
@@ -188,6 +191,14 @@ impl Spec {
     }
     fn sub(&self, c: usize, k: &str) -> Value {
         self.ch(c).get(k).cloned().unwrap_or(Value::Null)
+    }
+    /// 객체를 찾는 데 쓸 min·max. '표시 min' 임계값은 원래 값에서 min보다 밝은 곳을 고르므로 적용하지 않음
+    fn lv_seg(&self, c: usize) -> Option<Lv> {
+        if ps(&self.sub(c, "thr"), "m", "otsu") == "disp" {
+            None
+        } else {
+            self.lv[c]
+        }
     }
     fn kraw(&self, c: usize) -> String {
         if self.d3 {
@@ -201,15 +212,19 @@ impl Spec {
     fn shifted(&self, c: usize) -> bool {
         self.align && c != self.aref
     }
-    fn kin(&self, c: usize) -> String {
+    fn kin(&self, c: usize, lv: Option<Lv>) -> String {
+        let k = match lv {
+            Some(l) => format!("{}:lv{}:{}", self.kraw(c), l.lo, l.hi),
+            None => self.kraw(c),
+        };
         if self.shifted(c) {
-            format!("{}:al{}", self.kraw(c), self.aref)
+            format!("{}:al{}", k, self.aref)
         } else {
-            self.kraw(c)
+            k
         }
     }
     fn kpre(&self, c: usize) -> String {
-        format!("{}|pre:{}", self.kin(c), self.sub(c, "pre"))
+        format!("{}|pre:{}", self.kin(c, self.lv_seg(c)), self.sub(c, "pre"))
     }
     fn kthr(&self, c: usize) -> String {
         format!("{}|thr:{}|fr:{}", self.kpre(c), self.sub(c, "thr"), self.frame)
@@ -240,7 +255,7 @@ impl Spec {
     }
     fn kmeas(&self) -> String {
         let par = if self.ref_on() { self.kpar() } else { String::new() };
-        format!("{}:meas|{}|{}|cl:{}|mc:{:?}", self.id, self.kobj(), par, self.classes, self.mch)
+        format!("{}:meas|{}|{}|cl:{}|mc:{:?}|lv:{:?}", self.id, self.kobj(), par, self.classes, self.mch, self.lv)
     }
     /// 화소 하나의 넓이·부피 (µm², µm³). 배율을 모르면 1
     fn unit_px(&self) -> f64 {
@@ -370,13 +385,32 @@ fn bilinear(s: &[f32], w: usize, h: usize, x: f64, y: f64) -> f32 {
     a * (1.0 - fy) + b * fy
 }
 
-pub fn input(ana: &Ana, it: &Item, sp: &Spec, c: usize) -> Result<Arc<Vec<f32>>, Error> {
-    if !sp.shifted(c) {
-        return raw_in(ana, it, sp, c);
+/// 화면의 min·max를 적용한 입력 (면마다 적용한 뒤 투영)
+fn lv_in(ana: &Ana, it: &Item, sp: &Spec, c: usize, lv: Option<Lv>) -> Result<Arc<Vec<f32>>, Error> {
+    let Some(l) = lv else { return raw_in(ana, it, sp, c) };
+    let k = format!("{}:lv{}:{}", sp.kraw(c), l.lo, l.hi);
+    if sp.proj == "mean" && !sp.d3 {
+        return memo(&ana.seg, k, || {
+            let mut v = vec![0f32; sp.g.w * sp.g.h];
+            for z in 0..sp.nzi {
+                let a = ana.plane(it, P { m: sp.m, t: sp.t, z, c })?;
+                v.iter_mut().zip(a.iter()).for_each(|(o, &x)| *o += l.ap(x));
+            }
+            let n = sp.nzi as f32;
+            v.iter_mut().for_each(|x| *x /= n);
+            Ok(v)
+        });
     }
-    memo(&ana.seg, sp.kin(c), || {
+    memo(&ana.seg, k, || Ok(raw_in(ana, it, sp, c)?.iter().map(|&x| l.ap(x)).collect::<Vec<f32>>()))
+}
+
+pub fn input(ana: &Ana, it: &Item, sp: &Spec, c: usize, lv: Option<Lv>) -> Result<Arc<Vec<f32>>, Error> {
+    if !sp.shifted(c) {
+        return lv_in(ana, it, sp, c, lv);
+    }
+    memo(&ana.seg, sp.kin(c, lv), || {
         let (dx, dy) = *shift_of(ana, it, sp, c)?;
-        let src = raw_in(ana, it, sp, c)?;
+        let src = lv_in(ana, it, sp, c, lv)?;
         let (w, h) = (sp.g.w, sp.g.h);
         let pl = w * h;
         let mut o = vec![0f32; src.len()];
@@ -398,10 +432,10 @@ fn pre(ana: &Ana, it: &Item, sp: &Spec, c: usize, ctx: &Ctx) -> Result<Arc<Vec<f
     let sm = ps(&p, "sm", "none").to_string();
     let s = pf(&p, "s", 1.0);
     if bg <= 0.0 && (sm == "none" || s <= 0.0) {
-        return input(ana, it, sp, c);
+        return input(ana, it, sp, c, sp.lv_seg(c));
     }
     memo(&ana.seg, sp.kpre(c), || {
-        let src = input(ana, it, sp, c)?;
+        let src = input(ana, it, sp, c, sp.lv_seg(c))?;
         let (w, h) = (sp.g.w, sp.g.h);
         let pl = w * h;
         let mut out = vec![0f32; src.len()];
@@ -499,7 +533,7 @@ fn thr_of(ana: &Ana, it: &Item, sp: &Spec, c: usize, ctx: &Ctx) -> Result<Arc<Th
         if !(hi >= lo) {
             return Err(Error::msg("값이 있는 화소가 없음"));
         }
-        let t = if method == "manual" {
+        let t = if method == "manual" || method == "disp" {
             pf(&tp, "v", (lo + hi) / 2.0)
         } else if lo == hi {
             lo
@@ -787,6 +821,8 @@ struct IAcc {
     s2: f64,
     lo: f64,
     hi: f64,
+    /// max로 잘린 화소 수 (값 기준이 화면 min·max일 때)
+    top: u64,
 }
 
 fn hexcol(s: &str) -> Option<[u8; 3]> {
@@ -813,11 +849,13 @@ pub fn meas(ana: &Ana, it: &Item, sp: &Spec, ctx: &Ctx) -> Result<Arc<Meas>, Err
         let n = ob.n as usize;
         let (w, h, nz) = (sp.g.w, sp.g.h, sp.g.nz);
         let pl = w * h;
-        let data: Vec<Arc<Vec<f32>>> = sp.mch.iter().map(|&c| input(ana, it, sp, c)).collect::<Result<_, _>>()?;
+        let data: Vec<Arc<Vec<f32>>> = sp.mch.iter().map(|&c| input(ana, it, sp, c, sp.lv[c])).collect::<Result<_, _>>()?;
         ctx.check()?;
         let nc = data.len();
+        // max보다 밝은 화소를 세려면 원래 값이 필요함
+        let raws: Vec<Option<(Arc<Vec<f32>>, f32)>> = sp.mch.iter().map(|&c| sp.lv[c].filter(|l| l.hi.is_finite()).map(|l| input(ana, it, sp, c, None).map(|r| (r, l.hi))).transpose()).collect::<Result<_, _>>()?;
         let mut acc = vec![Acc::default(); n + 1];
-        let mut ia = vec![vec![IAcc { s: 0.0, s2: 0.0, lo: f64::INFINITY, hi: f64::NEG_INFINITY }; nc]; n + 1];
+        let mut ia = vec![vec![IAcc { s: 0.0, s2: 0.0, lo: f64::INFINITY, hi: f64::NEG_INFINITY, top: 0 }; nc]; n + 1];
         for z in 0..nz {
             for y in 0..h {
                 for x in 0..w {
@@ -846,6 +884,7 @@ pub fn meas(ana: &Ana, it: &Item, sp: &Spec, ctx: &Ctx) -> Result<Arc<Meas>, Err
                         b.s2 += v * v;
                         b.lo = b.lo.min(v);
                         b.hi = b.hi.max(v);
+                        b.top += raws[k].as_ref().is_some_and(|(r, h)| r[i] > *h) as u64;
                     }
                 }
             }
@@ -1012,8 +1051,8 @@ pub fn meas(ana: &Ana, it: &Item, sp: &Spec, ctx: &Ctx) -> Result<Arc<Meas>, Err
         }).collect();
         let none = (1..=n).filter(|&l| cls[l] == 0).count();
         let chs: Vec<Value> = sp.mch.iter().enumerate().map(|(k, &c)| {
-            let (s, m) = (1..=n).fold((0f64, 0f64), |(s, m), l| (s + ia[l][k].s, m + acc[l].n as f64));
-            json!({"c": c, "mean": r6(if m > 0.0 { s / m } else { f64::NAN }), "sum": r6(s)})
+            let (s, m, t) = (1..=n).fold((0f64, 0f64, 0u64), |(s, m, t), l| (s + ia[l][k].s, m + acc[l].n as f64, t + ia[l][k].top));
+            json!({"c": c, "mean": r6(if m > 0.0 { s / m } else { f64::NAN }), "sum": r6(s), "clip": r6(if m > 0.0 { t as f64 / m } else { 0.0 })})
         }).collect();
         let summary = json!({
             "n": n, "d3": sp.d3, "cal": cal, "total": r6(tot), "mean": r6(mean), "sd": r6(sd), "median": r6(med),
@@ -1303,7 +1342,7 @@ pub fn autoroi(ana: &Ana, it: &Item, a: &Value, ctx: &Ctx) -> Result<Value, Erro
         "thr": {"m": ps(a, "method", "otsu"), "v": pf(a, "v", 0.0), "dark": pb(a, "dark", false)},
         "bin": {"fill": pb(a, "fill", true), "open": 0, "close": pf(a, "close", 0.0), "split": pb(a, "split", false), "h": pf(a, "h", 1.0)}
     });
-    let p = json!({"mode": "2d", "z": pu(a, "z", 0), "t": pu(a, "t", 0), "m": pu(a, "m", 0), "proj": "none", "chans": chans, "obj": {"a": c, "op": "only"}, "edits": [], "frame": {"roi": Value::Null, "border": pb(a, "border", false)}, "size": {"min": pf(a, "min", 0.0), "max": pf(a, "max", 0.0)}, "conn": 8});
+    let p = json!({"mode": "2d", "z": pu(a, "z", 0), "t": pu(a, "t", 0), "m": pu(a, "m", 0), "proj": "none", "chans": chans, "obj": {"a": c, "op": "only"}, "edits": [], "frame": {"roi": Value::Null, "border": pb(a, "border", false)}, "size": {"min": pf(a, "min", 0.0), "max": pf(a, "max", 0.0)}, "conn": 8, "lv": a.get("lv").cloned().unwrap_or(Value::Null)});
     let sp = Spec::new(it, &p)?;
     let ob = objects(ana, it, &sp, ctx)?;
     let th = thr_of(ana, it, &sp, c, ctx)?;

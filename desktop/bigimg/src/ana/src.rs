@@ -27,6 +27,10 @@ pub trait PlaneSrc: Send + Sync {
         }
         Ok(())
     }
+    /// 사각 영역을 파일에서 바로 읽는지 (아니면 read_rect가 매번 면 전체를 읽음)
+    fn fast_rect(&self) -> bool {
+        false
+    }
     /// 파일에서 바로 읽는 방식이면 그 파일 경로 (닫을 때 지울 파일과 구분)
     fn file_path(&self) -> Option<PathBuf> {
         None
@@ -147,6 +151,9 @@ impl PlaneSrc for LifPlanes {
         let (w, h) = (self.dims.x, self.dims.y);
         self.read_rect(p, 0, 0, w, h, out)
     }
+    fn fast_rect(&self) -> bool {
+        true
+    }
     fn read_rect(&self, p: P, x0: usize, y0: usize, w: usize, h: usize, out: &mut [f32]) -> Result<(), Error> {
         let k = self.raw.bytes() as u64;
         let base = self.plane_off(p) + x0 as u64 * self.inc_x;
@@ -199,6 +206,9 @@ impl PlaneSrc for RawPlanes {
         pread_exact(&self.file, &mut buf, (self.dims.idx(p) * n * k) as u64)?;
         self.raw().convert(&buf, k, n, false, out);
         Ok(())
+    }
+    fn fast_rect(&self) -> bool {
+        true
     }
     fn read_rect(&self, p: P, x0: usize, y0: usize, w: usize, h: usize, out: &mut [f32]) -> Result<(), Error> {
         let k = self.dtype.bytes();

@@ -1,6 +1,7 @@
 //! 분석(LAS X 대체) 기능: 다차원 사진(.lif·OME-TIFF 등) 읽기 · 보기 · 처리 · 저장
 //! 원본은 바꾸지 않고, 처리할 때마다 새 사본(캐시 파일)을 만듦. 처리 이력은 사본마다 기록
 
+pub mod figure;
 pub mod lif;
 pub mod marks;
 pub mod meta;
@@ -311,7 +312,7 @@ impl Ana {
                 let r: Vec<f64> = a.get("rect").and_then(|v| v.as_array()).map(|v| v.iter().map(|x| x.as_f64().unwrap_or(0.0)).collect()).unwrap_or_default();
                 let rect = if r.len() == 4 { [r[0], r[1], r[2].max(1e-6), r[3].max(1e-6)] } else { [0.0, 0.0, it.meta.dims.x as f64, it.meta.dims.y as f64] };
                 let satc = a.get("satc").and_then(|v| v.as_array()).map(|v| [0, 1, 2].map(|k| v.get(k).and_then(|x| x.as_u64()).unwrap_or(255) as u8)).unwrap_or([255, 0, 0]);
-                let b = view::render(self, &it, pp(), &disp, rect, u("ow"), u("oh"), a.get("sat").and_then(|v| v.as_bool()).unwrap_or(false), satc)?;
+                let b = view::render(self, &it, pp(), &disp, rect, u("ow").min(32768), u("oh").min(32768), a.get("sat").and_then(|v| v.as_bool()).unwrap_or(false), satc)?;
                 Ok(Out::Bin(b))
             }
             "plane" => {
@@ -398,53 +399,18 @@ impl Ana {
                 let size = r?;
                 Ok(Out::Json(json!({"path": s("path"), "size": size})))
             }
-            "rgb" => {
-                // 보이는 채널 합성을 원본 크기 8-bit RGB TIFF로 (편집기로 보내기)
-                let it = self.get(u("id") as u32)?;
-                let d = it.meta.dims;
-                let disp = view::parse_disp(a.get("ch").unwrap_or(&json!([])), d.c);
-                let mut rgb = vec![0u8; d.plane() * 3];
-                let band = 1024usize;
-                let mut y = 0;
-                while y < d.y {
-                    let h = band.min(d.y - y);
-                    let px = view::render(self, &it, pp(), &disp, [0.0, y as f64, d.x as f64, h as f64], d.x, h, false, [0, 0, 0])?;
-                    for i in 0..d.x * h {
-                        rgb[(y * d.x + i) * 3..(y * d.x + i) * 3 + 3].copy_from_slice(&px[i * 4..i * 4 + 3]);
-                    }
-                    y += h;
-                    progress(y as f64 / d.y as f64);
+            "images" => {
+                // 채널 합성 그림(들)을 파일·ZIP으로 저장하거나 그림 편집으로 보낼 임시 파일로
+                let tmp = self.root.join(format!("send{}", self.next.fetch_add(1, Ordering::Relaxed)));
+                let job = u("job") as u32;
+                let flag = self.job(job);
+                let ctx = Ctx { cancel: &flag, progress };
+                let r = figure::images(self, a, &tmp, &ctx);
+                self.jobs.lock().unwrap().remove(&job);
+                if s("dest") != "temp" {
+                    let _ = std::fs::remove_dir_all(&tmp);
                 }
-                let q = it.meta.sx * 1000.0;
-                let desc = if q > 0.0 { format!("Micrograph Editor\nPixelSize = {:.6} nm\nMPP = {:.8}", q, q / 1000.0) } else { String::new() };
-                let path = if !s("path").is_empty() {
-                    PathBuf::from(s("path"))
-                } else {
-                    // 편집기로 보낼 임시 파일: 이름은 사진 이름에서 (파일 이름에 못 쓰는 글자는 바꿈)
-                    let nm: String = s("name").chars().map(|c| if c.is_alphanumeric() || " ._-()".contains(c) { c } else { '_' }).collect();
-                    let nm = if nm.trim().is_empty() { format!("send{}", self.next.fetch_add(1, Ordering::Relaxed)) } else { nm.trim().to_string() };
-                    let dir = self.root.join(format!("send{}", self.next.fetch_add(1, Ordering::Relaxed)));
-                    let _ = std::fs::create_dir_all(&dir);
-                    dir.join(format!("{}.tif", nm))
-                };
-                let never = AtomicBool::new(false);
-                let ctx = Ctx { cancel: &never, progress };
-                marks::draw(self, &it, a, pp().z, &mut rgb, d.x, d.y, 1.0, &ctx)?;
-                otif::write_rgb(&path, d.x, d.y, &rgb, &desc)?;
-                Ok(Out::Json(json!({"path": path.to_string_lossy(), "w": d.x, "h": d.y})))
-            }
-            "montage" => {
-                let it = self.get(u("id") as u32)?;
-                let never = AtomicBool::new(false);
-                let ctx = Ctx { cancel: &never, progress };
-                let (path, w, h) = marks::montage(self, &it, a, pp(), &ctx, &|nm: &str| {
-                    let nm: String = nm.chars().map(|c| if c.is_alphanumeric() || " ._-()".contains(c) { c } else { '_' }).collect();
-                    let nm = if nm.trim().is_empty() { format!("montage{}", self.next.fetch_add(1, Ordering::Relaxed)) } else { nm.trim().to_string() };
-                    let dir = self.root.join(format!("send{}", self.next.fetch_add(1, Ordering::Relaxed)));
-                    let _ = std::fs::create_dir_all(&dir);
-                    dir.join(format!("{}.tif", nm))
-                })?;
-                Ok(Out::Json(json!({"path": path.to_string_lossy(), "w": w, "h": h})))
+                Ok(Out::Json(r?))
             }
             "cancel" => {
                 self.cancel(u("job") as u32);

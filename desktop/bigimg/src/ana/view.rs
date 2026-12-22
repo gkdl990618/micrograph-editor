@@ -36,7 +36,7 @@ pub fn parse_disp(v: &Value, nc: usize) -> Vec<ChDisp> {
 #[allow(clippy::too_many_arguments)]
 pub fn render(ana: &Ana, it: &Item, base: P, disp: &[ChDisp], rect: [f64; 4], ow: usize, oh: usize, sat: bool, satc: [u8; 3]) -> Result<Vec<u8>, Error> {
     let d = it.meta.dims;
-    let (ow, oh) = (ow.clamp(1, 16384), oh.clamp(1, 16384));
+    let (ow, oh) = (ow.max(1), oh.max(1));
     let mut acc = vec![0f32; ow * oh * 3];
     let mut satm = if sat { vec![false; ow * oh] } else { Vec::new() };
     let satv = it.meta.sat();

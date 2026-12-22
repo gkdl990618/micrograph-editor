@@ -208,6 +208,41 @@ fn rings_mask(rings: &[Vec<(f64, f64)>], iw: usize, ih: usize) -> Mask {
     Mask { x0: i0, y0: j0, w: bw, h: bh, full: false, m }
 }
 
+/// 값 기준: 화면의 min·max를 적용한 값 (a.lv = 채널마다 [min, max] 또는 [min, null], 없으면 원래 값)
+/// 값 = min(원래 값, max) − min, min 이하는 0 → 화면에서 검은 곳이 0, 가장 밝은 곳이 max − min
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Lv {
+    pub lo: f32,
+    pub hi: f32,
+}
+
+impl Lv {
+    #[inline]
+    pub fn ap(self, x: f32) -> f32 {
+        if x.is_nan() {
+            x
+        } else {
+            (x.min(self.hi) - self.lo).max(0.0)
+        }
+    }
+    pub fn of(a: &Value, c: usize) -> Option<Lv> {
+        let v = a.get("lv")?.as_array()?.get(c)?.as_array()?;
+        let lo = v.first()?.as_f64()? as f32;
+        let hi = v.get(1).and_then(|x| x.as_f64()).map(|x| x as f32).unwrap_or(f32::INFINITY);
+        Some(Lv { lo, hi: hi.max(lo) })
+    }
+}
+
+/// 계산할 값이 정수인지: 정수 형식이고, min·max를 적용했다면 min·max도 정수
+fn is_int_lv(it: &Item, lv: Option<Lv>) -> bool {
+    is_int(it) && lv.is_none_or(|l| l.lo.fract() == 0.0 && (l.hi.is_infinite() || l.hi.fract() == 0.0))
+}
+
+/// 값에 min·max 적용 (없으면 그대로)
+fn leveled(raw: &[f32], lv: Option<Lv>) -> Option<Vec<f32>> {
+    lv.map(|l| raw.iter().map(|&x| l.ap(x)).collect())
+}
+
 /// ROI 안 값 통계 (포화 화소 빼기 선택)
 #[derive(Default)]
 struct Acc {
@@ -221,17 +256,19 @@ struct Acc {
     max: f64,
 }
 
-fn stats_of(vals: &[f32], sat: Option<f32>, excl: bool, integer: bool) -> Value {
+/// raw: 원래 값(포화 판정용), val: 계산에 쓸 값(min·max를 적용했으면)
+fn stats_of(raw: &[f32], val: Option<&[f32]>, sat: Option<f32>, excl: bool, integer: bool) -> Value {
+    let vals = val.unwrap_or(raw);
     let mut a = Acc { min: f64::INFINITY, max: f64::NEG_INFINITY, ..Default::default() };
     a.npx = vals.len();
-    let keep = |x: f32| !x.is_nan() && !(excl && sat.is_some_and(|s| x >= s));
-    for &x in vals {
+    let keep = |r: f32| !r.is_nan() && !(excl && sat.is_some_and(|s| r >= s));
+    for (&x, &r) in vals.iter().zip(raw) {
         if x.is_nan() {
             a.nnan += 1;
             continue;
         }
         if let Some(s) = sat {
-            if x >= s {
+            if r >= s {
                 a.nsat += 1;
                 if excl {
                     a.nexcl += 1;
@@ -249,8 +286,8 @@ fn stats_of(vals: &[f32], sat: Option<f32>, excl: bool, integer: bool) -> Value 
     }
     let mean = a.sum / a.n as f64;
     let mut ss = 0f64;
-    for &x in vals {
-        if keep(x) {
+    for (&x, &r) in vals.iter().zip(raw) {
+        if keep(r) {
             let d = x as f64 - mean;
             ss += d * d;
         }
@@ -259,8 +296,8 @@ fn stats_of(vals: &[f32], sat: Option<f32>, excl: bool, integer: bool) -> Value 
     // 중앙값: 정수 형식은 히스토그램으로 정확히, 실수는 고르기(선택 알고리즘)
     let median = if integer && a.min >= 0.0 && a.max <= 65535.0 {
         let mut h = vec![0u64; 65536];
-        for &x in vals {
-            if keep(x) {
+        for (&x, &r) in vals.iter().zip(raw) {
+            if keep(r) {
                 h[(x as f64).round().clamp(0.0, 65535.0) as usize] += 1;
             }
         }
@@ -280,7 +317,7 @@ fn stats_of(vals: &[f32], sat: Option<f32>, excl: bool, integer: bool) -> Value 
             (kth(a.n / 2 - 1) + kth(a.n / 2)) / 2.0
         }
     } else {
-        let mut v: Vec<f32> = vals.iter().copied().filter(|&x| keep(x)).collect();
+        let mut v: Vec<f32> = vals.iter().zip(raw).filter(|(_, &r)| keep(r)).map(|(&x, _)| x).collect();
         let k = v.len() / 2;
         let cmp = |a: &f32, b: &f32| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal);
         v.select_nth_unstable_by(k, cmp);
@@ -320,7 +357,7 @@ fn roi_values(ana: &Ana, it: &Item, p: P, mk: &Mask) -> Result<Vec<f32>, Error> 
 }
 
 /// 선(직선·꺾은선) 위 표본: 1 px 간격(점 수 = round(길이) + 1), 이중선형 보간, 굵기 w px면 그 자리 선분의 수직 방향으로 w개 평균
-pub fn line_samples(ana: &Ana, it: &Item, p: P, path: &[(f64, f64)], width: usize) -> Result<(Vec<f64>, f64), Error> {
+pub fn line_samples(ana: &Ana, it: &Item, p: P, path: &[(f64, f64)], width: usize, lv: Option<Lv>) -> Result<(Vec<f64>, f64), Error> {
     let d = it.meta.dims;
     let ns = path.len().saturating_sub(1).max(1);
     let seg: Vec<f64> = (0..ns).map(|k| { let (a, b) = (path[k], path[(k + 1).min(path.len() - 1)]); ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt() }).collect();
@@ -341,7 +378,10 @@ pub fn line_samples(ana: &Ana, it: &Item, p: P, path: &[(f64, f64)], width: usiz
     let bx1 = ((xb + ext).ceil() as isize).clamp(bx0 as isize + 1, d.x as isize) as usize;
     let by1 = ((yb + ext).ceil() as isize).clamp(by0 as isize + 1, d.y as isize) as usize;
     let (bw, bh) = (bx1 - bx0, by1 - by0);
-    let reg = ana.region(it, p, bx0, by0, bw, bh)?;
+    let mut reg = ana.region(it, p, bx0, by0, bw, bh)?;
+    if let Some(l) = lv {
+        reg.iter_mut().for_each(|x| *x = l.ap(*x));
+    }
     let get = |i: usize, j: usize| -> f64 {
         let ii = i.clamp(bx0, bx1 - 1) - bx0;
         let jj = j.clamp(by0, by1 - 1) - by0;
@@ -414,6 +454,14 @@ fn base_p(a: &Value) -> P {
     P { m: pu(a, "m", 0), t: pu(a, "t", 0), z: pu(a, "z", 0), c: 0 }
 }
 
+/// min 이하·max 초과 화소 수 (max로 잘린 화소가 많으면 화면에서 알려 줌)
+fn clip_counts(o: &mut Value, raw: &[f32], lv: Option<Lv>) {
+    if let Some(l) = lv {
+        o["nlo"] = json!(raw.iter().filter(|&&x| x <= l.lo).count());
+        o["nhi"] = json!(raw.iter().filter(|&&x| x > l.hi).count());
+    }
+}
+
 /// ROI마다 · 채널마다 측정 → 행 목록
 pub fn measure(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let d = it.meta.dims;
@@ -427,7 +475,6 @@ pub fn measure(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let excl = pb(a, "excl", false);
     let width = pu(a, "width", 1).max(1);
     let sat = it.meta.sat();
-    let integer = is_int(it);
     let pa = if it.meta.sx > 0.0 { it.meta.sx * if it.meta.sy > 0.0 { it.meta.sy } else { it.meta.sx } } else { 0.0 };
     let jobs: Vec<(usize, usize)> = (0..shapes.len()).flat_map(|r| chans.iter().map(move |&c| (r, c))).collect();
     let masks: Vec<Option<Mask>> = shapes.iter().map(|s| if s.is_line() { None } else { Some(mask(s, d.x, d.y)) }).collect();
@@ -435,16 +482,23 @@ pub fn measure(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
         .par_iter()
         .map(|&(r, c)| {
             let p = P { c, ..bp };
+            let lv = Lv::of(a, c);
             let mut o = if let Shape::Line(ref path) = shapes[r] {
-                let (s, len) = line_samples(ana, it, p, path, width)?;
+                let (s, len) = line_samples(ana, it, p, path, width, None)?;
                 let v: Vec<f32> = s.iter().map(|&x| x as f32).collect();
-                let mut o = stats_of(&v, sat, excl, false);
+                let w: Option<Vec<f32>> = match lv {
+                    Some(_) => Some(line_samples(ana, it, p, path, width, lv)?.0.iter().map(|&x| x as f32).collect()),
+                    None => None,
+                };
+                let mut o = stats_of(&v, w.as_deref(), sat, excl, false);
+                clip_counts(&mut o, &v, lv);
                 o["len"] = json!(if it.meta.sx > 0.0 { len * it.meta.sx } else { len });
                 o
             } else {
                 let mk = masks[r].as_ref().unwrap();
                 let v = roi_values(ana, it, p, mk)?;
-                let mut o = stats_of(&v, sat, excl, integer);
+                let mut o = stats_of(&v, leveled(&v, lv).as_deref(), sat, excl, is_int_lv(it, lv));
+                clip_counts(&mut o, &v, lv);
                 o["area"] = json!(if pa > 0.0 { v.len() as f64 * pa } else { v.len() as f64 });
                 o
             };
@@ -469,7 +523,7 @@ pub fn profile(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let mut series = Vec::new();
     let mut len = 0.0;
     for c in chans_of(a, d.c) {
-        let (v, l) = line_samples(ana, it, P { c, ..bp }, &path, width)?;
+        let (v, l) = line_samples(ana, it, P { c, ..bp }, &path, width, Lv::of(a, c))?;
         len = l;
         let sc = if it.meta.sx > 0.0 { it.meta.sx } else { 1.0 };
         series.push(json!({"c": c, "v": v, "st": line_stats(&v, l * sc)}));
@@ -494,18 +548,23 @@ pub fn zprofile(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let chans = chans_of(a, d.c);
     let mut series = Vec::new();
     for &c in &chans {
+        let lv = Lv::of(a, c);
         let r: Vec<Result<(f64, usize), Error>> = (0..nk)
             .into_par_iter()
             .map(|k| {
                 let p = if axis == "t" { P { t: k, c, ..bp } } else { P { z: k, c, ..bp } };
                 let v: Vec<f32> = match (&sh, &mk) {
-                    (Shape::Line(path), _) => line_samples(ana, it, p, path, width)?.0.iter().map(|&x| x as f32).collect(),
+                    (Shape::Line(path), _) => line_samples(ana, it, p, path, width, None)?.0.iter().map(|&x| x as f32).collect(),
                     (_, Some(m)) => roi_values(ana, it, p, m)?,
                     _ => vec![],
                 };
+                let w: Option<Vec<f32>> = match (&sh, lv) {
+                    (Shape::Line(path), Some(_)) => Some(line_samples(ana, it, p, path, width, lv)?.0.iter().map(|&x| x as f32).collect()),
+                    _ => leveled(&v, lv),
+                };
                 let (mut s, mut n) = (0f64, 0usize);
-                for &x in &v {
-                    if x.is_nan() || (excl && sat.is_some_and(|q| x >= q)) {
+                for (&x, &r) in w.as_deref().unwrap_or(&v).iter().zip(&v) {
+                    if x.is_nan() || (excl && sat.is_some_and(|q| r >= q)) {
                         continue;
                     }
                     s += x as f64;
@@ -542,15 +601,19 @@ pub fn hist(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let bp = base_p(a);
     let excl = pb(a, "excl", false);
     let sat = it.meta.sat();
-    let integer = is_int(it);
     let nb = pu(a, "bins", 256).clamp(2, 4096);
     let mk = mask(&sh, d.x, d.y);
     let mut out = Vec::new();
     for c in chans_of(a, d.c) {
-        let v = roi_values(ana, it, P { c, ..bp }, &mk)?;
-        let st = stats_of(&v, sat, excl, integer);
-        let keep = |x: f32| !x.is_nan() && !(excl && sat.is_some_and(|s| x >= s));
-        let (lo, hi, bw) = if let (true, Some(s)) = (integer, sat) {
+        let raw = roi_values(ana, it, P { c, ..bp }, &mk)?;
+        let lv = Lv::of(a, c);
+        let integer = is_int_lv(it, lv);
+        let w = leveled(&raw, lv);
+        let v: &[f32] = w.as_deref().unwrap_or(&raw);
+        let st = stats_of(&raw, w.as_deref(), sat, excl, integer);
+        let keep = |r: f32| !r.is_nan() && !(excl && sat.is_some_and(|s| r >= s));
+        let top = sat.map(|s| lv.map(|l| l.ap(s)).unwrap_or(s));
+        let (lo, hi, bw) = if let (true, Some(s)) = (integer, top) {
             let top = (s as f64).max(st["max"].as_f64().unwrap_or(0.0));
             let bw = ((top + 1.0) / nb as f64).ceil().max(1.0);
             (0.0, bw * ((top + 1.0) / bw).ceil(), bw)
@@ -564,8 +627,8 @@ pub fn hist(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
         };
         let nbins = ((hi - lo) / bw).round().max(1.0) as usize;
         let mut cnt = vec![0u64; nbins];
-        for &x in &v {
-            if keep(x) {
+        for (&x, &r) in v.iter().zip(&raw) {
+            if keep(r) {
                 let k = ((x as f64 - lo) / bw).floor() as isize;
                 cnt[k.clamp(0, nbins as isize - 1) as usize] += 1;
             }
@@ -639,6 +702,7 @@ pub fn costes(xa: &[f32], xb: &[f32], ma: f64, mb: f64, m: f64, c: f64, int_a: b
     let integer = if step_a { int_a } else { int_b };
     let (mut lo, mut hi) = (smin, smax);
     if integer {
+        (lo, hi) = (lo.floor(), hi.ceil());
         while hi - lo > 1.0 {
             let mid = ((lo + hi) / 2.0).floor();
             if f(mid) > 0.0 {
@@ -687,6 +751,7 @@ pub fn coloc(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     let zs: Vec<usize> = if stack { (0..d.z).collect() } else { vec![bp.z.min(d.z - 1)] };
     let (mut xa, mut xb): (Vec<f32>, Vec<f32>) = (Vec::new(), Vec::new());
     let (mut nexcl, mut npx) = (0usize, 0usize);
+    let (la, lb) = (Lv::of(a, ca), Lv::of(a, cb));
     for &z in &zs {
         let va = roi_values(ana, it, P { z, c: ca, ..bp }, &mk)?;
         let vb = roi_values(ana, it, P { z, c: cb, ..bp }, &mk)?;
@@ -699,8 +764,8 @@ pub fn coloc(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
                 nexcl += 1;
                 continue;
             }
-            xa.push(x);
-            xb.push(y);
+            xa.push(la.map_or(x, |l| l.ap(x)));
+            xb.push(lb.map_or(y, |l| l.ap(y)));
         }
     }
     let n = xa.len();
@@ -725,13 +790,14 @@ pub fn coloc(ana: &Ana, it: &Item, a: &Value) -> Result<Value, Error> {
     } else {
         (f64::NAN, f64::NAN)
     };
+    let (int_a, int_b) = (is_int_lv(it, la), is_int_lv(it, lb));
     let int = is_int(it);
     let mode = ps(a, "thr", "costes");
     let mut note = String::new();
     let (ta, tb, rbelow) = match mode {
         "manual" => (pf(a, "ta", 0.0), pf(a, "tb", 0.0), f64::NAN),
         "none" => (0.0, 0.0, f64::NAN),
-        _ => match costes(&xa, &xb, ma, mb, slope, icpt, int, int) {
+        _ => match costes(&xa, &xb, ma, mb, slope, icpt, int_a, int_b) {
             Some(t) => t,
             None => {
                 note = "Costes 임계값을 찾지 못함 (두 채널의 양의 상관이 없음)".into();
