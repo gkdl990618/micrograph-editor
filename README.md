@@ -1,14 +1,18 @@
 # 현미경 사진 편집기
 
-현미경 사진의 기존 스케일바로 보정(nm/px)한 뒤, nm 단위로 자르고 새 스케일바를 넣어 저장하는 프로그램입니다.
+현미경 사진을 분석하고 논문용 그림으로 만드는 프로그램입니다. 작업 공간이 두 개 있습니다.
+
+- **그림 편집**: 기존 스케일바로 보정(nm/px)한 뒤, nm 단위로 자르고 새 스케일바를 넣어 저장합니다. 여러 장을 레이아웃으로 배치할 수 있습니다.
+- **분석 (데스크톱 앱, v2.0부터)**: Leica `.lif`·OME-TIFF 등 형광 사진을 열어 처리(Deconvolution, 배경 빼기, 타일 합치기 등), 정량(ROI, Profile, Colocalization, 그룹 비교), 2D·3D 객체 분석을 하고 그림 편집으로 보냅니다.
+
 같은 코드로 세 가지 버전을 만듭니다.
 
 | 폴더 | 내용 |
 |---|---|
 | `desktop/` | Windows·macOS용 데스크톱 앱 (Tauri, Rust) |
 | `docs/` | 홈페이지용 버전 ("프로그램 다운" 버튼 포함) |
-| `src/app.html` | 세 버전의 공통 원본 코드 |
-| `build.py` | `src/app.html`로 세 버전을 다시 만드는 스크립트 |
+| `src/` | 세 버전의 공통 원본 코드 |
+| `build.py` | `src/`로 세 버전을 다시 만드는 스크립트 |
 | `.github/workflows/build-desktop.yml` | 설치 파일을 자동으로 만드는 설정 |
 
 ---
@@ -71,9 +75,10 @@ Windows용 `.exe`와 macOS용 `.dmg`는 GitHub이 자동으로 만들어 줍니�
 
 ## 3. 프로그램을 고칠 때
 
-1. `src/app.html`만 고칩니다.
+1. `src/` 안의 파일을 고칩니다 (`app.html`: 그림 편집과 공통 화면, `ana*.js`·`ana.css`: 분석, `i18n/`: 번역). 분석 엔진은 `desktop/bigimg/`(Rust)입니다.
 2. `python3 build.py`를 실행하면 `docs/index.html`과 `desktop/dist/index.html`이 함께 바뀝니다.
 3. 바뀐 파일을 GitHub에 다시 올리면 홈페이지와 설치 파일이 자동으로 새로 만들어집니다.
+   버전은 `2.0.0` → `2.0.1`처럼 끝 번호가 자동으로 올라갑니다. 앞 번호는 `VERSION` 파일에서 바꿉니다.
 
 ## 사용한 오픈소스
 
