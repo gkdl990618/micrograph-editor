@@ -10,6 +10,12 @@ on:
       - "desktop/**"
       - ".github/workflows/**"
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: "Mac 빌드 서버 (배정이 안 돼 취소되면 다른 것으로)"
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-15, macos-26]
 
 permissions:
   contents: write
@@ -23,7 +29,7 @@ jobs:
           - os: windows-latest
             label: windows
             args: ""
-          - os: macos-15-intel   # macos-latest(Apple 실리콘) 실행기가 붐벼서 대기 중 취소되는 일이 있어 Intel 실행기 사용 (공용 설치 파일은 그대로)
+          - os: ${{ inputs.mac_runner || 'macos-15-intel' }}   # macos-latest(Apple 실리콘) 실행기가 붐벼서 대기 중 취소되는 일이 있어 Intel 실행기 사용 (공용 설치 파일은 그대로)
             label: macos
             args: "--target universal-apple-darwin"
     runs-on: ${{ matrix.os }}
