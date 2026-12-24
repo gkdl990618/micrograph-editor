@@ -15,7 +15,7 @@ on:
         description: "Mac 빌드 서버 (배정이 안 돼 취소되면 다른 것으로)"
         type: choice
         default: macos-15-intel
-        options: [macos-15-intel, macos-15, macos-26]
+        options: [macos-15-intel, macos-26-intel, macos-15, macos-26, xcode-27]
 
 permissions:
   contents: write
