@@ -16,9 +16,14 @@ on:
         type: choice
         default: macos-15-intel
         options: [macos-15-intel, macos-26-intel, macos-15, macos-26, xcode-27]
+      from_run:
+        description: "이미 성공한 빌드의 실행 번호 (적으면 새로 빌드하지 않고 그 설치 파일로 Releases에 올림)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
+  actions: read   # 다른 실행의 설치 파일을 받기 위해
 
 jobs:
   # 버전: VERSION 파일의 앞자리(예: 2.0) + 이미 올린 것 다음 번호 → 2.0.0, 2.0.1, …
@@ -38,6 +43,7 @@ jobs:
 
   build:
     needs: version
+    if: ${{ !inputs.from_run }}
     strategy:
       fail-fast: false
       matrix:
@@ -102,7 +108,7 @@ jobs:
 
   release:
     needs: [version, build]
-    if: github.ref == 'refs/heads/main'   # 시험용 브랜치(test/…)는 Releases에 올리지 않음
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.version.result == 'success' && (needs.build.result == 'success' || (inputs.from_run && needs.build.result == 'skipped')) }}   # 시험용 브랜치(test/…)는 Releases에 올리지 않음
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4   # 업데이트 내용(RELEASE_NOTES.md)을 읽기 위해
@@ -110,6 +116,27 @@ jobs:
         with:
           path: out
           merge-multiple: true
+          run-id: ${{ inputs.from_run || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: 설치 파일 확인 (둘 다 있고 버전이 맞는지)
+        env:
+          V: ${{ needs.version.outputs.v }}
+        run: |
+          ls -l out; sha256sum out/*
+          test -s out/Micrograph-Editor_Windows_x64-setup.exe
+          test -s out/Micrograph-Editor_macOS_universal.dmg
+          python3 - "$V" <<'PY'
+          import sys
+          d = open('out/Micrograph-Editor_Windows_x64-setup.exe', 'rb').read()
+          assert sys.argv[1].encode('utf-16le') in d, 'Windows 설치 파일 버전이 다름'
+          print('Windows 버전 확인:', sys.argv[1])
+          PY
+          command -v 7z || (sudo apt-get update -q && sudo apt-get install -yq p7zip-full)
+          7z x -y -o/tmp/dmg out/Micrograph-Editor_macOS_universal.dmg >/dev/null || true   # 바로가기(Applications) 경고는 무시
+          P=$(find /tmp/dmg -path '*.app/Contents/Info.plist' | head -1)
+          grep -A1 CFBundleShortVersionString "$P" | grep -F ">$V<"
+          find /tmp/dmg -path '*.app/Contents/MacOS/*' -type f -exec file {} \;
 
       - name: Releases에 올리기
         uses: softprops/action-gh-release@v2
